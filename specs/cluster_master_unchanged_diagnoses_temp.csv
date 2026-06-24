@@ -1,0 +1,660 @@
+﻿Diagnosis,condition_source_concept_id,n_persons,Cluster
+Unspecified abdominal pain,45568114,441,abdominal pain
+Generalized abdominal pain,45558455,277,abdominal pain
+Epigastric pain,45558454,178,abdominal pain
+Right upper quadrant pain,45568112,95,abdominal pain
+Right lower quadrant pain,45582694,93,abdominal pain
+Periumbilical pain,45592407,87,abdominal pain
+"Lower abdominal pain, unspecified",45563290,78,abdominal pain
+Left lower quadrant pain,45553715,60,abdominal pain
+Pelvic and perineal pain,35211290,50,abdominal pain
+Left upper quadrant pain,45597168,30,abdominal pain
+"Hepatomegaly, not elsewhere classified",35211295,71,abdominal signs and symptoms
+Other fecal abnormalities,35211301,68,abdominal signs and symptoms
+"Dysphagia, unspecified",45539319,48,abdominal signs and symptoms
+Full incontinence of feces,45577785,45,abdominal signs and symptoms
+Abdominal distension (gaseous),45582697,43,abdominal signs and symptoms
+"Splenomegaly, not elsewhere classified",35211296,37,abdominal signs and symptoms
+Other specified symptoms and signs involving the digestive system and abdomen,35211303,35,abdominal signs and symptoms
+Heartburn,35211292,35,abdominal signs and symptoms
+"Hepatomegaly with splenomegaly, not elsewhere classified",35211297,22,abdominal signs and symptoms
+Other dysphagia,45592409,17,abdominal signs and symptoms
+Other specified abnormal findings of blood chemistry,45558483,917,abnormal findings without diagnosis
+Abnormal levels of other serum enzymes,35211422,711,abnormal findings without diagnosis
+Other specified abnormal immunological findings in serum,35211427,86,abnormal findings without diagnosis
+"Developmental disorder of scholastic skills, unspecified",35207252,118,academic developmental disorder
+Specific developmental disorder of motor function,35207253,37,academic developmental disorder
+Specific reading disorder,35207250,16,academic developmental disorder
+Mathematics disorder,35207251,16,academic developmental disorder
+"Flat foot [pes planus] (acquired), right foot",45533781,125,acquired foot deformities
+"Flat foot [pes planus] (acquired), left foot",45538704,88,acquired foot deformities
+"Unequal limb length (acquired), unspecified site",45591770,39,acquired foot deformities
+"Valgus deformity, not elsewhere classified, right knee",45567489,34,acquired foot deformities
+"Valgus deformity, not elsewhere classified, unspecified knee",45557823,31,acquired foot deformities
+"Valgus deformity, not elsewhere classified, left knee",45596516,27,acquired foot deformities
+"Flat foot [pes planus] (acquired), unspecified foot",45606162,26,acquired foot deformities
+Other acquired deformities of right foot,45548351,12,acquired foot deformities
+"Acute kidney failure, unspecified",35209273,110,acute kidney injury
+"Allergic rhinitis, unspecified",45591555,307,allergies
+Other seasonal allergic rhinitis,35207973,237,allergies
+Allergic rhinitis due to pollen,35207972,186,allergies
+"Dermatitis, unspecified",35208504,179,allergies
+Other allergic rhinitis,45581853,120,allergies
+"Atopic dermatitis, unspecified",35208450,57,allergies
+Intrinsic (allergic) eczema,45601213,44,allergies
+"Urticaria, unspecified",35208543,43,allergies
+Other atopic dermatitis,45567351,38,allergies
+Allergic rhinitis due to animal (cat) (dog) hair and dander,45601125,35,allergies
+"Anal fissure, unspecified",35208296,12,anal and rectal conditions
+Irritability and anger,35211364,31,anger and aggression
+Violent behavior,35211366,11,anger and aggression
+"Anxiety disorder, unspecified",35207173,963,anxiety disorder
+Generalized anxiety disorder,35207170,404,anxiety disorder
+"Social phobia, unspecified",45557205,105,anxiety disorder
+Other specified anxiety disorders,35207172,88,anxiety disorder
+Panic disorder [episodic paroxysmal anxiety],35207169,64,anxiety disorder
+"Nonpsychotic mental disorder, unspecified",35207192,32,anxiety disorder
+Separation anxiety disorder of childhood,35207272,17,anxiety disorder
+Restlessness and agitation,35211361,21,anxiety symptoms
+Ventricular premature depolarization,35207788,59,arrhythmias
+"Cardiac arrhythmia, unspecified",35207791,40,arrhythmias
+Other specified cardiac arrhythmias,35207790,34,arrhythmias
+Pre-excitation syndrome,35207777,20,arrhythmias
+Supraventricular tachycardia,35207781,14,arrhythmias
+Unspecified right bundle-branch block,45557544,14,arrhythmias
+Ventricular tachycardia,35207782,14,arrhythmias
+Atrial premature depolarization,35207786,11,arrhythmias
+Pain in right knee,45596549,207,arthralgia
+Pain in left knee,45533816,172,arthralgia
+Pain in left ankle and joints of left foot,45582116,91,arthralgia
+Pain in unspecified joint,45577227,88,arthralgia
+Pain in right ankle and joints of right foot,45538740,88,arthralgia
+Pain in right hip,45562699,58,arthralgia
+Pain in right shoulder,45591807,50,arthralgia
+Pain in left hip,45572430,48,arthralgia
+Pain in right wrist,45557855,45,arthralgia
+Pain in left shoulder,45591808,41,arthralgia
+"Mild intermittent asthma, uncomplicated",45548116,494,asthma
+"Unspecified asthma, uncomplicated",45562457,414,asthma
+"Mild persistent asthma, uncomplicated",45576951,233,asthma
+"Moderate persistent asthma, uncomplicated",45601133,216,asthma
+Mild intermittent asthma with (acute) exacerbation,45572169,95,asthma
+Unspecified asthma with (acute) exacerbation,45601134,63,asthma
+Moderate persistent asthma with (acute) exacerbation,45543269,61,asthma
+Exercise induced bronchospasm,45586674,50,asthma
+"Severe persistent asthma, uncomplicated",45567265,40,asthma
+Mild persistent asthma with (acute) exacerbation,45548117,38,asthma
+"Attention-deficit hyperactivity disorder, unspecified type",35207265,519,attention deficit hyperactivity disorder
+"Attention-deficit hyperactivity disorder, predominantly inattentive type",35207262,201,attention deficit hyperactivity disorder
+"Attention-deficit hyperactivity disorder, other type",35207264,17,attention deficit hyperactivity disorder
+"Impulse disorder, unspecified",35207224,13,attention deficit hyperactivity disorder
+Autistic disorder,35207254,525,autism spectrum disorder
+Asperger’s syndrome,35207257,13,autism spectrum disorder
+"Pervasive developmental disorder, unspecified",35207259,13,autism spectrum disorder
+Other specified bacterial agents as the cause of diseases classified elsewhere,45585977,55,bacterial infections
+Unspecified Escherichia coli [E. coli] as the cause of diseases classified elsewhere,45571486,15,bacterial infections
+"Chlamydial infection, unspecified",35205642,12,bacterial infections
+Helicobacter pylori [H. pylori] as the cause of diseases classified elsewhere,45581196,11,bacterial infections
+Other reduced mobility,45552105,111,balance problems
+Unspecified abnormalities of gait and mobility,45553724,98,balance problems
+Other abnormalities of gait and mobility,45597175,70,balance problems
+Unspecified lack of coordination,45544138,24,balance problems
+Other lack of coordination,35211329,15,balance problems
+"Melanocytic nevi, unspecified",35206565,45,benign neoplasms
+"Unspecified ovarian cyst, right side",37200900,25,benign ovarian cyst
+"Unspecified ovarian cyst, unspecified side",37200902,17,benign ovarian cyst
+"Unspecified ovarian cyst, left side",37200901,15,benign ovarian cyst
+Calculus of gallbladder without cholecystitis without obstruction,45552952,53,biliary tract disease
+Calculus of bile duct without cholangitis or cholecystitis without obstruction,45577000,23,biliary tract disease
+"Bipolar disorder, unspecified",35207149,73,bipolar disorder
+Other visual disturbances,35207571,66,blindness and vision defects
+Unspecified visual loss,35207576,52,blindness and vision defects
+Unspecified visual disturbance,35207572,40,blindness and vision defects
+"Refractive amblyopia, bilateral",45591390,15,blindness and vision defects
+Unspecified visual field defects,45586512,15,blindness and vision defects
+Diplopia,35207570,14,blindness and vision defects
+Calculus of kidney,35209281,38,calculus of urinary tract
+Encounter for antineoplastic chemotherapy,45571362,14,cancer treatment
+"Cannabis use, unspecified, uncomplicated",45547678,33,cannabis-related disorders
+"Cannabis abuse, uncomplicated",45538011,14,cannabis-related disorders
+Ventricular septal defect,35210800,25,cardiac and circulatory congenital anomalies
+Congenital insufficiency of aortic valve,35210817,24,cardiac and circulatory congenital anomalies
+"Congenital malformation of heart, unspecified",35210831,14,cardiac and circulatory congenital anomalies
+Tetralogy of Fallot,35210803,11,cardiac and circulatory congenital anomalies
+Atrial septal defect,35210801,11,cardiac and circulatory congenital anomalies
+Dilated cardiomyopathy,35207755,32,cardiomyopathy
+"Cardiomyopathy, unspecified",35207764,25,cardiomyopathy
+Other hypertrophic cardiomyopathy,35207757,19,cardiomyopathy
+Other cardiomyopathies,35207763,13,cardiomyopathy
+"Tachycardia, unspecified",35211261,184,cardiorespiratory signs and symptoms
+Palpitations,35211263,149,cardiorespiratory signs and symptoms
+Epistaxis,35211270,119,cardiorespiratory signs and symptoms
+Shortness of breath,45534422,112,cardiorespiratory signs and symptoms
+"Cardiac murmur, unspecified",35211266,108,cardiorespiratory signs and symptoms
+Other abnormalities of breathing,45577778,79,cardiorespiratory signs and symptoms
+Hypoxemia,45573007,61,cardiorespiratory signs and symptoms
+Wheezing,35211277,47,cardiorespiratory signs and symptoms
+"Dyspnea, unspecified",45587496,45,cardiorespiratory signs and symptoms
+"Cerebral infarction, unspecified",35207821,14,cerebrovascular disease
+"Chest pain, unspecified",45534424,288,chest pain
+Other chest pain,45602002,123,chest pain
+Chest pain on breathing,35211284,18,chest pain
+Pleurodynia,45587497,17,chest pain
+Precordial pain,35211285,14,chest pain
+"Chronic kidney disease, stage 2 (mild)",35209275,35,chronic kidney disease
+"Chronic kidney disease, unspecified",35209279,29,chronic kidney disease
+"Chronic kidney disease, stage 1",35209274,20,chronic kidney disease
+"Thrombocytopenia, unspecified",35206772,30,coagulation and hemorrhagic disorders
+Attention and concentration deficit,45582710,56,cognitive impairment
+Other symptoms and signs involving cognitive functions and awareness,45553737,52,cognitive impairment
+Transient alteration of awareness,45587518,46,cognitive impairment
+"Altered mental status, unspecified",45534453,31,cognitive impairment
+Other amnesia,35211349,16,cognitive impairment
+Borderline intellectual functioning,45582709,15,cognitive impairment
+"Disorientation, unspecified",35211346,13,cognitive impairment
+Unspecified symptoms and signs involving cognitive functions and awareness,45539345,11,cognitive impairment
+Other symbolic dysfunctions,35211381,24,cognitive signs and symptoms
+"Developmental disorder of speech and language, unspecified",35207249,69,communication and motor disorders
+Mixed receptive-expressive language disorder,35207246,63,communication and motor disorders
+Expressive language disorder,35207245,16,communication and motor disorders
+Phonological disorder,35207244,13,communication and motor disorders
+"Conduct disorder, unspecified",35207271,71,conduct disorder
+Intermittent explosive disorder,45605507,33,conduct disorder
+Other conduct disorders,35207270,12,conduct disorder
+"Constipation, unspecified",45601182,394,constipation
+Other constipation,45552941,165,constipation
+Chronic idiopathic constipation,37200650,86,constipation
+Slow transit constipation,45557664,25,constipation
+"Unspecified contact dermatitis, unspecified cause",35208481,13,contact dermatitis
+"Acute atopic conjunctivitis, bilateral",45576654,39,cornea and external disease
+"Acute atopic conjunctivitis, unspecified eye",45581571,19,cornea and external disease
+Unspecified conjunctivitis,35207530,15,cornea and external disease
+"Unspecified acute conjunctivitis, bilateral",45538199,14,cornea and external disease
+"Viral conjunctivitis, unspecified",35205792,11,cornea and external disease
+Cough,35211275,48,cough
+Other disorders of psychological development,35207260,89,developmental delay
+Other specified diabetes mellitus without complications,35206885,72,diabetes mellitus
+Other specified diabetes mellitus with ketoacidosis without coma,45566733,34,diabetes mellitus
+Other specified diabetes mellitus with hyperglycemia,45595805,25,diabetes mellitus
+Drug or chemical induced diabetes mellitus without complications,45533015,15,diabetes mellitus
+Drug or chemical induced diabetes mellitus with hyperglycemia,45557109,11,diabetes mellitus
+Type 2 diabetes mellitus without complications,35206882,1984,"diabetes mellitus, type 2"
+Type 2 diabetes mellitus with hyperglycemia,45605405,1293,"diabetes mellitus, type 2"
+Type 2 diabetes mellitus with other specified complication,45595799,179,"diabetes mellitus, type 2"
+Type 2 diabetes mellitus with ketoacidosis without coma,1326492,178,"diabetes mellitus, type 2"
+Type 2 diabetes mellitus with unspecified complications,35206881,85,"diabetes mellitus, type 2"
+Type 2 diabetes mellitus with other diabetic kidney complication,45605401,72,"diabetes mellitus, type 2"
+Type 2 diabetes mellitus with hyperosmolarity without nonketotic hyperglycemic-hyperosmolar coma (NKHHC),45542738,40,"diabetes mellitus, type 2"
+Type 2 diabetes mellitus with hypoglycemia without coma,45591031,34,"diabetes mellitus, type 2"
+Type 2 diabetes mellitus with other skin complications,45547627,30,"diabetes mellitus, type 2"
+Type 2 diabetes mellitus with diabetic nephropathy,45591027,17,"diabetes mellitus, type 2"
+"Diarrhea, unspecified",45534435,246,diarrhea
+"Unspecified Eustachian tube disorder, bilateral",45533397,48,diseases of middle ear and mastoid (except otitis media)
+"Other specified disorders of Eustachian tube, bilateral",45538338,35,diseases of middle ear and mastoid (except otitis media)
+"Unspecified perforation of tympanic membrane, right ear",45543132,13,diseases of middle ear and mastoid (except otitis media)
+Candidal stomatitis,35205820,17,diseases of mouth; excluding dental
+Other lesions of oral mucosa,45581885,12,diseases of mouth; excluding dental
+Diseases of lips,35208173,12,diseases of mouth; excluding dental
+"Elevated white blood cell count, unspecified",45537933,31,diseases of white blood cells
+"Neutropenia, unspecified",45557094,16,diseases of white blood cells
+"Unspecified dislocation of left patella, initial encounter",45560124,15,dislocations
+"Unspecified dislocation of right patella, initial encounter",45589220,11,dislocations
+"Hyperlipidemia, unspecified",35207065,1457,disorders of lipid metabolism
+Pure hyperglyceridemia,35207061,1035,disorders of lipid metabolism
+Mixed hyperlipidemia,35207062,456,disorders of lipid metabolism
+"Pure hypercholesterolemia, unspecified",37200312,450,disorders of lipid metabolism
+Other hyperlipidemia,35207064,70,disorders of lipid metabolism
+Pure hypercholesterolemia,35207060,24,disorders of lipid metabolism
+Familial hypercholesterolemia,37200313,20,disorders of lipid metabolism
+Other hyperlipidemia,1595535,16,disorders of lipid metabolism
+"Dental caries, unspecified",35208124,64,disorders of teeth and gingiva
+Impacted teeth,35208122,23,disorders of teeth and gingiva
+Other specified disorders of teeth and supporting structures,37200607,13,disorders of teeth and gingiva
+Disturbances in tooth eruption,35208117,12,disorders of teeth and gingiva
+Dizziness and giddiness,35211350,250,dizziness and syncope
+"Disorder of the autonomic nervous system, unspecified",35207494,22,dysautonomia
+Familial dysautonomia [Riley-Day],35207489,22,dysautonomia
+"Encephalopathy, unspecified",45571836,16,encephalopathy
+Metabolic encephalopathy,45538147,15,encephalopathy
+Gastro-esophageal reflux disease without esophagitis,35208190,364,esophageal disorders
+"Gastro-esophageal reflux disease with esophagitis, without bleeding",725363,37,esophageal disorders
+Eosinophilic esophagitis,45538508,26,esophageal disorders
+"Esophagitis, unspecified without bleeding",725361,11,esophageal disorders
+Other fatigue,45534458,255,fatigue and malaise
+Other malaise,45582718,124,fatigue and malaise
+Weakness,45602032,123,fatigue and malaise
+"Chronic fatigue, unspecified",45573032,42,fatigue and malaise
+Binge eating disorder,37200328,58,feeding and eating disorders
+Other specified eating disorder,37200329,53,feeding and eating disorders
+"Fever, unspecified",35211387,182,fever and chills
+Fever presenting with conditions classified elsewhere,45606818,16,fever and chills
+Dehydration,45557144,165,fluid and electrolyte disturbance
+Hypokalemia,35207098,52,fluid and electrolyte disturbance
+Hyperosmolality and hypernatremia,35207092,34,fluid and electrolyte disturbance
+"Other disorders of electrolyte and fluid balance, not elsewhere classified",35207100,33,fluid and electrolyte disturbance
+"Fluid overload, unspecified",45576480,27,fluid and electrolyte disturbance
+Hypo-osmolality and hyponatremia,35207093,23,fluid and electrolyte disturbance
+Hyperkalemia,35207097,16,fluid and electrolyte disturbance
+Acidosis,35207094,14,fluid and electrolyte disturbance
+"Other fracture of upper and lower end of right fibula, initial encounter for closed fracture",45569826,16,fractures
+"Other fracture of upper and lower end of left fibula, initial encounter for closed fracture",45584342,12,fractures
+"Other fracture of right lower leg, initial encounter for closed fracture",45584368,11,fractures
+Pityriasis versicolor,35205814,34,fungal infections
+"Candidiasis, unspecified",35205827,22,fungal infections
+Tinea pedis,35205808,20,fungal infections
+Tinea corporis,35205809,19,fungal infections
+"Superficial mycosis, unspecified",35205819,16,fungal infections
+"Gastritis, unspecified, without bleeding",45605928,36,gastritis and duodenitis
+Unspecified chronic gastritis without bleeding,45538519,19,gastritis and duodenitis
+Acute gastritis without bleeding,45572203,14,gastritis and duodenitis
+"Noninfective gastroenteritis and colitis, unspecified",35208274,120,gastroenteritis
+"Viral intestinal infection, unspecified",35205449,39,gastroenteritis
+Melena,35208413,70,gastrointestinal hemorrhage
+Hemorrhage of anus and rectum,35208310,39,gastrointestinal hemorrhage
+Hematemesis,35208412,17,gastrointestinal hemorrhage
+"Gender identity disorder, unspecified",35207228,71,gender dysphoria
+Transsexualism,37200330,66,gender dysphoria
+Gender identity disorder of childhood,35207226,30,gender dysphoria
+Unspecified lack of expected normal physiological development in childhood,45597196,186,general signs and symptoms
+Other general symptoms and signs,45587523,140,general signs and symptoms
+Other symptoms and signs involving the musculoskeletal system,45573021,136,general signs and symptoms
+Short stature (child),45544154,119,general signs and symptoms
+Other symptoms and signs concerning food and fluid intake,35211412,102,general signs and symptoms
+Localized edema,35211400,39,general signs and symptoms
+"Pain, unspecified",35211389,75,generalized pain
+Dysuria,35211336,100,genitourinary signs and symptoms
+Unspecified urinary incontinence,35211339,90,genitourinary signs and symptoms
+"Hematuria, unspecified",45587506,46,genitourinary signs and symptoms
+Frequency of micturition,45563299,44,genitourinary signs and symptoms
+Other specified disorders of urinary system,35209326,36,genitourinary signs and symptoms
+"Retention of urine, unspecified",45587508,23,genitourinary signs and symptoms
+Urgency of urination,45582704,21,genitourinary signs and symptoms
+Other difficulties with micturition,37201091,19,genitourinary signs and symptoms
+Other microscopic hematuria,37201088,15,genitourinary signs and symptoms
+Nocturia,45582701,14,genitourinary signs and symptoms
+"Nonscarring hair loss, unspecified",35208603,42,hair loss
+Auditory hallucinations,35211355,13,hallucinations
+"Hallucinations, unspecified",35211358,11,hallucinations
+"Headache, unspecified",725459,511,headache
+"Migraine without aura, not intractable, without status migrainosus",45533136,161,headache
+"Migraine, unspecified, not intractable, without status migrainosus",45600786,109,headache
+"Migraine with aura, not intractable, without status migrainosus",45562087,87,headache
+Headache,35211388,76,headache
+"Migraine without aura, intractable, without status migrainosus",45557236,60,headache
+"Chronic migraine without aura, not intractable, without status migrainosus",45591178,42,headache
+"Chronic migraine without aura, intractable, without status migrainosus",45600785,41,headache
+"Migraine without aura, not intractable, with status migrainosus",45566874,24,headache
+Other headache syndrome,45533144,24,headache
+"Sensorineural hearing loss, bilateral",35207618,67,hearing loss
+"Unspecified hearing loss, unspecified ear",45552763,51,hearing loss
+"Conductive hearing loss, bilateral",35207616,51,hearing loss
+"Unspecified hearing loss, bilateral",45567154,23,hearing loss
+"Conductive hearing loss, unilateral, left ear, with unrestricted hearing on the contralateral side",45581752,17,hearing loss
+Unspecified sensorineural hearing loss,35207619,16,hearing loss
+"Conductive hearing loss, unilateral, right ear, with unrestricted hearing on the contralateral side",45576849,14,hearing loss
+"Sensorineural hearing loss, unilateral, right ear, with unrestricted hearing on the contralateral side",45543145,14,hearing loss
+"Mixed conductive and sensorineural hearing loss, bilateral",35207620,12,hearing loss
+"Unspecified hearing loss, left ear",45533422,11,hearing loss
+"Heart failure, unspecified",35207793,25,heart failure
+Biventricular heart failure,1326606,11,heart failure
+Essential (primary) hypertension,35207668,874,hypertension
+"Secondary hypertension, unspecified",35207679,49,hypertension
+Other secondary hypertension,35207678,32,hypertension
+Hypertension secondary to other renal disorders,35207676,27,hypertension
+"Hypertensive chronic kidney disease with stage 1 through stage 4 chronic kidney disease, or unspecified chronic kidney disease",35207672,16,hypertension
+Hypertensive heart disease with heart failure,35207669,12,hypertension
+"Hypotension, unspecified",35207918,31,hypotension
+Orthostatic hypotension,35207916,23,hypotension
+"Immunodeficiency, unspecified",35206832,40,immunity disorders
+Immunodeficiency due to drugs,725254,16,immunity disorders
+"Disorder involving the immune mechanism, unspecified",35206842,11,immunity disorders
+Influenza due to other identified influenza virus with other respiratory manifestations,35207931,62,influenza
+Influenza due to unidentified influenza virus with other respiratory manifestations,8689,34,influenza
+Unspecified intellectual disabilities,35207243,125,intellectual disability
+Mild intellectual disabilities,35207238,45,intellectual disability
+Moderate intellectual disabilities,35207239,20,intellectual disability
+Other specified bacterial intestinal infections,35205421,43,intestinal infection
+"Enterocolitis due to Clostridium difficile, not specified as recurrent",1326483,13,intestinal infection
+"Acute lymphoblastic leukemia, in remission",45557040,16,leukemia
+Acute lymphoblastic leukemia not having achieved remission,45557039,13,leukemia
+Low back pain,35208969,50,low back pain
+"Lumbago with sciatica, left side",45553206,22,low back pain
+"Sacrococcygeal disorders, not elsewhere classified",35208966,17,low back pain
+"Lumbago with sciatica, right side",45543613,15,low back pain
+"Other intervertebral disc displacement, lumbar region",45606242,13,low back pain
+Unspecified severe protein-calorie malnutrition,35206967,14,malnutrition
+Unspecified protein-calorie malnutrition,35206971,12,malnutrition
+"Irregular menstruation, unspecified",35209478,744,menstrual disorders
+"Dysmenorrhea, unspecified",35209488,302,menstrual disorders
+Secondary amenorrhea,35209467,208,menstrual disorders
+Excessive and frequent menstruation with irregular cycle,35209473,170,menstrual disorders
+Excessive and frequent menstruation with regular cycle,35209472,148,menstrual disorders
+"Amenorrhea, unspecified",35209468,106,menstrual disorders
+Primary amenorrhea,35209466,73,menstrual disorders
+"Oligomenorrhea, unspecified",35209471,68,menstrual disorders
+Secondary oligomenorrhea,35209470,27,menstrual disorders
+Primary oligomenorrhea,35209469,17,menstrual disorders
+"Mental disorder, not otherwise specified",35207292,21,miscellaneous mental and behavioral disorders/conditions
+Muscle weakness (generalized),45587018,93,muscle disorders
+Other specified disorders of muscle,45562778,64,muscle disorders
+Other muscle spasm,45567611,18,muscle disorders
+"Disorder of muscle, unspecified",35208975,16,muscle disorders
+"Dorsalgia, unspecified",35208971,174,"musculoskeletal pain, not low back pain"
+Pain in right foot,45562840,93,"musculoskeletal pain, not low back pain"
+Pain in left foot,45538868,85,"musculoskeletal pain, not low back pain"
+Pain in thoracic spine,35208970,70,"musculoskeletal pain, not low back pain"
+Pain in right leg,45533939,56,"musculoskeletal pain, not low back pain"
+Pain in left leg,45582247,53,"musculoskeletal pain, not low back pain"
+"Stiffness of unspecified joint, not elsewhere classified",45586942,32,"musculoskeletal pain, not low back pain"
+Pain in right hand,45582249,31,"musculoskeletal pain, not low back pain"
+Pain in right lower leg,45587066,18,"musculoskeletal pain, not low back pain"
+Pain in left lower leg,45572552,16,"musculoskeletal pain, not low back pain"
+"Myalgia, other site",1595620,80,myalgia
+"Myalgia, unspecified site",1595617,36,myalgia
+Nasal congestion,45602003,163,nasal congestion
+"Vomiting, unspecified",45602008,247,nausea and vomiting
+Nausea,45534429,231,nausea and vomiting
+"Nausea with vomiting, unspecified",45606796,191,nausea and vomiting
+Cyclical vomiting syndrome unrelated to migraine,1553844,23,nausea and vomiting
+Bell’s palsy,35207415,16,nerve and nerve root disorders
+Other chronic pain,45542912,464,nervous system pain and pain syndromes
+Chronic pain syndrome,45562109,61,nervous system pain and pain syndromes
+Other acute postprocedural pain,45538143,60,nervous system pain and pain syndromes
+Unspecified abnormal involuntary movements,45539328,37,nervous system signs and symptoms
+"Tremor, unspecified",35211321,37,nervous system signs and symptoms
+Other symptoms and signs involving the nervous system,45568125,32,nervous system signs and symptoms
+Facial weakness,45582700,12,nervous system signs and symptoms
+Unspecified optic atrophy,45543067,25,neuro-ophthalmology
+"Other disorders of optic disc, bilateral",45586489,14,neuro-ophthalmology
+Hypertrophy of breast,35209356,148,nonmalignant breast conditions
+Other specified disorders of breast,45567855,11,nonmalignant breast conditions
+Mastodynia,35209362,11,nonmalignant breast conditions
+Nonrheumatic mitral (valve) insufficiency,35207728,26,nonrheumatic and unspecified valve disorders
+Nonrheumatic tricuspid (valve) insufficiency,35207739,24,nonrheumatic and unspecified valve disorders
+Nonrheumatic aortic (valve) insufficiency,35207734,20,nonrheumatic and unspecified valve disorders
+Nonrheumatic pulmonary valve stenosis,35207743,15,nonrheumatic and unspecified valve disorders
+Nonrheumatic pulmonary valve insufficiency,35207744,14,nonrheumatic and unspecified valve disorders
+Deficiency of other specified B group vitamins,35206988,80,nutritional deficiencies
+Imbalance of constituents of food intake,35207011,14,nutritional deficiencies
+Pyridoxine deficiency,35206987,14,nutritional deficiencies
+"Thiamine deficiency, unspecified",35206984,12,nutritional deficiencies
+"Nutritional deficiency, unspecified",35207013,12,nutritional deficiencies
+"Body mass index [BMI] pediatric, 95th percentile for age to less than 120% of the 95th percentile for age",45600350,4102,obesity
+"Obesity, unspecified",35207024,3893,obesity
+Morbid (severe) obesity due to excess calories,45600659,3508,obesity
+Other obesity due to excess calories,45591051,850,obesity
+Overweight,45586164,267,obesity
+Other obesity,35207023,169,obesity
+"Body mass index [BMI] 40.0-44.9, adult",45590751,98,obesity
+"Body mass index [BMI] 45.0-49.9, adult",45609963,70,obesity
+"Body mass index [BMI] 50.0-59.9, adult",45576172,45,obesity
+Drug-induced obesity,35207021,36,obesity
+"Obsessive-compulsive disorder, unspecified",37200327,65,obsessive-compulsive and related disorders
+Mixed obsessional thoughts and acts,37200323,16,obsessive-compulsive and related disorders
+Excoriation (skin-picking) disorder,37200325,12,obsessive-compulsive and related disorders
+"Laceration without foreign body of left forearm, initial encounter",45563957,11,open wounds
+Oppositional defiant disorder,35207269,76,oppositional defiant disorder
+"Otalgia, left ear",45586557,33,otalgia
+"Otalgia, bilateral",45586558,27,otalgia
+"Otalgia, right ear",45572069,26,otalgia
+"Otorrhea, right ear",45572070,16,otalgia
+"Otorrhea, left ear",45586559,15,otalgia
+"Otalgia, unspecified ear",45552764,14,otalgia
+Cardiomegaly,35207800,81,other and ill-defined heart disease
+"Heart disease, unspecified",35207801,27,other and ill-defined heart disease
+"Other injury of unspecified body region, initial encounter",1326794,65,other injuries
+"Unspecified injury of left lower leg, initial encounter",45584473,63,other injuries
+"Unspecified injury of right lower leg, initial encounter",45579614,54,other injuries
+"Unspecified injury of right ankle, initial encounter",45608745,44,other injuries
+"Unspecified injury of right wrist, hand and finger(s), initial encounter",45569404,43,other injuries
+"Unspecified injury of head, initial encounter",45558614,35,other injuries
+"Unspecified injury of left ankle, initial encounter",45584642,34,other injuries
+"Unspecified injury of left wrist, hand and finger(s), initial encounter",45564568,26,other injuries
+"Unspecified injury of right foot, initial encounter",45550899,24,other injuries
+"Unspecified injury of left foot, initial encounter",45594348,15,other injuries
+Other specified disorders of brain,45591204,35,other nervous system disorders (neither hereditary nor degenerative)
+Compression of brain,35207506,24,other nervous system disorders (neither hereditary nor degenerative)
+"Hydrocephalus, unspecified",35207500,24,other nervous system disorders (neither hereditary nor degenerative)
+Obstructive hydrocephalus,35207496,18,other nervous system disorders (neither hereditary nor degenerative)
+"Disorder of brain, unspecified",35207510,13,other nervous system disorders (neither hereditary nor degenerative)
+Cerebral edema,35207507,11,other nervous system disorders (neither hereditary nor degenerative)
+"Neuromuscular dysfunction of bladder, unspecified",35209305,27,other specified and unspecified diseases of bladder and urethra
+"Disorder of kidney and ureter, unspecified",35209299,79,other specified and unspecified diseases of kidney and ureters
+Other specified disorders of kidney and ureter,45558146,31,other specified and unspecified diseases of kidney and ureters
+"Cyst of kidney, acquired",35209298,14,other specified and unspecified diseases of kidney and ureters
+Hypertrophy of kidney,45558145,11,other specified and unspecified diseases of kidney and ureters
+Unspecified hydronephrosis,45572699,11,other specified and unspecified diseases of kidney and ureters
+"Impacted cerumen, bilateral",45591403,68,other specified and unspecified disorders of the ear
+"Impacted cerumen, right ear",45533379,35,other specified and unspecified disorders of the ear
+"Impacted cerumen, left ear",45533380,26,other specified and unspecified disorders of the ear
+"Impacted cerumen, unspecified ear",45576813,21,other specified and unspecified disorders of the ear
+"Other abnormal auditory perceptions, bilateral",45562327,16,other specified and unspecified disorders of the ear
+"Unspecified acute noninfective otitis externa, left ear",45600980,13,other specified and unspecified disorders of the ear
+"Tinnitus, bilateral",45552768,13,other specified and unspecified disorders of the ear
+"Swimmer’s ear, right ear",45576806,12,other specified and unspecified disorders of the ear
+"Unspecified otitis externa, left ear",45586523,11,other specified and unspecified disorders of the ear
+Unspecified adrenocortical insufficiency,45605416,74,other specified and unspecified endocrine disorders
+Other specified endocrine disorders,35206961,32,other specified and unspecified endocrine disorders
+"Endocrine disorder, unspecified",35206962,32,other specified and unspecified endocrine disorders
+Other adrenocortical insufficiency,45542748,28,other specified and unspecified endocrine disorders
+"Irritable bowel syndrome, unspecified",35208287,33,other specified and unspecified gastrointestinal disorders
+Irritable bowel syndrome with diarrhea,35208286,26,other specified and unspecified gastrointestinal disorders
+Mixed irritable bowel syndrome,37200647,22,other specified and unspecified gastrointestinal disorders
+"Neurogenic bowel, not elsewhere classified",35208289,18,other specified and unspecified gastrointestinal disorders
+Irritable bowel syndrome with constipation,37200646,11,other specified and unspecified gastrointestinal disorders
+Other disorders of lung,35208105,44,other specified and unspecified lower respiratory disease
+Other specified respiratory disorders,35208108,33,other specified and unspecified lower respiratory disease
+"Respiratory disorder, unspecified",35208109,17,other specified and unspecified lower respiratory disease
+Acute bronchospasm,45576965,14,other specified and unspecified lower respiratory disease
+"Lactose intolerance, unspecified",35207044,36,other specified and unspecified nutritional and metabolic disorders
+Other disorders of phosphorus metabolism,45547663,35,other specified and unspecified nutritional and metabolic disorders
+Localized adiposity,35207020,34,other specified and unspecified nutritional and metabolic disorders
+Other specified metabolic disorders,45600680,26,other specified and unspecified nutritional and metabolic disorders
+Hypocalcemia,45561991,24,other specified and unspecified nutritional and metabolic disorders
+"Disorder of lipoprotein metabolism, unspecified",35207067,20,other specified and unspecified nutritional and metabolic disorders
+Other lipoprotein metabolism disorders,45586174,18,other specified and unspecified nutritional and metabolic disorders
+Hypomagnesemia,45542778,15,other specified and unspecified nutritional and metabolic disorders
+Other specified epidermal thickening,35208672,72,other specified and unspecified skin disorders
+Ingrowing nail,35208582,66,other specified and unspecified skin disorders
+"Follicular disorder, unspecified",35208642,59,other specified and unspecified skin disorders
+Striae atrophicae,35208687,55,other specified and unspecified skin disorders
+Other specified disorders of the skin and subcutaneous tissue,35208721,37,other specified and unspecified skin disorders
+Xerosis cutis,35208671,36,other specified and unspecified skin disorders
+"Disorder of the skin and subcutaneous tissue, unspecified",35208722,33,other specified and unspecified skin disorders
+Hypertrophic scar,35208690,32,other specified and unspecified skin disorders
+Chronic rhinitis,35207974,83,other specified and unspecified upper respiratory disease
+Other specified disorders of nose and nasal sinuses,45581856,61,other specified and unspecified upper respiratory disease
+Hypertrophy of nasal turbinates,35207991,55,other specified and unspecified upper respiratory disease
+Deviated nasal septum,35207990,37,other specified and unspecified upper respiratory disease
+Other diseases of vocal cords,35208002,12,other specified and unspecified upper respiratory disease
+Other specified diseases of upper respiratory tract,35208011,12,other specified and unspecified upper respiratory disease
+Chondrocostal junction syndrome [Tietze],35209129,49,other specified bone disease and musculoskeletal deformities
+"Disorder of bone, unspecified",35209124,20,other specified bone disease and musculoskeletal deformities
+"Unspecified slipped upper femoral epiphysis (nontraumatic), right hip",45567803,18,other specified bone disease and musculoskeletal deformities
+"Other specified disorders of bone density and structure, unspecified site",45582318,16,other specified bone disease and musculoskeletal deformities
+"Unspecified slipped upper femoral epiphysis (nontraumatic), left hip",45553406,16,other specified bone disease and musculoskeletal deformities
+"Unspecified slipped upper femoral epiphysis (nontraumatic), unspecified hip",45548630,13,other specified bone disease and musculoskeletal deformities
+Other specified soft tissue disorders,45587068,52,other specified connective tissue disease
+Fibromyalgia,35209011,11,other specified connective tissue disease
+"Nonspecific lymphadenitis, unspecified",35207910,11,other specified diseases of veins and lymphatics
+Unspecified disorder of eye and adnexa,35207578,29,other specified eye disorders
+Deficient saccadic eye movements,45591392,16,other specified eye disorders
+Other specified disorders of eye and adnexa,1595596,14,other specified eye disorders
+Unspecified nystagmus,45562289,13,other specified eye disorders
+Convergence insufficiency,45538311,11,other specified eye disorders
+Other specified conditions associated with female genital organs and menstrual cycle,45596889,93,other specified female genital disorders
+Other specified noninflammatory disorders of vagina,35209456,72,other specified female genital disorders
+"Other noninflammatory disorders of ovary, fallopian tube and broad ligament",35209421,21,other specified female genital disorders
+Premenstrual tension syndrome,35209485,17,other specified female genital disorders
+Unspecified condition associated with female genital organs and menstrual cycle,35209489,11,other specified female genital disorders
+Acne vulgaris,35208621,316,other specified inflammatory condition of skin
+"Acne, unspecified",35208628,119,other specified inflammatory condition of skin
+"Seborrheic dermatitis, unspecified",35208454,65,other specified inflammatory condition of skin
+Seborrhea capitis,35208451,25,other specified inflammatory condition of skin
+Other acne,35208627,21,other specified inflammatory condition of skin
+Erythema intertrigo,35208501,14,other specified inflammatory condition of skin
+"Effusion, right knee",45572427,32,other specified joint disorders
+"Effusion, left knee",45567528,31,other specified joint disorders
+"Patellofemoral disorders, left knee",45601387,23,other specified joint disorders
+"Patellofemoral disorders, right knee",45562674,22,other specified joint disorders
+"Other instability, right knee",45601421,20,other specified joint disorders
+"Other instability, left knee",45606198,16,other specified joint disorders
+"Other specific joint derangements of unspecified joint, not elsewhere classified",45586934,16,other specified joint disorders
+"Joint derangement, unspecified",35208809,13,other specified joint disorders
+"Effusion, left ankle",45601422,12,other specified joint disorders
+"Effusion, right ankle",45533815,11,other specified joint disorders
+Other specified disorders of the male genital organs,37200888,21,other specified male genital disorders
+Phimosis,45567848,19,other specified male genital disorders
+Acquired buried penis,45582409,17,other specified male genital disorders
+Right testicular pain,37200884,11,other specified male genital disorders
+"Acute pharyngitis, unspecified",35207924,392,other specified upper respiratory infections
+"Acute upper respiratory infection, unspecified",35207929,311,other specified upper respiratory infections
+Streptococcal pharyngitis,35207922,89,other specified upper respiratory infections
+Acute nasopharyngitis [common cold],35207921,52,other specified upper respiratory infections
+Acute pharyngitis due to other specified organisms,35207923,27,other specified upper respiratory infections
+"Acute pancreatitis without necrosis or infection, unspecified",37200668,25,pancreatic disorders (excluding diabetes)
+Unspecified infectious disease,45561779,20,parasitic disease
+Borderline personality disorder,35207214,11,personality disorders
+Hypopituitarism,35206909,139,pituitary disorders
+Diabetes insipidus,35206911,50,pituitary disorders
+Other disorders of pituitary gland,35206913,28,pituitary disorders
+Hyperprolactinemia,35206905,18,pituitary disorders
+Other hyperfunction of pituitary gland,35206907,13,pituitary disorders
+"Disorder of pituitary gland, unspecified",35206914,13,pituitary disorders
+"Pleural effusion, not elsewhere classified",35208081,16,"pleurisy, pleural effusion and pulmonary collapse"
+Atelectasis,45591566,15,"pleurisy, pleural effusion and pulmonary collapse"
+"Pneumonia, unspecified organism",35207956,73,pneumonia
+Unspecified bacterial pneumonia,35207948,14,pneumonia
+"Pruritus, unspecified",35208496,31,pruritis
+"Psoriasis, unspecified",35208511,35,psoriasis
+Other symptoms and signs involving appearance and behavior,45534457,193,"psychological symptoms, other"
+Other symptoms and signs involving emotional state,45544149,121,"psychological symptoms, other"
+"Myopia, bilateral",45538312,175,refractive error
+"Unspecified astigmatism, bilateral",45576787,87,refractive error
+"Regular astigmatism, bilateral",45533354,84,refractive error
+"Hypermetropia, bilateral",45547933,37,refractive error
+Anisometropia,45538313,26,refractive error
+"Myopia, unspecified eye",45567093,19,refractive error
+"Unspecified astigmatism, unspecified eye",45562273,13,refractive error
+"Crohn’s disease, unspecified, without complications",45601176,15,regional enteritis and ulcerative colitis
+Acute respiratory failure with hypoxia,45567283,52,respiratory failure
+"Acute respiratory failure, unspecified whether with hypoxia or hypercapnia",45605906,19,respiratory failure
+Acute and chronic respiratory failure with hypoxia,45543283,15,respiratory failure
+Acute respiratory failure with hypercapnia,45596289,12,respiratory failure
+"Scoliosis, unspecified",35208847,73,scoliosis
+"Adolescent idiopathic scoliosis, thoracolumbar region",45596570,39,scoliosis
+"Adolescent idiopathic scoliosis, thoracic region",45572450,17,scoliosis
+"Neuromuscular scoliosis, thoracolumbar region",45586963,13,scoliosis
+"Other idiopathic scoliosis, site unspecified",45572451,12,scoliosis
+Unspecified convulsions,45558476,138,seizures and epilepsy
+"Epilepsy, unspecified, not intractable, without status epilepticus",45571800,102,seizures and epilepsy
+"Localization-related (focal) (partial) symptomatic epilepsy and epileptic syndromes with simple partial seizures, not intractable, without status epilepticus",45591171,46,seizures and epilepsy
+"Generalized idiopathic epilepsy and epileptic syndromes, not intractable, without status epilepticus",45571798,43,seizures and epilepsy
+"Localization-related (focal) (partial) symptomatic epilepsy and epileptic syndromes with complex partial seizures, not intractable, without status epilepticus",45576573,22,seizures and epilepsy
+"Absence epileptic syndrome, not intractable, without status epilepticus",45557234,18,seizures and epilepsy
+"Epilepsy, unspecified, intractable, without status epilepticus",45600783,17,seizures and epilepsy
+"Other generalized epilepsy and epileptic syndromes, not intractable, without status epilepticus",45542881,15,seizures and epilepsy
+"Localization-related (focal) (partial) symptomatic epilepsy and epileptic syndromes with complex partial seizures, intractable, without status epilepticus",45595936,14,seizures and epilepsy
+"Sepsis, unspecified organism",35205553,25,septicemia
+"Chronic sinusitis, unspecified",35207983,78,sinusitis
+"Acute sinusitis, unspecified",45538470,51,sinusitis
+"Acute maxillary sinusitis, unspecified",45576939,22,sinusitis
+"Acute frontal sinusitis, unspecified",45533536,21,sinusitis
+Pilonidal cyst without abscess,45557695,51,skin and subcutaneous tissue infections
+"Cutaneous abscess, unspecified",45557690,44,skin and subcutaneous tissue infections
+Pilonidal cyst with abscess,45581933,35,skin and subcutaneous tissue infections
+"Local infection of the skin and subcutaneous tissue, unspecified",35208427,34,skin and subcutaneous tissue infections
+"Cellulitis, unspecified",45552971,23,skin and subcutaneous tissue infections
+Cellulitis of right toe,45596361,18,skin and subcutaneous tissue infections
+Cutaneous abscess of buttock,45567338,16,skin and subcutaneous tissue infections
+"Impetigo, unspecified",45552963,14,skin and subcutaneous tissue infections
+Cellulitis of left lower limb,45567343,14,skin and subcutaneous tissue infections
+Cellulitis of right lower limb,45581925,14,skin and subcutaneous tissue infections
+Rash and other nonspecific skin eruption,35211309,137,skin rashes
+Paresthesia of skin,35211306,48,skins signs and symptoms
+Anesthesia of skin,35211304,46,skins signs and symptoms
+"Localized swelling, mass and lump, head",35211310,25,skins signs and symptoms
+Other skin changes,35211319,25,skins signs and symptoms
+"Localized swelling, mass and lump, neck",35211311,21,skins signs and symptoms
+"Localized swelling, mass and lump, unspecified",35211313,13,skins signs and symptoms
+Other disturbances of skin sensation,35211308,13,skins signs and symptoms
+"Localized swelling, mass and lump, trunk",35211312,13,skins signs and symptoms
+Spontaneous ecchymoses,35211317,12,skins signs and symptoms
+"Localized swelling, mass and lump, left lower limb",45548957,11,skins signs and symptoms
+Snoring,45553714,1140,sleep-wake disorders
+Obstructive sleep apnea (adult) (pediatric),45552539,1107,sleep-wake disorders
+"Sleep disorder, unspecified",35207410,376,sleep-wake disorders
+"Sleep apnea, unspecified",45562095,360,sleep-wake disorders
+"Insomnia, unspecified",45571810,174,sleep-wake disorders
+Somnolence,35211344,143,sleep-wake disorders
+Other hypersomnia,45566884,108,sleep-wake disorders
+Other sleep disorders,35207409,81,sleep-wake disorders
+"Hypersomnia, unspecified",45605556,55,sleep-wake disorders
+Periodic limb movement disorder,45533149,46,sleep-wake disorders
+Conversion disorder with motor symptom or deficit,35207181,18,somatoform disorder
+Conversion disorder with seizures or convulsions,35207182,16,somatoform disorder
+Other somatoform disorders,35207188,13,somatoform disorder
+Other speech disturbances,45563311,16,speech signs and symptoms
+Dyslexia and alexia,35211378,14,speech signs and symptoms
+Aphasia,45563310,12,speech signs and symptoms
+Unspecified speech disturbances,45539349,11,speech signs and symptoms
+Cervicalgia,35208968,75,spondylopathies/spondyloarthropathy (including infective)
+"Deforming dorsopathy, unspecified",35208869,16,spondylopathies/spondyloarthropathy (including infective)
+"Sprain of unspecified ligament of left ankle, initial encounter",45608717,46,sprains and strains
+"Sprain of unspecified ligament of right ankle, initial encounter",45550849,30,sprains and strains
+"Sprain of other ligament of right ankle, initial encounter",45546041,25,sprains and strains
+"Sprain of other ligament of left ankle, initial encounter",45565238,24,sprains and strains
+"Sprain of anterior cruciate ligament of right knee, initial encounter",45545848,15,sprains and strains
+"Strain of muscle, fascia and tendon at neck level, initial encounter",45558682,13,sprains and strains
+"Sprain of anterior cruciate ligament of left knee, initial encounter",45608524,11,sprains and strains
+Unspecified exotropia,45547926,27,strabismus
+Unspecified intermittent heterotropia,45538308,24,strabismus
+Intermittent alternating exotropia,45600955,17,strabismus
+Exophoria,45591387,16,strabismus
+"Reaction to severe stress, unspecified",35207177,75,stress
+Other specified behavioral and emotional disorders with onset usually occurring in childhood and adolescence,35207290,59,stress
+Unspecified behavioral and emotional disorders with onset usually occurring in childhood and adolescence,35207291,14,stress
+Suicidal ideations,45582713,231,suicidality
+"Poisoning by unspecified drugs, medicaments and biological substances, intentional self-harm, initial encounter",45565683,19,suicidality
+"Poisoning by 4-Aminophenol derivatives, intentional self-harm, initial encounter",45594607,14,suicidality
+"Suicide attempt, initial encounter",1326800,13,suicidality
+"Short Achilles tendon (acquired), right ankle",45557953,21,tendon and synovial disorders
+"Short Achilles tendon (acquired), left ankle",45533905,20,tendon and synovial disorders
+"Patellar tendinitis, left knee",45562834,11,tendon and synovial disorders
+Other pulmonary embolism without acute cor pulmonale,45572084,17,thrombophlebitis and thromboembolism
+Tourette’s disorder,35207282,36,tic disorder
+"Tic disorder, unspecified",35207284,21,tic disorder
+Tobacco use,35225271,11,tobacco-related disorders
+Hypertrophy of tonsils,35207992,152,tonsillitis
+Hypertrophy of tonsils with hypertrophy of adenoids,35207994,139,tonsillitis
+Other chronic diseases of tonsils and adenoids,35207995,22,tonsillitis
+Hypertrophy of adenoids,35207993,17,tonsillitis
+Acute recurrent streptococcal tonsillitis,45552877,15,tonsillitis
+Chronic tonsillitis,45533547,13,tonsillitis
+"Acute tonsillitis, unspecified",45538473,13,tonsillitis
+"Acute recurrent tonsillitis, unspecified",45591540,11,tonsillitis
+Adjustment disorder with mixed anxiety and depressed mood,45538069,97,trauma- and stressor-related disorders
+Adjustment disorder with depressed mood,45581461,95,trauma- and stressor-related disorders
+"Adjustment disorder, unspecified",45576546,80,trauma- and stressor-related disorders
+Adjustment disorder with anxiety,45547707,60,trauma- and stressor-related disorders
+Adjustment disorder with mixed disturbance of emotions and conduct,45547708,38,trauma- and stressor-related disorders
+Adjustment disorder with other symptoms,45576547,28,trauma- and stressor-related disorders
+Nocturnal enuresis,45592134,163,urinary incontinence
+Other specified urinary incontinence,45592135,13,urinary incontinence
+Urge incontinence,45563013,11,urinary incontinence
+"Urinary tract infection, site not specified",35209324,96,urinary tract infections
+Acute cystitis without hematuria,45572703,32,urinary tract infections
+"Tubulo-interstitial nephritis, not specified as acute or chronic",35209251,19,urinary tract infections
+Acute cystitis with hematuria,45592126,15,urinary tract infections
+Acute pyelonephritis,35209246,14,urinary tract infections
+"Viral infection, unspecified",35205804,171,viral infection
+Other viral agents as the cause of diseases classified elsewhere,45561778,60,viral infection
+"Viral wart, unspecified",45576254,24,viral infection
+Other viral infections of unspecified site,35205803,20,viral infection
+Other specified viral diseases,35205797,12,viral infection
+Other viral warts,45590842,12,viral infection
+Plantar wart,45552210,12,viral infection
+Abnormal weight loss,35211409,78,weight loss
+Elevation of levels of liver transaminase levels,725460,609,abnormal liver enzymes
+Nonspecific elevation of levels of transaminase and lactic acid dehydrogenase [LDH],35211421,102,abnormal liver enzymes
+Abnormal results of liver function studies,35211524,73,abnormal liver enzymes

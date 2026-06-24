@@ -1,0 +1,397 @@
+concept_id,concept_code,concept_name,vocabulary_id
+45542739,E11.1,"Type 2 diabetes mellitus, with ketoacidosis",ICD10
+45561950,E11.7,"Type 2 diabetes mellitus, with multiple complications",ICD10
+1567956,E11,Type 2 diabetes mellitus,ICD10CM
+1567957,E11.0,Type 2 diabetes mellitus with hyperosmolarity,ICD10CM
+45542738,E11.00,Type 2 diabetes mellitus with hyperosmolarity without nonketotic hyperglycemic-hyperosmolar coma (NKHHC),ICD10CM
+45586139,E11.01,Type 2 diabetes mellitus with hyperosmolarity with coma,ICD10CM
+1567958,E11.2,Type 2 diabetes mellitus with kidney complications,ICD10CM
+45591027,E11.21,Type 2 diabetes mellitus with diabetic nephropathy,ICD10CM
+45595797,E11.22,Type 2 diabetes mellitus with diabetic chronic kidney disease,ICD10CM
+45605401,E11.29,Type 2 diabetes mellitus with other diabetic kidney complication,ICD10CM
+1567959,E11.3,Type 2 diabetes mellitus with ophthalmic complications,ICD10CM
+1567960,E11.31,Type 2 diabetes mellitus with unspecified diabetic retinopathy,ICD10CM
+45581352,E11.311,Type 2 diabetes mellitus with unspecified diabetic retinopathy with macular edema,ICD10CM
+45581353,E11.319,Type 2 diabetes mellitus with unspecified diabetic retinopathy without macular edema,ICD10CM
+1567961,E11.32,Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy,ICD10CM
+45552385,E11.321,Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy with macular edema,ICD10CM
+37200198,E11.3211,"Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy with macular edema, right eye",ICD10CM
+37200199,E11.3212,"Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy with macular edema, left eye",ICD10CM
+37200200,E11.3213,"Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy with macular edema, bilateral",ICD10CM
+37200201,E11.3219,"Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy with macular edema, unspecified eye",ICD10CM
+45581354,E11.329,Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy without macular edema,ICD10CM
+37200202,E11.3291,"Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy without macular edema, right eye",ICD10CM
+37200203,E11.3292,"Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy without macular edema, left eye",ICD10CM
+37200204,E11.3293,"Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy without macular edema, bilateral",ICD10CM
+37200205,E11.3299,"Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy without macular edema, unspecified eye",ICD10CM
+1567962,E11.33,Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy,ICD10CM
+45537961,E11.331,Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy with macular edema,ICD10CM
+37200206,E11.3311,"Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy with macular edema, right eye",ICD10CM
+37200207,E11.3312,"Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy with macular edema, left eye",ICD10CM
+37200208,E11.3313,"Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy with macular edema, bilateral",ICD10CM
+37200209,E11.3319,"Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy with macular edema, unspecified eye",ICD10CM
+45591029,E11.339,Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy without macular edema,ICD10CM
+37200210,E11.3391,"Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy without macular edema, right eye",ICD10CM
+37200211,E11.3392,"Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy without macular edema, left eye",ICD10CM
+37200212,E11.3393,"Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy without macular edema, bilateral",ICD10CM
+37200213,E11.3399,"Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy without macular edema, unspecified eye",ICD10CM
+1567963,E11.34,Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy,ICD10CM
+45557112,E11.341,Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy with macular edema,ICD10CM
+37200214,E11.3411,"Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy with macular edema, right eye",ICD10CM
+37200215,E11.3412,"Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy with macular edema, left eye",ICD10CM
+37200216,E11.3413,"Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy with macular edema, bilateral",ICD10CM
+37200217,E11.3419,"Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy with macular edema, unspecified eye",ICD10CM
+45605402,E11.349,Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy without macular edema,ICD10CM
+37200218,E11.3491,"Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy without macular edema, right eye",ICD10CM
+37200219,E11.3492,"Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy without macular edema, left eye",ICD10CM
+37200220,E11.3493,"Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy without macular edema, bilateral",ICD10CM
+37200221,E11.3499,"Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy without macular edema, unspecified eye",ICD10CM
+1567964,E11.35,Type 2 diabetes mellitus with proliferative diabetic retinopathy,ICD10CM
+45591030,E11.351,Type 2 diabetes mellitus with proliferative diabetic retinopathy with macular edema,ICD10CM
+37200222,E11.3511,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with macular edema, right eye",ICD10CM
+37200223,E11.3512,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with macular edema, left eye",ICD10CM
+37200224,E11.3513,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with macular edema, bilateral",ICD10CM
+37200225,E11.3519,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with macular edema, unspecified eye",ICD10CM
+37200226,E11.352,Type 2 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment involving the macula,ICD10CM
+37200227,E11.3521,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment involving the macula, right eye",ICD10CM
+37200228,E11.3522,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment involving the macula, left eye",ICD10CM
+37200229,E11.3523,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment involving the macula, bilateral",ICD10CM
+37200230,E11.3529,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment involving the macula, unspecified eye",ICD10CM
+37200231,E11.353,Type 2 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment not involving the macula,ICD10CM
+37200232,E11.3531,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment not involving the macula, right eye",ICD10CM
+37200233,E11.3532,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment not involving the macula, left eye",ICD10CM
+37200234,E11.3533,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment not involving the macula, bilateral",ICD10CM
+37200235,E11.3539,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment not involving the macula, unspecified eye",ICD10CM
+37200236,E11.354,Type 2 diabetes mellitus with proliferative diabetic retinopathy with combined traction retinal detachment and rhegmatogenous retinal detachment,ICD10CM
+37200237,E11.3541,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with combined traction retinal detachment and rhegmatogenous retinal detachment, right eye",ICD10CM
+37200238,E11.3542,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with combined traction retinal detachment and rhegmatogenous retinal detachment, left eye",ICD10CM
+37200239,E11.3543,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with combined traction retinal detachment and rhegmatogenous retinal detachment, bilateral",ICD10CM
+37200240,E11.3549,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with combined traction retinal detachment and rhegmatogenous retinal detachment, unspecified eye",ICD10CM
+37200241,E11.355,Type 2 diabetes mellitus with stable proliferative diabetic retinopathy,ICD10CM
+37200242,E11.3551,"Type 2 diabetes mellitus with stable proliferative diabetic retinopathy, right eye",ICD10CM
+37200243,E11.3552,"Type 2 diabetes mellitus with stable proliferative diabetic retinopathy, left eye",ICD10CM
+37200244,E11.3553,"Type 2 diabetes mellitus with stable proliferative diabetic retinopathy, bilateral",ICD10CM
+37200245,E11.3559,"Type 2 diabetes mellitus with stable proliferative diabetic retinopathy, unspecified eye",ICD10CM
+45552386,E11.359,Type 2 diabetes mellitus with proliferative diabetic retinopathy without macular edema,ICD10CM
+37200246,E11.3591,"Type 2 diabetes mellitus with proliferative diabetic retinopathy without macular edema, right eye",ICD10CM
+37200247,E11.3592,"Type 2 diabetes mellitus with proliferative diabetic retinopathy without macular edema, left eye",ICD10CM
+37200248,E11.3593,"Type 2 diabetes mellitus with proliferative diabetic retinopathy without macular edema, bilateral",ICD10CM
+37200249,E11.3599,"Type 2 diabetes mellitus with proliferative diabetic retinopathy without macular edema, unspecified eye",ICD10CM
+45595798,E11.36,Type 2 diabetes mellitus with diabetic cataract,ICD10CM
+37200250,E11.37,"Type 2 diabetes mellitus with diabetic macular edema, resolved following treatment",ICD10CM
+37200251,E11.37X1,"Type 2 diabetes mellitus with diabetic macular edema, resolved following treatment, right eye",ICD10CM
+37200252,E11.37X2,"Type 2 diabetes mellitus with diabetic macular edema, resolved following treatment, left eye",ICD10CM
+37200253,E11.37X3,"Type 2 diabetes mellitus with diabetic macular edema, resolved following treatment, bilateral",ICD10CM
+37200254,E11.37X9,"Type 2 diabetes mellitus with diabetic macular edema, resolved following treatment, unspecified eye",ICD10CM
+45533019,E11.39,Type 2 diabetes mellitus with other diabetic ophthalmic complication,ICD10CM
+1567965,E11.4,Type 2 diabetes mellitus with neurological complications,ICD10CM
+45605403,E11.40,"Type 2 diabetes mellitus with diabetic neuropathy, unspecified",ICD10CM
+45547625,E11.41,Type 2 diabetes mellitus with diabetic mononeuropathy,ICD10CM
+45557113,E11.42,Type 2 diabetes mellitus with diabetic polyneuropathy,ICD10CM
+45537962,E11.43,Type 2 diabetes mellitus with diabetic autonomic (poly)neuropathy,ICD10CM
+45533020,E11.44,Type 2 diabetes mellitus with diabetic amyotrophy,ICD10CM
+45605404,E11.49,Type 2 diabetes mellitus with other diabetic neurological complication,ICD10CM
+1567966,E11.5,Type 2 diabetes mellitus with circulatory complications,ICD10CM
+45533021,E11.51,Type 2 diabetes mellitus with diabetic peripheral angiopathy without gangrene,ICD10CM
+45533022,E11.52,Type 2 diabetes mellitus with diabetic peripheral angiopathy with gangrene,ICD10CM
+45576443,E11.59,Type 2 diabetes mellitus with other circulatory complications,ICD10CM
+1567967,E11.6,Type 2 diabetes mellitus with other specified complications,ICD10CM
+1567968,E11.61,Type 2 diabetes mellitus with diabetic arthropathy,ICD10CM
+45600641,E11.610,Type 2 diabetes mellitus with diabetic neuropathic arthropathy,ICD10CM
+45586140,E11.618,Type 2 diabetes mellitus with other diabetic arthropathy,ICD10CM
+1567969,E11.62,Type 2 diabetes mellitus with skin complications,ICD10CM
+45547626,E11.620,Type 2 diabetes mellitus with diabetic dermatitis,ICD10CM
+45581355,E11.621,Type 2 diabetes mellitus with foot ulcer,ICD10CM
+45600642,E11.622,Type 2 diabetes mellitus with other skin ulcer,ICD10CM
+45547627,E11.628,Type 2 diabetes mellitus with other skin complications,ICD10CM
+1567970,E11.63,Type 2 diabetes mellitus with oral complications,ICD10CM
+45533023,E11.630,Type 2 diabetes mellitus with periodontal disease,ICD10CM
+45566731,E11.638,Type 2 diabetes mellitus with other oral complications,ICD10CM
+1567971,E11.64,Type 2 diabetes mellitus with hypoglycemia,ICD10CM
+45561949,E11.641,Type 2 diabetes mellitus with hypoglycemia with coma,ICD10CM
+45591031,E11.649,Type 2 diabetes mellitus with hypoglycemia without coma,ICD10CM
+45605405,E11.65,Type 2 diabetes mellitus with hyperglycemia,ICD10CM
+45595799,E11.69,Type 2 diabetes mellitus with other specified complication,ICD10CM
+35206881,E11.8,Type 2 diabetes mellitus with unspecified complications,ICD10CM
+35206882,E11.9,Type 2 diabetes mellitus without complications,ICD10CM
+1571686,O24.1,"Pre-existing type 2 diabetes mellitus, in pregnancy, childbirth and the puerperium",ICD10CM
+1571687,O24.11,"Pre-existing type 2 diabetes mellitus, in pregnancy",ICD10CM
+45587292,O24.111,"Pre-existing type 2 diabetes mellitus, in pregnancy, first trimester",ICD10CM
+45582457,O24.112,"Pre-existing type 2 diabetes mellitus, in pregnancy, second trimester",ICD10CM
+45567896,O24.113,"Pre-existing type 2 diabetes mellitus, in pregnancy, third trimester",ICD10CM
+45606547,O24.119,"Pre-existing type 2 diabetes mellitus, in pregnancy, unspecified trimester",ICD10CM
+45582458,O24.13,"Pre-existing type 2 diabetes mellitus, in the puerperium",ICD10CM
+44836914,250.00,"Diabetes mellitus without mention of complication, type II or unspecified type, not stated as uncontrolled",ICD9CM
+44836915,250.02,"Diabetes mellitus without mention of complication, type II or unspecified type, uncontrolled",ICD9CM
+44829878,250.10,"Diabetes with ketoacidosis, type II or unspecified type, not stated as uncontrolled",ICD9CM
+44824072,250.12,"Diabetes with ketoacidosis, type II or unspecified type, uncontrolled",ICD9CM
+44836916,250.20,"Diabetes with hyperosmolarity, type II or unspecified type, not stated as uncontrolled",ICD9CM
+44824073,250.22,"Diabetes with hyperosmolarity, type II or unspecified type, uncontrolled",ICD9CM
+44826460,250.30,"Diabetes with other coma, type II or unspecified type, not stated as uncontrolled",ICD9CM
+44832193,250.32,"Diabetes with other coma, type II or unspecified type, uncontrolled",ICD9CM
+44831045,250.40,"Diabetes with renal manifestations, type II or unspecified type, not stated as uncontrolled",ICD9CM
+44832194,250.42,"Diabetes with renal manifestations, type II or unspecified type, uncontrolled",ICD9CM
+44819500,250.50,"Diabetes with ophthalmic manifestations, type II or unspecified type, not stated as uncontrolled",ICD9CM
+44829879,250.52,"Diabetes with ophthalmic manifestations, type II or unspecified type, uncontrolled",ICD9CM
+44828795,250.60,"Diabetes with neurological manifestations, type II or unspecified type, not stated as uncontrolled",ICD9CM
+44833366,250.62,"Diabetes with neurological manifestations, type II or unspecified type, uncontrolled",ICD9CM
+44827616,250.70,"Diabetes with peripheral circulatory disorders, type II or unspecified type, not stated as uncontrolled",ICD9CM
+44833367,250.72,"Diabetes with peripheral circulatory disorders, type II or unspecified type, uncontrolled",ICD9CM
+44831047,250.80,"Diabetes with other specified manifestations, type II or unspecified type, not stated as uncontrolled",ICD9CM
+44826461,250.82,"Diabetes with other specified manifestations, type II or unspecified type, uncontrolled",ICD9CM
+44827617,250.90,"Diabetes with unspecified complication, type II or unspecified type, not stated as uncontrolled",ICD9CM
+44829882,250.92,"Diabetes with unspecified complication, type II or unspecified type, uncontrolled",ICD9CM
+36714116,719216001,Hypoglycemic coma due to type 2 diabetes mellitus,SNOMED
+45766052,703138006,Type II diabetes mellitus in remission,SNOMED
+201530,190331003,Hyperosmolar coma due to type 2 diabetes mellitus,SNOMED
+201826,44054006,Type 2 diabetes mellitus,SNOMED
+376065,421326000,Disorder of nervous system due to type 2 diabetes mellitus,SNOMED
+443729,422166005,Peripheral circulatory disorder due to type 2 diabetes mellitus,SNOMED
+443731,420279001,Renal disorder due to type 2 diabetes mellitus,SNOMED
+443732,422014003,Disorder due to type 2 diabetes mellitus,SNOMED
+443733,422099009,Disorder of eye due to type 2 diabetes mellitus,SNOMED
+443734,421750000,Ketoacidosis due to type 2 diabetes mellitus,SNOMED
+760989,128201000119100,Neurogenic erectile dysfunction due to diabetes mellitus type 2,SNOMED
+761053,138941000119105,Severe nonproliferative retinopathy due to diabetes mellitus type 2,SNOMED
+761062,140401000119104,Ischemic heel and/or midfoot ulcer due to type 2 diabetes mellitus,SNOMED
+761063,140421000119108,Neuropathic ankle ulcer due to diabetes mellitus type 2,SNOMED
+765375,140411000119101,Ischemic ankle ulcer due to diabetes mellitus type 2,SNOMED
+4063043,199230006,Pre-existing type 2 diabetes mellitus,SNOMED
+4099216,190388001,Multiple complications due to type 2 diabetes mellitus,SNOMED
+4099217,190390000,Type 2 diabetes mellitus with gangrene,SNOMED
+4099651,190389009,Type 2 diabetes mellitus with ulcer,SNOMED
+4129519,237627000,Pregnancy and type 2 diabetes mellitus,SNOMED
+4130162,237599002,Insulin treated type 2 diabetes mellitus,SNOMED
+4140466,427027005,Lumbosacral radiculoplexus neuropathy due to type 2 diabetes mellitus,SNOMED
+4142579,427134009,Small vessel disease due to type 2 diabetes mellitus,SNOMED
+4177050,428007007,Erectile dysfunction due to type 2 diabetes mellitus,SNOMED
+4193704,313436004,Type 2 diabetes mellitus without complication,SNOMED
+4196141,314903002,Arthropathy due to type 2 diabetes mellitus,SNOMED
+4198296,314904008,Type 2 diabetes mellitus with neuropathic arthropathy,SNOMED
+4200875,314902007,Type 2 diabetes mellitus with peripheral angiopathy,SNOMED
+4221487,420715001,Persistent microalbuminuria due to type 2 diabetes mellitus,SNOMED
+4221495,420756003,Cataract due to diabetes mellitus type 2,SNOMED
+4222415,420436000,Mononeuropathy due to type 2 diabetes mellitus,SNOMED
+4223463,421779007,Exudative maculopathy due to type 2 diabetes mellitus,SNOMED
+4223739,421986006,Persistent proteinuria due to type 2 diabetes mellitus,SNOMED
+4226121,422034002,Retinopathy due to type 2 diabetes mellitus,SNOMED
+4228443,421847006,Ketoacidotic coma due to type 2 diabetes mellitus,SNOMED
+4230254,359642000,Type 2 diabetes mellitus in nonobese,SNOMED
+4304377,81531005,Type 2 diabetes mellitus in obese,SNOMED
+4321756,9859006,Acanthosis nigricans due to type 2 diabetes mellitus,SNOMED
+36712670,102621000119101,Skin ulcer due to type 2 diabetes mellitus,SNOMED
+36712686,10660471000119109,Ulcer of left foot due to type 2 diabetes mellitus,SNOMED
+36712687,10661671000119102,Ulcer of right foot due to type 2 diabetes mellitus,SNOMED
+36717156,721284006,Acidosis due to type 2 diabetes mellitus,SNOMED
+37016163,12811000119100,Complication due to diabetes mellitus type 2,SNOMED
+37016349,368051000119109,Hyperglycemia due to type 2 diabetes mellitus,SNOMED
+37016354,368581000119106,Neuropathy due to type 2 diabetes mellitus,SNOMED
+37016768,712883005,Autonomic neuropathy due to type 2 diabetes mellitus,SNOMED
+37017432,713706002,Polyneuropathy due to type 2 diabetes mellitus,SNOMED
+37018728,713703005,Gastroparesis due to type 2 diabetes mellitus,SNOMED
+37018912,368591000119109,Diabetic hand syndrome due to type 2 diabetes mellitus,SNOMED
+43530656,1551000119108,Nonproliferative retinopathy due to type 2 diabetes mellitus,SNOMED
+43530685,1501000119109,Proliferative retinopathy due to type 2 diabetes mellitus,SNOMED
+43530689,1511000119107,Peripheral neuropathy due to type 2 diabetes mellitus,SNOMED
+43530690,1521000119100,Foot ulcer due to type 2 diabetes mellitus,SNOMED
+43531010,609567009,Pre-existing type 2 diabetes mellitus in pregnancy,SNOMED
+43531559,751000119104,Chronic kidney disease stage 1 due to type 2 diabetes mellitus,SNOMED
+43531562,711000119100,Chronic kidney disease stage 5 due to type 2 diabetes mellitus,SNOMED
+43531564,761000119102,Dyslipidemia due to type 2 diabetes mellitus,SNOMED
+43531566,741000119101,Chronic kidney disease stage 2 due to type 2 diabetes mellitus,SNOMED
+43531577,721000119107,Chronic kidney disease stage 4 due to type 2 diabetes mellitus,SNOMED
+43531578,771000119108,Chronic kidney disease due to type 2 diabetes mellitus,SNOMED
+43531588,791000119109,Angina associated with type 2 diabetes mellitus,SNOMED
+43531597,201000119106,Disorder due to well controlled type 2 diabetes mellitus,SNOMED
+43531608,1491000119102,Vitreous hemorrhage due to type 2 diabetes mellitus,SNOMED
+43531616,1531000119102,Dermopathy due to type 2 diabetes mellitus,SNOMED
+43531651,701000119103,Mixed hyperlipidemia due to type 2 diabetes mellitus,SNOMED
+43531653,731000119105,Chronic kidney disease stage 3 due to type 2 diabetes mellitus,SNOMED
+45757075,104961000119108,Ischemia of retina due to type 2 diabetes mellitus,SNOMED
+45757255,108781000119105,Neuropathic ulcer of midfoot AND/OR heel due to type 2 diabetes mellitus,SNOMED
+45757277,110171000119107,Ulcer of lower limb due to type 2 diabetes mellitus,SNOMED
+45757278,110181000119105,Peripheral sensory neuropathy due to type 2 diabetes mellitus,SNOMED
+45757280,111231000119109,Dyslipidemia with high density lipoprotein below reference range and triglyceride above reference range due to type 2 diabetes mellitus,SNOMED
+45757363,120731000119103,Hypoglycemia due to type 2 diabetes mellitus,SNOMED
+45757392,127991000119101,Hypertension concurrent and due to end stage renal disease on dialysis due to type 2 diabetes mellitus,SNOMED
+45757435,138911000119106,Mild nonproliferative retinopathy due to type 2 diabetes mellitus,SNOMED
+45757444,140101000119109,Hypertension in chronic kidney disease stage 5 due to type 2 diabetes mellitus,SNOMED
+45757445,140111000119107,Hypertension in chronic kidney disease stage 4 due to type 2 diabetes mellitus,SNOMED
+45757446,140121000119100,Hypertension in chronic kidney disease stage 3 due to type 2 diabetes mellitus,SNOMED
+45757447,140131000119102,Hypertension in chronic kidney disease stage 2 due to type 2 diabetes mellitus,SNOMED
+45757449,140391000119101,Ulcer of toe due to type 2 diabetes mellitus,SNOMED
+45757450,140531000119105,Neuropathic ulcer of foot due to type 2 diabetes mellitus,SNOMED
+45757474,1481000119100,Diabetes mellitus type 2 without retinopathy,SNOMED
+45757499,157141000119108,Proteinuria due to type 2 diabetes mellitus,SNOMED
+45763582,60951000119105,Blindness due to type 2 diabetes mellitus,SNOMED
+45769828,71441000119104,Nephrotic syndrome due to type 2 diabetes mellitus,SNOMED
+45769835,72051000119101,Severe malnutrition due to type 2 diabetes mellitus,SNOMED
+45769836,72061000119104,Osteomyelitis due to type 2 diabetes mellitus,SNOMED
+45769872,82551000119103,Rubeosis iridis due to type 2 diabetes mellitus,SNOMED
+45769875,84361000119102,Insulin reactive hypoglycemia due to type 2 diabetes mellitus,SNOMED
+45769888,87441000119104,Ankle ulcer due to type 2 diabetes mellitus,SNOMED
+45769889,87451000119102,Heel AND/OR midfoot ulcer due to type 2 diabetes mellitus,SNOMED
+45769890,87461000119100,Ulcer of forefoot due to type 2 diabetes mellitus,SNOMED
+45769894,87921000119104,Cranial nerve palsy due to type 2 diabetes mellitus,SNOMED
+45769905,90781000119102,Microalbuminuria due to type 2 diabetes mellitus,SNOMED
+45769906,90791000119104,End stage renal disease on dialysis due to type 2 diabetes mellitus,SNOMED
+45770830,97331000119101,Macular edema and retinopathy due to type 2 diabetes mellitus,SNOMED
+45770831,97341000119105,Proliferative retinopathy with retinal edema due to type 2 diabetes mellitus,SNOMED
+45770832,97621000119107,Stasis ulcer due to type 2 diabetes mellitus,SNOMED
+45770880,137931000119102,Hyperlipidemia due to type 2 diabetes mellitus,SNOMED
+45770881,138921000119104,Moderate nonproliferative retinopathy due to type 2 diabetes mellitus,SNOMED
+45770883,140381000119104,Neuropathic ulcer of toe due to type 2 diabetes mellitus,SNOMED
+45770928,28331000119107,Retinal edema due to type 2 diabetes mellitus,SNOMED
+45771064,71421000119105,Hypertension in chronic kidney disease due to type 2 diabetes mellitus,SNOMED
+45771072,140521000119107,Ischemic ulcer of foot due to type 2 diabetes mellitus,SNOMED
+45772019,41911000119107,Glaucoma due to type 2 diabetes mellitus,SNOMED
+45772060,119831000119106,Hypoglycemia unawareness due to type 2 diabetes mellitus,SNOMED
+45773064,82541000119100,Traction detachment of retina due to type 2 diabetes mellitus,SNOMED
+46274058,10656271000119102,Skin ulcer of toe due to diabetes mellitus type 2,SNOMED
+4151282,314772004,Type 2 diabetes mellitus with hypoglycemic coma,SNOMED
+4215719,395204000,Hyperosmolar non-ketotic state due to type 2 diabetes mellitus,SNOMED
+4222876,421631007,Gangrene due to type 2 diabetes mellitus,SNOMED
+4227824,421164006,Hypoglycemic coma in type 2 diabetes mellitus,SNOMED
+43530653,1541000119106,Diabetic skin ulcer associated with type 2 diabetes mellitus,SNOMED
+43531563,781000119106,Neuropathic arthropathy due to type 2 diabetes mellitus,SNOMED
+45542739,E11.1,"Type 2 diabetes mellitus, with ketoacidosis",ICD10
+45561950,E11.7,"Type 2 diabetes mellitus, with multiple complications",ICD10
+1567956,E11,Type 2 diabetes mellitus,ICD10CM
+1567957,E11.0,Type 2 diabetes mellitus with hyperosmolarity,ICD10CM
+45542738,E11.00,Type 2 diabetes mellitus with hyperosmolarity without nonketotic hyperglycemic-hyperosmolar coma (NKHHC),ICD10CM
+45586139,E11.01,Type 2 diabetes mellitus with hyperosmolarity with coma,ICD10CM
+1567958,E11.2,Type 2 diabetes mellitus with kidney complications,ICD10CM
+45591027,E11.21,Type 2 diabetes mellitus with diabetic nephropathy,ICD10CM
+45595797,E11.22,Type 2 diabetes mellitus with diabetic chronic kidney disease,ICD10CM
+45605401,E11.29,Type 2 diabetes mellitus with other diabetic kidney complication,ICD10CM
+1567959,E11.3,Type 2 diabetes mellitus with ophthalmic complications,ICD10CM
+1567960,E11.31,Type 2 diabetes mellitus with unspecified diabetic retinopathy,ICD10CM
+45581352,E11.311,Type 2 diabetes mellitus with unspecified diabetic retinopathy with macular edema,ICD10CM
+45581353,E11.319,Type 2 diabetes mellitus with unspecified diabetic retinopathy without macular edema,ICD10CM
+1567961,E11.32,Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy,ICD10CM
+45552385,E11.321,Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy with macular edema,ICD10CM
+37200198,E11.3211,"Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy with macular edema, right eye",ICD10CM
+37200199,E11.3212,"Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy with macular edema, left eye",ICD10CM
+37200200,E11.3213,"Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy with macular edema, bilateral",ICD10CM
+37200201,E11.3219,"Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy with macular edema, unspecified eye",ICD10CM
+45581354,E11.329,Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy without macular edema,ICD10CM
+37200202,E11.3291,"Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy without macular edema, right eye",ICD10CM
+37200203,E11.3292,"Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy without macular edema, left eye",ICD10CM
+37200204,E11.3293,"Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy without macular edema, bilateral",ICD10CM
+37200205,E11.3299,"Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy without macular edema, unspecified eye",ICD10CM
+1567962,E11.33,Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy,ICD10CM
+45537961,E11.331,Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy with macular edema,ICD10CM
+37200206,E11.3311,"Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy with macular edema, right eye",ICD10CM
+37200207,E11.3312,"Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy with macular edema, left eye",ICD10CM
+37200208,E11.3313,"Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy with macular edema, bilateral",ICD10CM
+37200209,E11.3319,"Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy with macular edema, unspecified eye",ICD10CM
+45591029,E11.339,Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy without macular edema,ICD10CM
+37200210,E11.3391,"Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy without macular edema, right eye",ICD10CM
+37200211,E11.3392,"Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy without macular edema, left eye",ICD10CM
+37200212,E11.3393,"Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy without macular edema, bilateral",ICD10CM
+37200213,E11.3399,"Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy without macular edema, unspecified eye",ICD10CM
+1567963,E11.34,Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy,ICD10CM
+45557112,E11.341,Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy with macular edema,ICD10CM
+37200214,E11.3411,"Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy with macular edema, right eye",ICD10CM
+37200215,E11.3412,"Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy with macular edema, left eye",ICD10CM
+37200216,E11.3413,"Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy with macular edema, bilateral",ICD10CM
+37200217,E11.3419,"Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy with macular edema, unspecified eye",ICD10CM
+45605402,E11.349,Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy without macular edema,ICD10CM
+37200218,E11.3491,"Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy without macular edema, right eye",ICD10CM
+37200219,E11.3492,"Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy without macular edema, left eye",ICD10CM
+37200220,E11.3493,"Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy without macular edema, bilateral",ICD10CM
+37200221,E11.3499,"Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy without macular edema, unspecified eye",ICD10CM
+1567964,E11.35,Type 2 diabetes mellitus with proliferative diabetic retinopathy,ICD10CM
+45591030,E11.351,Type 2 diabetes mellitus with proliferative diabetic retinopathy with macular edema,ICD10CM
+37200222,E11.3511,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with macular edema, right eye",ICD10CM
+37200223,E11.3512,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with macular edema, left eye",ICD10CM
+37200224,E11.3513,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with macular edema, bilateral",ICD10CM
+37200225,E11.3519,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with macular edema, unspecified eye",ICD10CM
+37200226,E11.352,Type 2 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment involving the macula,ICD10CM
+37200227,E11.3521,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment involving the macula, right eye",ICD10CM
+37200228,E11.3522,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment involving the macula, left eye",ICD10CM
+37200229,E11.3523,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment involving the macula, bilateral",ICD10CM
+37200230,E11.3529,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment involving the macula, unspecified eye",ICD10CM
+37200231,E11.353,Type 2 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment not involving the macula,ICD10CM
+37200232,E11.3531,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment not involving the macula, right eye",ICD10CM
+37200233,E11.3532,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment not involving the macula, left eye",ICD10CM
+37200234,E11.3533,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment not involving the macula, bilateral",ICD10CM
+37200235,E11.3539,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment not involving the macula, unspecified eye",ICD10CM
+37200236,E11.354,Type 2 diabetes mellitus with proliferative diabetic retinopathy with combined traction retinal detachment and rhegmatogenous retinal detachment,ICD10CM
+37200237,E11.3541,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with combined traction retinal detachment and rhegmatogenous retinal detachment, right eye",ICD10CM
+37200238,E11.3542,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with combined traction retinal detachment and rhegmatogenous retinal detachment, left eye",ICD10CM
+37200239,E11.3543,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with combined traction retinal detachment and rhegmatogenous retinal detachment, bilateral",ICD10CM
+37200240,E11.3549,"Type 2 diabetes mellitus with proliferative diabetic retinopathy with combined traction retinal detachment and rhegmatogenous retinal detachment, unspecified eye",ICD10CM
+37200241,E11.355,Type 2 diabetes mellitus with stable proliferative diabetic retinopathy,ICD10CM
+37200242,E11.3551,"Type 2 diabetes mellitus with stable proliferative diabetic retinopathy, right eye",ICD10CM
+37200243,E11.3552,"Type 2 diabetes mellitus with stable proliferative diabetic retinopathy, left eye",ICD10CM
+37200244,E11.3553,"Type 2 diabetes mellitus with stable proliferative diabetic retinopathy, bilateral",ICD10CM
+37200245,E11.3559,"Type 2 diabetes mellitus with stable proliferative diabetic retinopathy, unspecified eye",ICD10CM
+45552386,E11.359,Type 2 diabetes mellitus with proliferative diabetic retinopathy without macular edema,ICD10CM
+37200246,E11.3591,"Type 2 diabetes mellitus with proliferative diabetic retinopathy without macular edema, right eye",ICD10CM
+37200247,E11.3592,"Type 2 diabetes mellitus with proliferative diabetic retinopathy without macular edema, left eye",ICD10CM
+37200248,E11.3593,"Type 2 diabetes mellitus with proliferative diabetic retinopathy without macular edema, bilateral",ICD10CM
+37200249,E11.3599,"Type 2 diabetes mellitus with proliferative diabetic retinopathy without macular edema, unspecified eye",ICD10CM
+45595798,E11.36,Type 2 diabetes mellitus with diabetic cataract,ICD10CM
+37200250,E11.37,"Type 2 diabetes mellitus with diabetic macular edema, resolved following treatment",ICD10CM
+37200251,E11.37X1,"Type 2 diabetes mellitus with diabetic macular edema, resolved following treatment, right eye",ICD10CM
+37200252,E11.37X2,"Type 2 diabetes mellitus with diabetic macular edema, resolved following treatment, left eye",ICD10CM
+37200253,E11.37X3,"Type 2 diabetes mellitus with diabetic macular edema, resolved following treatment, bilateral",ICD10CM
+37200254,E11.37X9,"Type 2 diabetes mellitus with diabetic macular edema, resolved following treatment, unspecified eye",ICD10CM
+45533019,E11.39,Type 2 diabetes mellitus with other diabetic ophthalmic complication,ICD10CM
+1567965,E11.4,Type 2 diabetes mellitus with neurological complications,ICD10CM
+45605403,E11.40,"Type 2 diabetes mellitus with diabetic neuropathy, unspecified",ICD10CM
+45547625,E11.41,Type 2 diabetes mellitus with diabetic mononeuropathy,ICD10CM
+45557113,E11.42,Type 2 diabetes mellitus with diabetic polyneuropathy,ICD10CM
+45537962,E11.43,Type 2 diabetes mellitus with diabetic autonomic (poly)neuropathy,ICD10CM
+45533020,E11.44,Type 2 diabetes mellitus with diabetic amyotrophy,ICD10CM
+45605404,E11.49,Type 2 diabetes mellitus with other diabetic neurological complication,ICD10CM
+1567966,E11.5,Type 2 diabetes mellitus with circulatory complications,ICD10CM
+45533021,E11.51,Type 2 diabetes mellitus with diabetic peripheral angiopathy without gangrene,ICD10CM
+45533022,E11.52,Type 2 diabetes mellitus with diabetic peripheral angiopathy with gangrene,ICD10CM
+45576443,E11.59,Type 2 diabetes mellitus with other circulatory complications,ICD10CM
+1567967,E11.6,Type 2 diabetes mellitus with other specified complications,ICD10CM
+1567968,E11.61,Type 2 diabetes mellitus with diabetic arthropathy,ICD10CM
+45600641,E11.610,Type 2 diabetes mellitus with diabetic neuropathic arthropathy,ICD10CM
+45586140,E11.618,Type 2 diabetes mellitus with other diabetic arthropathy,ICD10CM
+1567969,E11.62,Type 2 diabetes mellitus with skin complications,ICD10CM
+45547626,E11.620,Type 2 diabetes mellitus with diabetic dermatitis,ICD10CM
+45581355,E11.621,Type 2 diabetes mellitus with foot ulcer,ICD10CM
+45600642,E11.622,Type 2 diabetes mellitus with other skin ulcer,ICD10CM
+45547627,E11.628,Type 2 diabetes mellitus with other skin complications,ICD10CM
+1567970,E11.63,Type 2 diabetes mellitus with oral complications,ICD10CM
+45533023,E11.630,Type 2 diabetes mellitus with periodontal disease,ICD10CM
+45566731,E11.638,Type 2 diabetes mellitus with other oral complications,ICD10CM
+1567971,E11.64,Type 2 diabetes mellitus with hypoglycemia,ICD10CM
+45561949,E11.641,Type 2 diabetes mellitus with hypoglycemia with coma,ICD10CM
+45591031,E11.649,Type 2 diabetes mellitus with hypoglycemia without coma,ICD10CM
+45605405,E11.65,Type 2 diabetes mellitus with hyperglycemia,ICD10CM
+45595799,E11.69,Type 2 diabetes mellitus with other specified complication,ICD10CM
+35206881,E11.8,Type 2 diabetes mellitus with unspecified complications,ICD10CM
+35206882,E11.9,Type 2 diabetes mellitus without complications,ICD10CM
+1571686,O24.1,"Pre-existing type 2 diabetes mellitus, in pregnancy, childbirth and the puerperium",ICD10CM
+1571687,O24.11,"Pre-existing type 2 diabetes mellitus, in pregnancy",ICD10CM
+45587292,O24.111,"Pre-existing type 2 diabetes mellitus, in pregnancy, first trimester",ICD10CM
+45582457,O24.112,"Pre-existing type 2 diabetes mellitus, in pregnancy, second trimester",ICD10CM
+45567896,O24.113,"Pre-existing type 2 diabetes mellitus, in pregnancy, third trimester",ICD10CM
+45606547,O24.119,"Pre-existing type 2 diabetes mellitus, in pregnancy, unspecified trimester",ICD10CM
+45582458,O24.13,"Pre-existing type 2 diabetes mellitus, in the puerperium",ICD10CM
+44836915,250.02,"Diabetes mellitus without mention of complication, type II or unspecified type, uncontrolled",ICD9CM
+44829878,250.10,"Diabetes with ketoacidosis, type II or unspecified type, not stated as uncontrolled",ICD9CM
+44824072,250.12,"Diabetes with ketoacidosis, type II or unspecified type, uncontrolled",ICD9CM
+44836916,250.20,"Diabetes with hyperosmolarity, type II or unspecified type, not stated as uncontrolled",ICD9CM
+44824073,250.22,"Diabetes with hyperosmolarity, type II or unspecified type, uncontrolled",ICD9CM
+44826460,250.30,"Diabetes with other coma, type II or unspecified type, not stated as uncontrolled",ICD9CM
+44832193,250.32,"Diabetes with other coma, type II or unspecified type, uncontrolled",ICD9CM
+44831045,250.40,"Diabetes with renal manifestations, type II or unspecified type, not stated as uncontrolled",ICD9CM
+44832194,250.42,"Diabetes with renal manifestations, type II or unspecified type, uncontrolled",ICD9CM
+44819500,250.50,"Diabetes with ophthalmic manifestations, type II or unspecified type, not stated as uncontrolled",ICD9CM
+44829879,250.52,"Diabetes with ophthalmic manifestations, type II or unspecified type, uncontrolled",ICD9CM
+44828795,250.60,"Diabetes with neurological manifestations, type II or unspecified type, not stated as uncontrolled",ICD9CM
+44833366,250.62,"Diabetes with neurological manifestations, type II or unspecified type, uncontrolled",ICD9CM
+44827616,250.70,"Diabetes with peripheral circulatory disorders, type II or unspecified type, not stated as uncontrolled",ICD9CM
+44833367,250.72,"Diabetes with peripheral circulatory disorders, type II or unspecified type, uncontrolled",ICD9CM
+44831047,250.80,"Diabetes with other specified manifestations, type II or unspecified type, not stated as uncontrolled",ICD9CM
+44826461,250.82,"Diabetes with other specified manifestations, type II or unspecified type, uncontrolled",ICD9CM
+44827617,250.90,"Diabetes with unspecified complication, type II or unspecified type, not stated as uncontrolled",ICD9CM
+44829882,250.92,"Diabetes with unspecified complication, type II or unspecified type, uncontrolled",ICD9CM

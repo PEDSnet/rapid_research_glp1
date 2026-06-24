@@ -1,0 +1,101 @@
+concept_id,concept_name,concept_code,vocabulary_id,pcornet_vocabulary_id,category
+3033638,Cholesterol in HDL [Presence] in Serum or Plasma by Electrophoresis,12771-2,LOINC,LC,HDL
+3034482,Cholesterol in HDL [Units/volume] in Serum or Plasma by Electrophoresis,12772-0,LOINC,LC,HDL
+3023602,Cholesterol in HDL [Moles/volume] in Serum or Plasma,14646-4,LOINC,LC,HDL
+3016087,Cholesterol.total/Cholesterol in HDL [Molar ratio] in Serum or Plasma,32309-7,LOINC,LC,HDL
+3053286,Cholesterol in HDL [Mass/volume] in Serum or Plasma by Electrophoresis,49130-8,LOINC,LC,HDL
+3033011,Cholesterol in HDL 2+3 [Mass/volume] in Serum or Plasma,50409-2,LOINC,LC,HDL
+3030792,Cholesterol in HDL [Moles/volume] in Body fluid,50840-8,LOINC,LC,HDL
+40757503,Cholesterol in HDL [Mass/volume] in Body fluid,54372-8,LOINC,LC,HDL
+40757598,Cholesterol in HDL 2a/Cholesterol in total HDL in Serum or Plasma by Electrophoresis,54467-6,LOINC,LC,HDL
+40757599,Cholesterol in HDL 2b/Cholesterol in total HDL in Serum or Plasma by Electrophoresis,54468-4,LOINC,LC,HDL
+40757600,Cholesterol in HDL 3a/Cholesterol in total HDL in Serum or Plasma by Electrophoresis,54469-2,LOINC,LC,HDL
+40757601,Cholesterol in HDL 3b/Cholesterol in total HDL in Serum or Plasma by Electrophoresis,54470-0,LOINC,LC,HDL
+40757602,Cholesterol in HDL 3c/Cholesterol in total HDL in Serum or Plasma by Electrophoresis,54471-8,LOINC,LC,HDL
+3020189,Cholesterol in HDL 2 [Moles/volume] in Serum or Plasma,26015-8,LOINC,LC,HDL
+3020107,Cholesterol in HDL 2 [Mass/volume] in Serum or Plasma ultracentrifugate,26016-6,LOINC,LC,HDL
+3005561,Cholesterol in HDL 3 [Moles/volume] in Serum or Plasma,26017-4,LOINC,LC,HDL
+3011884,Cholesterol in HDL [Presence] in Serum or Plasma,27340-9,LOINC,LC,HDL
+3050988,Cholesterol in HDL 4+5 [Mass/volume] in Serum or Plasma,47220-9,LOINC,LC,HDL
+3050038,Cholesterol in HDL 1+2 [Mass/volume] in Serum or Plasma,47221-7,LOINC,LC,HDL
+42868674,Cholesterol in HDL/Cholesterol.total [Molar ratio] in Serum or Plasma,70200-1,LOINC,LC,HDL
+3013473,Cholesterol in HDL [Mass/volume] in Serum or Plasma ultracentrifugate,18263-4,LOINC,LC,HDL
+3007070,Cholesterol in HDL [Mass/volume] in Serum or Plasma,2085-9,LOINC,LC,HDL
+3005984,Deprecated Cholesterol.in HDL [Mass/volume] in Serum or Plasma,2086-7,LOINC,LC,HDL
+3023884,Cholesterol in HDL/Cholesterol.total [Mass Ratio] in Serum or Plasma,2095-8,LOINC,LC,HDL
+3033190,Cholesterol in HDL [Mass or Moles/volume] in Serum or Plasma,35197-3,LOINC,LC,HDL
+3032633,Cholesterol in HDL 3 [Mass or Moles/volume] in Serum or Plasma,35243-5,LOINC,LC,HDL
+40759156,Apolipoprotein A-I/Cholesterol in HDL [Mass Ratio] in Serum or Plasma,56035-9,LOINC,LC,HDL
+40759253,Cholesterol in HDL 2a [Moles/volume] in Serum or Plasma,56132-4,LOINC,LC,HDL
+40759254,Cholesterol in HDL 2b [Moles/volume] in Serum or Plasma,56133-2,LOINC,LC,HDL
+40761042,Cholesterol in HDL 2a [Mass/volume] in Serum or Plasma,57936-7,LOINC,LC,HDL
+40761043,Cholesterol in HDL 3a [Mass/volume] in Serum or Plasma,57937-5,LOINC,LC,HDL
+3001318,Cholesterol.total/Cholesterol in HDL [Percentile],9322-9,LOINC,LC,HDL
+36031550,Cholesterol.total/Cholesterol in HDL [Mass Ratio] in DBS,96589-7,LOINC,LC,HDL
+36032229,Cholesterol in HDL [Mass/volume] in DBS,96596-2,LOINC,LC,HDL
+3011163,Cholesterol.total/Cholesterol in HDL [Mass Ratio] in Serum or Plasma,9830-1,LOINC,LC,HDL
+3009718,Cholesterol in HDL 2 [Mass/volume] in Serum or Plasma,9832-7,LOINC,LC,HDL
+3023574,Cholesterol in HDL 3 [Mass/volume] in Serum or Plasma,9833-5,LOINC,LC,HDL
+3013104,Cholesterol.total/Cholesterol in LDL [Mass Ratio] in Serum or Plasma,16615-7,LOINC,LC,LDL
+3035899,Cholesterol in LDL [Mass/volume] in Serum or Plasma ultracentrifugate,18261-8,LOINC,LC,LDL
+3009966,Cholesterol in LDL [Mass/volume] in Serum or Plasma by Direct assay,18262-6,LOINC,LC,LDL
+3028437,Cholesterol in LDL [Mass/volume] in Serum or Plasma,2089-1,LOINC,LC,LDL
+3004169,Deprecated Cholesterol.in LDL [Mass/volume] in Serum or Plasma,2090-9,LOINC,LC,LDL
+3033200,Cholesterol in LDL [Mass or Moles/volume] in Serum or Plasma,35198-1,LOINC,LC,LDL
+3038988,Cholesterol in LDL [Moles/volume] in Serum or Plasma by calculation,39469-2,LOINC,LC,LDL
+40758569,Cholesterol.in LDL (real) [Mass/volume] in Serum or Plasma by VAP,55440-2,LOINC,LC,LDL
+40759157,Apolipoprotein B/Cholesterol in LDL [Mass Ratio] in Serum or Plasma,56036-7,LOINC,LC,LDL
+36305733,Cholesterol in LDL goal [Mass/volume] Serum or Plasma,86911-5,LOINC,LC,LDL
+1176311,Cholesterol.in LDL.small dense [Mass/volume] in Serum or Plasma,90364-1,LOINC,LC,LDL
+1175959,Cholesterol in LDL 1 [Mass/volume] in Serum or Plasma,91105-7,LOINC,LC,LDL
+1176351,Cholesterol in LDL 2 [Mass/volume] in Serum or Plasma,91106-5,LOINC,LC,LDL
+1175729,Cholesterol in LDL 3 [Mass/volume] in Serum or Plasma,91107-3,LOINC,LC,LDL
+1175898,Cholesterol in LDL 4 [Mass/volume] in Serum or Plasma,91108-1,LOINC,LC,LDL
+1175279,Cholesterol in LDL 5 [Mass/volume] in Serum or Plasma,91109-9,LOINC,LC,LDL
+1175381,Cholesterol in LDL 6 [Mass/volume] in Serum or Plasma,91110-7,LOINC,LC,LDL
+1176192,Cholesterol in LDL 7 [Mass/volume] in Serum or Plasma,91111-5,LOINC,LC,LDL
+1175889,Cholesterol in LDL 1 [Moles/volume] in Serum or Plasma,91112-3,LOINC,LC,LDL
+1175998,Cholesterol in LDL 2 [Moles/volume] in Serum or Plasma,91113-1,LOINC,LC,LDL
+1175571,Cholesterol in LDL 3 [Moles/volume] in Serum or Plasma,91114-9,LOINC,LC,LDL
+1175948,Cholesterol in LDL 4 [Moles/volume] in Serum or Plasma,91115-6,LOINC,LC,LDL
+1175617,Cholesterol in LDL 5 [Moles/volume] in Serum or Plasma,91116-4,LOINC,LC,LDL
+1175225,Cholesterol in LDL 6 [Moles/volume] in Serum or Plasma,91117-2,LOINC,LC,LDL
+1175794,Cholesterol in LDL 7 [Moles/volume] in Serum or Plasma,91118-0,LOINC,LC,LDL
+3035009,Cholesterol in LDL [Units/volume] in Serum or Plasma by Electrophoresis,12773-8,LOINC,LC,LDL
+3028288,Cholesterol in LDL [Mass/volume] in Serum or Plasma by calculation,13457-7,LOINC,LC,LDL
+3010132,Cholesterol in LDL/Cholesterol.total [Mass Ratio] in Serum or Plasma,13459-3,LOINC,LC,LDL
+3008631,Cholesterol in LDL [Percentile],14155-6,LOINC,LC,LDL
+3049237,Cholesterol in LDL pattern A [Presence] in Serum or Plasma,48635-7,LOINC,LC,LDL
+3052982,Cholesterol in LDL pattern BII [Presence] in Serum or Plasma by Electrophoresis,48636-5,LOINC,LC,LDL
+3050730,Cholesterol in LDL pattern BI [Presence] in Serum or Plasma by Electrophoresis,48637-3,LOINC,LC,LDL
+3053341,Cholesterol in LDL [Mass/volume] in Serum or Plasma by Electrophoresis,49132-4,LOINC,LC,LDL
+3030437,Cholesterol in LDL.narrow density [Mass/volume] in Serum or Plasma,50193-2,LOINC,LC,LDL
+3039873,Cholesterol in LDL [Moles/volume] in Body fluid,53133-5,LOINC,LC,LDL
+42870529,Cholesterol in LDL [Moles/volume] in Serum or Plasma by Direct assay,69419-0,LOINC,LC,LDL
+36031267,Cholesterol in LDL [Moles/volume] in Serum or Plasma by Calculated by Martin-Hopkins,96258-9,LOINC,LC,LDL
+36031404,Cholesterol in LDL [Mass/volume] in Serum or Plasma by Calculated by Martin-Hopkins,96259-7,LOINC,LC,LDL
+36032416,Cholesterol in LDL [Mass/volume] in DBS by Direct assay,96597-0,LOINC,LC,LDL
+1617569,Cholesterol.in LDL.small dense [Moles/volume] in Serum or Plasma,96959-2,LOINC,LC,LDL
+3001308,Cholesterol in LDL [Moles/volume] in Serum or Plasma,22748-8,LOINC,LC,LDL
+3045323,Cholesterol in LDL acylated [Mass/volume] in Serum or Plasma,43394-6,LOINC,LC,LDL
+3045368,Cholesterol in LDL/Apolipoprotein B [Mass Ratio] in Serum or Plasma,44711-0,LOINC,LC,LDL
+3053190,Cholesterol in LDL real size pattern [Identifier] in Serum or Plasma,47213-4,LOINC,LC,LDL
+3027114,Cholesterol [Mass/volume] in Serum or Plasma,2093-3,LOINC,LC,Total cholesterol
+3031776,Cholesterol [Mass or Moles/volume] in Serum or Plasma,35200-5,LOINC,LC,Total cholesterol
+40759655,8-Dehydrocholesterol [Moles/volume] in Serum or Plasma,56535-8,LOINC,LC,Total cholesterol
+3027074,Cholesterol [Presence] in Blood by Test strip,5932-9,LOINC,LC,Total cholesterol
+3001187,7-Dehydrocholesterol [Presence] in Serum or Plasma,22676-1,LOINC,LC,Total cholesterol
+3015232,Cholesterol [Mass/volume] in Body fluid,12183-0,LOINC,LC,Total cholesterol
+3019900,Cholesterol [Moles/volume] in Serum or Plasma,14647-2,LOINC,LC,Total cholesterol
+3011570,Cholesterol [Moles/volume] in Body fluid,29765-5,LOINC,LC,Total cholesterol
+3036024,7-Dehydrocholesterol [Moles/volume] in Serum or Plasma,32289-1,LOINC,LC,Total cholesterol
+3015548,Cholesterol [Moles/volume] in Specimen,32308-9,LOINC,LC,Total cholesterol
+3042800,7-Dehydrocholesterol [Mass/volume] in Serum or Plasma,33275-9,LOINC,LC,Total cholesterol
+3031182,8-Dehydrocholesterol [Mass/volume] in Serum or Plasma,34671-8,LOINC,LC,Total cholesterol
+3049873,Cholesterol [Mass/volume] in Serum or Plasma ultracentrifugate,48620-9,LOINC,LC,Total cholesterol
+3029626,7-Dehydrocholesterol [Moles/volume] in Body fluid,50799-6,LOINC,LC,Total cholesterol
+43533875,7-Dehydrocholesterol and 8-Dehydrocholesterol panel - Serum or Plasma,73852-6,LOINC,LC,Total cholesterol
+44787076,Cholestanol/Cholesterol in Serum or Plasma,74433-4,LOINC,LC,Total cholesterol
+37020694,7-Ketocholesterol [Moles/volume] in Serum or Plasma,92764-0,LOINC,LC,Total cholesterol
+3009160,Cholesterol [Percentile],9342-7,LOINC,LC,Total cholesterol
+36032294,Cholesterol [Mass/volume] in DBS,96588-9,LOINC,LC,Total cholesterol

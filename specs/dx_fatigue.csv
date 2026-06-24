@@ -1,0 +1,7 @@
+"concept_id","concept_name","concept_code","vocabulary_id","cluster","syndromic","systemic","clinician_interest","cluster_category","chronic_flag"
+45597192,"Neoplastic (malignant) related fatigue","R53.0","ICD10CM","fatigue and malaise",1,0,"clinician","General signs and symptoms","N"
+45602032,"Weakness","R53.1","ICD10CM","fatigue and malaise",1,0,"clinician","General signs and symptoms","N"
+45582718,"Other malaise","R53.81","ICD10CM","fatigue and malaise",1,0,"clinician","General signs and symptoms","N"
+45573032,"Chronic fatigue, unspecified","R53.82","ICD10CM","fatigue and malaise",1,0,"clinician","General signs and symptoms","N"
+45534458,"Other fatigue","R53.83","ICD10CM","fatigue and malaise",1,0,"clinician","General signs and symptoms","N"
+35207505,"Postviral fatigue syndrome","G93.3","ICD10CM","fatigue and malaise",1,0,"clinician","General signs and symptoms","N"

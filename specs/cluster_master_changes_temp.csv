@@ -1,0 +1,83 @@
+﻿Diagnosis,condition_source_concept_id,n_persons,Original Cluster,Final Cluster
+Polycystic ovarian syndrome,35206936,753,other specified and unspecified endocrine disorders,PCOS / hyperandrogenism / ovarian dysfunction
+Hirsutism,35208615,215,other specified and unspecified skin disorders,PCOS / hyperandrogenism / ovarian dysfunction
+Other ovarian dysfunction,35206937,55,other specified and unspecified endocrine disorders,PCOS / hyperandrogenism / ovarian dysfunction
+Androgen excess,35206935,37,other specified and unspecified endocrine disorders,PCOS / hyperandrogenism / ovarian dysfunction
+"Anemia, unspecified",35206757,157,aplastic anemia,iron deficiency and nutritional anemia
+Homicidal ideations,45592419,19,depressive symptoms,anger and aggression
+"Attention-deficit hyperactivity disorder, combined type",45552506,412,neurodevelopmental disorders,attention deficit hyperactivity disorder
+"Attention-deficit hyperactivity disorder, predominantly hyperactive type",35207263,19,conduct disorder,attention deficit hyperactivity disorder
+Abnormal electrocardiogram [ECG] [EKG],45568157,149,abnormal findings without diagnosis,cardiorespiratory signs and symptoms
+Disruptive mood dysregulation disorder,37200321,76,other specified and unspecified mood disorders,conduct disorder
+Lipoprotein deficiency,35207066,414,other specified and unspecified nutritional and metabolic disorders,disorders of lipid metabolism
+Syncope and collapse,35211391,158,general signs and symptoms,dizziness and syncope
+"Elevated blood-pressure reading, without diagnosis of hypertension",35211268,1168,hypertension,elevated blood pressure without diagnosis
+"Eating disorder, unspecified",35207195,83,avoidant and restrictive food intake,feeding and eating disorders
+Candidiasis of vulva and vagina,35205823,28,other specified female genital disorders,fungal infections
+Hidradenitis suppurativa,35208640,176,other specified inflammatory condition of skin,hidradenitis suppurativa
+Polyphagia,35211407,261,general signs and symptoms,hyperglycemic symptoms
+Polydipsia,35211406,62,general signs and symptoms,hyperglycemic symptoms
+Other hypoglycemia,35206888,218,other specified and unspecified endocrine disorders,hypoglycemia
+"Hypothyroidism, unspecified",35206859,237,hypothyroidism,hypothyroidism and thyroid disorders
+Autoimmune thyroiditis,35206868,210,autoimmune thyroiditis,hypothyroidism and thyroid disorders
+Abnormal results of thyroid function studies,35211525,170,abnormal findings without diagnosis,hypothyroidism and thyroid disorders
+Other specified hypothyroidism,35206858,159,hypothyroidism,hypothyroidism and thyroid disorders
+"Nontoxic goiter, unspecified",35206864,24,thyroid disorders,hypothyroidism and thyroid disorders
+Nontoxic single thyroid nodule,35206861,21,thyroid disorders,hypothyroidism and thyroid disorders
+Congenital hypothyroidism without goiter,35206853,16,hypothyroidism,hypothyroidism and thyroid disorders
+Postprocedural hypothyroidism,35207108,16,thyroid disorders,hypothyroidism and thyroid disorders
+"Disorder of thyroid, unspecified",35206874,13,thyroid disorders,hypothyroidism and thyroid disorders
+Benign intracranial hypertension,35207504,58,other nervous system disorders (neither hereditary nor degenerative),idiopathic intracranial hypertension and papilledema
+Unspecified papilledema,45547913,35,neuro-ophthalmology,idiopathic intracranial hypertension and papilledema
+Papilledema associated with increased intracranial pressure,45557443,27,neuro-ophthalmology,idiopathic intracranial hypertension and papilledema
+Acanthosis nigricans,35208666,2338,other specified and unspecified skin disorders,insulin resistance / metabolic syndrome
+Metabolic syndrome and other insulin resistance,45547667,686,other specified and unspecified nutritional and metabolic disorders,insulin resistance / metabolic syndrome
+"Iron deficiency anemia, unspecified",35206695,172,nutritional anemia,iron deficiency and nutritional anemia
+Iron deficiency,35207001,112,nutritional deficiencies,iron deficiency and nutritional anemia
+Iron deficiency anemia secondary to blood loss (chronic),35206692,76,nutritional anemia,iron deficiency and nutritional anemia
+Other iron deficiency anemias,35206694,60,nutritional anemia,iron deficiency and nutritional anemia
+"Major depressive disorder, single episode, unspecified",35207155,311,minor depression,major depressive disorder
+"Major depressive disorder, recurrent, moderate",35207157,132,major depression,major depressive disorder
+"Major depressive disorder, single episode, moderate",35207151,96,major depression,major depressive disorder
+"Major depressive disorder, recurrent severe without psychotic features",35207158,68,major depression,major depressive disorder
+Other specified depressive episodes,37200320,64,depressive disorders,major depressive disorder
+"Major depressive disorder, single episode, severe without psychotic features",35207152,49,major depression,major depressive disorder
+"Major depressive disorder, single episode, mild",35207150,46,major depression,major depressive disorder
+Dysthymic disorder,35207163,39,minor depression,major depressive disorder
+"Major depressive disorder, recurrent, unspecified",35207161,37,major depression,major depressive disorder
+"Major depressive disorder, recurrent, mild",35207156,25,minor depression,major depressive disorder
+"Major depressive disorder, recurrent, in partial remission",45552479,23,depressive disorders,major depressive disorder
+"Major depressive disorder, recurrent, severe with psychotic symptoms",35207159,12,major depression,major depressive disorder
+"Abnormal uterine and vaginal bleeding, unspecified",35209481,183,other specified female genital disorders,menstrual disorders
+Other specified abnormal uterine and vaginal bleeding,35209480,26,other specified female genital disorders,menstrual disorders
+Premenstrual dysphoric disorder,37200319,11,depressive disorders,menstrual disorders
+Encounter for screening for depression,1595785,543,mental health treatment,mental health screening
+"Encounter for screening examination for mental health and behavioral disorders, unspecified",1595784,91,mental health treatment,mental health screening
+Person with feared health complaint in whom no diagnosis is made,35225264,63,anxiety symptoms,mental health screening
+Encounter for screening examination for other mental health and behavioral disorders,1595787,12,mental health treatment,mental health screening
+"Fatty (change of) liver, not elsewhere classified",35208359,782,other specified and unspecified liver disease,metabolic-associated fatty liver disease (MAFLD)
+Nonalcoholic steatohepatitis (NASH),45533616,208,noninfectious hepatitis,metabolic-associated fatty liver disease (MAFLD)
+Other specified diseases of liver,45605957,28,other specified and unspecified liver disease,metabolic-associated fatty liver disease (MAFLD)
+"Liver disease, unspecified",35208368,27,other specified and unspecified liver disease,metabolic-associated fatty liver disease (MAFLD)
+"Hepatic fibrosis, unspecified",725367,20,other specified and unspecified liver disease,metabolic-associated fatty liver disease (MAFLD)
+"Inflammatory liver disease, unspecified",35208358,12,other specified and unspecified liver disease,metabolic-associated fatty liver disease (MAFLD)
+Unspecified mood [affective] disorder,35207166,101,minor depression,"mood disorders, unspecified"
+Abnormal weight gain,35211410,1557,general signs and symptoms,obesity
+"Proteinuria, unspecified",45606824,233,abnormal findings without diagnosis,other specified and unspecified diseases of kidney and ureters
+Hypermobility syndrome,35208838,42,systemic lupus and other connective tissue disorders,other specified connective tissue disease
+Acute vaginitis,35209383,41,inflammatory conditions of male genital organs,other specified female genital disorders
+Abscess of vulva,35209387,13,inflammatory conditions of male genital organs,other specified female genital disorders
+Benign neoplasm of pituitary gland,35206610,15,benign neoplasms,pituitary disorders
+Prediabetes,37201113,1281,abnormal findings without diagnosis,prediabetes and dysglycemia (non-T2D)
+Other abnormal glucose,45592429,846,abnormal findings without diagnosis,prediabetes and dysglycemia (non-T2D)
+"Hyperglycemia, unspecified",35211420,555,abnormal findings without diagnosis,prediabetes and dysglycemia (non-T2D)
+Impaired fasting glucose,45597199,78,abnormal findings without diagnosis,prediabetes and dysglycemia (non-T2D)
+Psychological and behavioral factors associated with disorders or diseases classified elsewhere,35207209,270,somatoform disorder,"psychological symptoms, other"
+Emotional lability,45539347,23,depressive symptoms,"psychological symptoms, other"
+Delayed puberty,35206943,86,other specified and unspecified endocrine disorders,puberty and pubertal development disorders
+Precocious puberty,35206944,36,other specified and unspecified endocrine disorders,puberty and pubertal development disorders
+Acquired absence of other organs,45537698,112,acquired foot deformities,surgical and procedure history
+Acquired absence of other specified parts of digestive tract,45547372,32,acquired foot deformities,surgical and procedure history
+"Post-traumatic stress disorder, unspecified",45600746,130,stress,trauma- and stressor-related disorders
+Emergency use of U07.1 &#124; COVID-19,702953,181,cardiorespiratory signs and symptoms,viral infection
+"Vitamin D deficiency, unspecified",35206992,1767,nutritional deficiencies,vitamin D deficiency

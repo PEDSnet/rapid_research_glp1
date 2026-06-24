@@ -1,0 +1,96 @@
+code1,codetype1,descrip
+43644,PXCH,"Laparoscopy, surgical, gastric restrictive procedure; with gastric bypass and Roux-en-Y gastroenterostomy, Roux limb 150cm or less"
+43645,PXCH,"Laparoscopy, surgical, gastric restrictive procedure; with gastric bypass and small intestine reconstruction to limit absorption"
+43844,PXCH,"laparoscopic gastric restrictive and any open bypass, prior to October 1, 2015"
+43775,PXCH,laparoscopic longitudinal gastrectomy
+43621,PXCH,excision procedures on the stomach
+43633,PXCH,excision procedures on the stomach
+43770,PXCH,laparoscopic bariatric surgery procedures
+43846,PXCH,proximal; short limb
+43847,PXCH,distal; roux limb > 150 cm
+43842,PXCH,other procedures on the stomach
+43843,PXCH,other procedures on the stomach
+43845,PXCH,other procedures on the stomach
+43999,PXCH,other procedures on the stomach
+0D1647A,PX10,"bypass stomach to jejunum with autologous tissue substitute, percutaneous endoscopic approach"
+0D1647B,PX10,"bypass stomach to ileum with autologous tissue substitute, percutaneous endoscopic approach"
+0D164ZA,PX10,"bypass stomach to jejunum, percutaneous endoscopic approach"
+0D163ZA,PX10,"bypass stomach to jejunum, percutaneous approach"
+0D1687A,PX10,"bypass stomach to jejunum with autologous tissue substitute, endoscopic"
+0D1687B,PX10,"bypass stomach to ileum with autologous tissue substitute, via natural or artificial opening endoscopic"
+0D168ZA,PX10,"bypass stomach to jejunum, via natural or artificial opening endoscopic"
+0D168ZB,PX10,"bypass stomach to ileum, via natural or artificial opening endoscopic"
+0DB60Z3,PX10,"excision of stomach, percutaneous endoscopic approach, vertical"
+0DB63Z3,PX10,"excision of stomach, open approach, vertical"
+0DB64Z3,PX10,"excision of stomach, percutaneous approach, vertical"
+0DB67Z3,PX10,"excision of stomach, via natural or artificial opening, vertical"
+0DB68Z3,PX10,"excision of stomach, via natural or artificial opening endoscopic, vertical"
+0D1607A,PX10,"bypass stomach to jejunum with autologous tissue substitute, open approach"
+0D160ZA,PX10,bypass stomach to jejunum open approach
+0D1607B,PX10,"bypass stomach to ileum with autologous tissue substitute, open approach"
+0D160ZB,PX10,"bypass stomach to ileum, open approach"
+0DV60CZ,PX10,"restriction of stomach with extraluminal device, open approach"
+0DV63CZ,PX10,"restriction of stomach with extraluminal device, percutaneous approach"
+0DV64CZ,PX10,"restriction of stomach with extraluminal device, percutaneous endoscopic approach"
+0D163ZB,PX10,bypass stomach to jejunum/ileum
+0D164ZB,PX10,bypass stomach to jejunum/ileum
+0DB60ZZ,PX10,excision of stomach
+0DB63ZZ,PX10,excision of stomach
+0DB64ZZ,PX10,excision of stomach
+0D194ZA,PX10,bypass duodenum to jejunum/ileum
+0D194ZB,PX10,bypass duodenum to jejunum/ileum
+0D190ZA,PX10,bypass duodenum to jejunum/ileum
+0D190ZB,PX10,bypass duodenum to jejunum/ileum
+43771,PXCH,revision of gastric band
+43772,PXCH,removal of gastric band
+43773,PXCH,removal and replacement of gastric band
+43774,PXCH,removal of adjustable gastric band and port
+43848,PXCH,"removal of band to RYGB, open"
+43886,PXCH,"revision of subcutaneous port, open"
+43887,PXCH,early port infection AGB
+43860,PXCH,revision of GJ anastomosis
+44120,PXCH,"enterectomy single with re-anastomosis, open"
+43865,PXCH,"revision of GJ anastomosis w/ reconstruction, w/w/o part gastrectomy"
+43850,PXCH,revision of gastroduodenal anastomosis without vagotomy
+43855,PXCH,revision of GD anastomosis with vagotomy
+43888,PXCH,gastric restrictive procedure open – removal/replacement port
+43639,PXCH,partial gastrectomy with vagotomy
+43634,PXCH,partial distal gastrectomy w/intestinal pouch
+43632,PXCH,partial distal gastrectomy w/ GJ
+43631,PXCH,partial distal gastrectomy w/ GD
+43638,PXCH,partial proximal gastrectomy w/ vagotomy
+43620,PXCH,total gastrectomy w/ esophagoenterostomy
+43622,PXCH,gastrectomy total w/ intestinal pouch
+S2083,PXCH,adjustment gastric band
+0DP643Z,PX10,endoscopic removal/revision infusion device
+0DW643Z,PX10,endoscopic removal/revision infusion device
+0DP64CZ,PX10,endoscopic removal/revision extraluminal device
+0DW64CZ,PX10,endoscopic removal/revision extraluminal device
+0DQ60ZZ,PX10,repair stomach
+0DQ63ZZ,PX10,repair stomach
+0DQ64ZZ,PX10,repair stomach
+0DQ67ZZ,PX10,repair stomach
+0DQ68ZZ,PX10,repair stomach
+0DB40ZZ,PX10,excision of esophagogastric junction
+0DB43ZZ,PX10,excision of esophagogastric junction
+0DB44ZZ,PX10,excision of esophagogastric junction
+0DB47ZZ,PX10,excision of esophagogastric junction
+0DT40ZZ,PX10,resection of esophagogastric junction
+0DT44ZZ,PX10,resection of esophagogastric junction
+0DT47ZZ,PX10,resection of esophagogastric junction
+0DT48ZZ,PX10,resection of esophagogastric junction
+0DB67ZZ,PX10,excision stomach
+0DT70ZZ,PX10,resection stomach
+0DT74ZZ,PX10,resection stomach
+0DT77ZZ,PX10,resection stomach
+0DT78ZZ,PX10,resection stomach
+0DT60ZZ,PX10,resection stomach
+0DT64ZZ,PX10,resection stomach
+0DT67ZZ,PX10,resection stomach
+0DT68ZZ,PX10,resection stomach
+0DB68ZZ,PX10,resection stomach
+S2082,PXCH,"Laparoscopy, surgical; gastric restrictive procedure, adjustable gastric band includes placement of subcutaneous port"
+S2085,PXCH,"Laparoscopy, gastric restrictive procedure, with gastric bypass for morbid obesity, with short limb (less than 100 cm) roux-en-y gastroenterostomy"
+44.68,PXCH,Laparoscopic gastroplasty
+44.97,PXCH,Laparoscopic removal of gastric restrictive device(s)
+44.96,PXCH,Laparoscopic revision of gastric restrictive procedure

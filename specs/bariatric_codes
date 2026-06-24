@@ -1,0 +1,138 @@
+"","concept_id","concept_name","concept_code","vocabulary_id","n_persons"
+"1",2109002,"Gastric restrictive procedure, with gastric bypass for morbid obesity; with short limb (150 cm or less) Roux-en-Y gastroenterostomy","43846","CPT4",4
+"2",2108966,"Gastrectomy, partial, distal; with gastrojejunostomy","43632","CPT4",37
+"3",2109013,"Gastric restrictive procedure, open; revision of subcutaneous port component only","43886","CPT4",1
+"4",40757019,"Laparoscopy, surgical, esophageal lengthening procedure (eg, Collis gastroplasty or wedge gastroplasty) (List separately in addition to code for primary procedure)","43283","CPT4",2
+"5",2753142,"Resection of Esophagogastric Junction, Via Natural or Artificial Opening","0DT47ZZ","ICD10PCS",0
+"6",2752349,"Repair Stomach, Open Approach","0DQ60ZZ","ICD10PCS",1029
+"7",36903955,"Laparoscopic procedures for creation of esophagogastric sphincteric competence","44.67","ICD9ProcCN",0
+"8",2108990,"Laparoscopy, surgical, gastric restrictive procedure; removal of adjustable gastric restrictive device and subcutaneous port components","43774","CPT4",4
+"9",36905426,"Partial gastrectomy with jejunal transposition","43.81","ICD9ProcCN",0
+"10",36909914,"Other gastroenterostomy without gastrectomy","44.39","ICD9ProcCN",0
+"11",1552263,"Esophagogastroduodenoscopy, flexible, transoral; with removal of intragastric bariatric balloon(s)","43291","CPT4",0
+"12",2749004,"Bypass Stomach to Jejunum, Percutaneous Endoscopic Approach","0D164ZA","ICD10PCS",188
+"13",36907164,"Esophagogastroplasty","44.65","ICD9ProcCN",0
+"14",40756868,"Esophageal lengthening procedure (eg, Collis gastroplasty or wedge gastroplasty) (List separately in addition to code for primary procedure)","43338","CPT4",0
+"15",44782291,"LAPAROSCOPY, SURGICAL; GASTRIC RESTRICTIVE PROCEDURE, ADJUSTABLE GASTRIC BAND (INCLUDES PLACEMENT OF SUBCUTANEOUS PORT) (Deprecated)","S2082","HCPCS",0
+"16",36905591,"Other procedures for creation of esophagogastric sphincteric competence","44.66","ICD9ProcCN",0
+"17",36912048,"Other partial gastrectomy","43.8","ICD9ProcCN",0
+"18",2746747,"Excision of Esophagogastric Junction, Via Natural or Artificial Opening","0DB47ZZ","ICD10PCS",0
+"19",2752351,"Repair Stomach, Percutaneous Endoscopic Approach","0DQ64ZZ","ICD10PCS",94
+"20",2109015,"Gastric restrictive procedure, open; removal and replacement of subcutaneous port component only","43888","CPT4",1
+"21",36914591,"Other total gastrectomy","43.99","ICD9ProcCN",0
+"22",36912735,"High gastric bypass","44.31","ICD9ProcCN",0
+"23",2108981,"Unlisted laparoscopy procedure, stomach","43659","CPT4",3855
+"24",36905173,"High gastric bypass","44.3100","ICD9ProcCN",0
+"25",2753141,"Resection of Esophagogastric Junction, Percutaneous Endoscopic Approach","0DT44ZZ","ICD10PCS",0
+"26",2108988,"Laparoscopy, surgical, gastric restrictive procedure; removal of adjustable gastric restrictive device component only","43772","CPT4",4
+"27",36907882,"Partial gastrectomy with anastomosis to esophagus","43.5","ICD9ProcCN",0
+"28",36908802,"Gastroenterostomy without gastrectomy","44.3","ICD9ProcCN",0
+"29",2721104,"Adjustment of gastric band diameter via subcutaneous port by injection or aspiration of saline","S2083","HCPCS",58
+"30",2752160,"Revision of Infusion Device in Stomach, Percutaneous Endoscopic Approach","0DW643Z","ICD10PCS",0
+"31",2746543,"Excision of Esophagogastric Junction, Open Approach","0DB40ZZ","ICD10PCS",4
+"32",2108987,"Laparoscopy, surgical, gastric restrictive procedure; revision of adjustable gastric restrictive device component only","43771","CPT4",3
+"33",2749204,"Bypass Stomach to Jejunum with Autologous Tissue Substitute, Via Natural or Artificial Opening Endoscopic","0D1687A","ICD10PCS",0
+"34",2108928,"Esophagogastric fundoplasty, with fundic patch (Thal-Nissen procedure)","43325","CPT4",57
+"35",2109005,"Revision of gastroduodenal anastomosis (gastroduodenostomy) with reconstruction; without vagotomy (Deprecated)","43850","CPT4",2
+"36",36914470,"Laparoscopic revision of gastric restrictive procedure","44.96","ICD9ProcCN",0
+"37",36904261,"Laparoscopic gastric restrictive procedure","44.95","ICD9ProcCN",0
+"38",2753140,"Resection of Esophagogastric Junction, Open Approach","0DT40ZZ","ICD10PCS",0
+"39",2746766,"Excision of Stomach, Percutaneous Endoscopic Approach, Vertical","0DB64Z3","ICD10PCS",1816
+"40",2749240,"Bypass Duodenum to Ileum, Open Approach","0D190ZB","ICD10PCS",2
+"41",2748983,"Bypass Stomach to Jejunum, Open Approach","0D160ZA","ICD10PCS",174
+"42",2753150,"Resection of Stomach, Via Natural or Artificial Opening","0DT67ZZ","ICD10PCS",0
+"43",2746769,"Excision of Stomach, Via Natural or Artificial Opening, Vertical","0DB67Z3","ICD10PCS",0
+"44",2109004,"Revision, open, of gastric restrictive procedure for morbid obesity, other than adjustable gastric restrictive device (separate procedure)","43848","CPT4",1
+"45",2753149,"Resection of Stomach, Percutaneous Endoscopic Approach","0DT64ZZ","ICD10PCS",5
+"46",36912305,"Open and other partial gastrectomy","43.89","ICD9ProcCN",0
+"47",40756891,"Repair, paraesophageal hiatal hernia, (including fundoplication), via thoracoabdominal incision, except neonatal; with implantation of mesh or other prosthesis","43337","CPT4",5
+"48",2108999,"Gastric restrictive procedure, without gastric bypass, for morbid obesity; vertical-banded gastroplasty","43842","CPT4",1
+"49",2109014,"Gastric restrictive procedure, open; removal of subcutaneous port component only","43887","CPT4",1
+"50",2108963,"Gastrectomy, total; with Roux-en-Y reconstruction","43621","CPT4",4
+"51",2750897,"Restriction of Stomach with Extraluminal Device, Open Approach","0DV60CZ","ICD10PCS",0
+"52",40757002,"Repair, paraesophageal hiatal hernia (including fundoplication), via laparotomy, except neonatal; with implantation of mesh or other prosthesis","43333","CPT4",65
+"53",2108918,"Laparoscopy, surgical, esophagogastric fundoplasty (eg, Nissen, Toupet procedures)","43280","CPT4",2679
+"54",42736508,"Gastrectomy, partial, proximal, thoracic or abdominal approach including esophagogastrostomy, with vagotomy (Deprecated)","43638","CPT4",0
+"55",36906144,"Partial gastrectomy with anastomosis to duodenum","43.6","ICD9ProcCN",0
+"56",36905776,"Laparoscopic removal of gastric restrictive device(s)","44.97","ICD9ProcCN",0
+"57",1552262,"Esophagogastroduodenoscopy, flexible, transoral; with deployment of intragastric bariatric balloon","43290","CPT4",0
+"58",2109006,"Revision of gastroduodenal anastomosis (gastroduodenostomy) with reconstruction; with vagotomy (Deprecated)","43855","CPT4",0
+"59",2748990,"Bypass Stomach to Ileum with Autologous Tissue Substitute, Percutaneous Endoscopic Approach","0D1647B","ICD10PCS",0
+"60",2752162,"Revision of Extraluminal Device in Stomach, Percutaneous Endoscopic Approach","0DW64CZ","ICD10PCS",2
+"61",1314467,"Documentation of medical reason(s) for not on a daily aspirin or other antiplatelet (e.g., history of gastrointestinal bleed, intra-cranial bleed, idiopathic thrombocytopenic purpura (itp), gastric bypass or documentation of active anticoagulant use du...","G9794","HCPCS",0
+"62",2109003,"Gastric restrictive procedure, with gastric bypass for morbid obesity; with small intestine reconstruction to limit absorption","43847","CPT4",1
+"63",2108989,"Laparoscopy, surgical, gastric restrictive procedure; removal and replacement of adjustable gastric restrictive device component only","43773","CPT4",5
+"64",2749261,"Bypass Duodenum to Ileum, Percutaneous Endoscopic Approach","0D194ZB","ICD10PCS",3
+"65",2747621,"Removal of Infusion Device from Stomach, Percutaneous Endoscopic Approach","0DP643Z","ICD10PCS",0
+"66",2750900,"Restriction of Stomach with Extraluminal Device, Percutaneous Approach","0DV63CZ","ICD10PCS",0
+"67",2748968,"Bypass Stomach to Jejunum with Autologous Tissue Substitute, Open Approach","0D1607A","ICD10PCS",1
+"68",40757012,"Esophagogastric fundoplasty partial or complete; thoracotomy","43328","CPT4",5
+"69",2753143,"Resection of Esophagogastric Junction, Via Natural or Artificial Opening Endoscopic","0DT48ZZ","ICD10PCS",1
+"70",40757063,"Repair, paraesophageal hiatal hernia, (including fundoplication), via thoracoabdominal incision, except neonatal; without implantation of mesh or other prosthesis","43336","CPT4",9
+"71",40756884,"Laparoscopy, surgical, gastric restrictive procedure; longitudinal gastrectomy (ie, sleeve gastrectomy)","43775","CPT4",1466
+"72",40217257,"Documentation of medical reason(s) for not on a daily aspirin or other antiplatelet (e.g. history of gastrointestinal bleed, intra-cranial bleed, blood disorders, idiopathic thrombocytopenic purpura (itp), gastric bypass or documentation of active anti...","G2128","HCPCS",0
+"73",36916201,"Total gastrectomy with intestinal interposition","43.91","ICD9ProcCN",0
+"74",2753155,"Resection of Stomach, Pylorus, Via Natural or Artificial Opening Endoscopic","0DT78ZZ","ICD10PCS",0
+"75",2746760,"Excision of Stomach, Open Approach, Vertical","0DB60Z3","ICD10PCS",11
+"76",2753151,"Resection of Stomach, Via Natural or Artificial Opening Endoscopic","0DT68ZZ","ICD10PCS",0
+"77",40757001,"Laparoscopy, surgical, repair of paraesophageal hernia, includes fundoplasty, when performed; with implantation of mesh","43282","CPT4",59
+"78",2749205,"Bypass Stomach to Ileum with Autologous Tissue Substitute, Via Natural or Artificial Opening Endoscopic","0D1687B","ICD10PCS",0
+"79",2749220,"Bypass Stomach to Ileum, Via Natural or Artificial Opening Endoscopic","0D168ZB","ICD10PCS",0
+"80",36914943,"Total gastrectomy","43.9","ICD9ProcCN",0
+"81",36904189,"Laparoscopic gastric bypass (LRYGB) (machine translation)","44.3804","ICD9ProcCN",0
+"82",36904322,"Laparoscopic vertical (sleeve) gastrectomy","43.82","ICD9ProcCN",0
+"83",2746765,"Excision of Stomach, Percutaneous Approach","0DB63ZZ","ICD10PCS",2
+"84",2753153,"Resection of Stomach, Pylorus, Percutaneous Endoscopic Approach","0DT74ZZ","ICD10PCS",0
+"85",2746772,"Excision of Stomach, Via Natural or Artificial Opening Endoscopic, Vertical","0DB68Z3","ICD10PCS",1
+"86",40757015,"Repair, paraesophageal hiatal hernia (including fundoplication), via thoracotomy, except neonatal; with implantation of mesh or other prosthesis","43335","CPT4",21
+"87",40757103,"Laparoscopy, surgical, repair of paraesophageal hernia, includes fundoplasty, when performed; without implantation of mesh","43281","CPT4",435
+"88",2748989,"Bypass Stomach to Jejunum with Autologous Tissue Substitute, Percutaneous Endoscopic Approach","0D1647A","ICD10PCS",0
+"89",40757068,"Repair, paraesophageal hiatal hernia (including fundoplication), via laparotomy, except neonatal; without implantation of mesh or other prosthesis","43332","CPT4",192
+"90",2109016,"Unlisted procedure, stomach","43999","CPT4",1854
+"91",2109001,"Gastric restrictive procedure with partial gastrectomy, pylorus-preserving duodenoileostomy and ileoileostomy (50 to 100 cm common channel) to limit absorption (biliopancreatic diversion with duodenal switch)","43845","CPT4",0
+"92",45890150,"Gastric restrictive procedure, without gastric bypass, for morbid obesity","1007403","CPT4",0
+"93",2752352,"Repair Stomach, Via Natural or Artificial Opening","0DQ67ZZ","ICD10PCS",85
+"94",2753152,"Resection of Stomach, Pylorus, Open Approach","0DT70ZZ","ICD10PCS",3
+"95",2109007,"Revision of gastrojejunal anastomosis (gastrojejunostomy) with reconstruction, with or without partial gastrectomy or intestine resection; without vagotomy","43860","CPT4",36
+"96",36910382,"Laparoscopic gastroplasty","44.68","ICD9ProcCN",0
+"97",42733382,"Esophagogastric fundoplasty (eg, Nissen, Belsey IV, Hill procedures) (Deprecated)","43324","CPT4",257
+"98",2752353,"Repair Stomach, Via Natural or Artificial Opening Endoscopic","0DQ68ZZ","ICD10PCS",63
+"99",40756949,"Esophagogastric fundoplasty partial or complete; laparotomy","43327","CPT4",584
+"100",2746771,"Excision of Stomach, Via Natural or Artificial Opening","0DB67ZZ","ICD10PCS",11
+"101",2753148,"Resection of Stomach, Open Approach","0DT60ZZ","ICD10PCS",9
+"102",2109000,"Gastric restrictive procedure, without gastric bypass, for morbid obesity; other than vertical-banded gastroplasty","43843","CPT4",4
+"103",44782292,"LAPAROSCOP GASTRIC BYPASS (Deprecated)","S2085","HCPCS",5
+"104",2108967,"Gastrectomy, partial, distal; with Roux-en-Y reconstruction","43633","CPT4",9
+"105",2108917,"Laparoscopy, surgical, esophagomyotomy (Heller type), with fundoplasty, when performed","43279","CPT4",197
+"106",2108965,"Gastrectomy, partial, distal; with gastroduodenostomy","43631","CPT4",23
+"107",2748969,"Bypass Stomach to Ileum with Autologous Tissue Substitute, Open Approach","0D1607B","ICD10PCS",0
+"108",2752350,"Repair Stomach, Percutaneous Approach","0DQ63ZZ","ICD10PCS",30
+"109",42736482,"Esophagogastric fundoplasty; with gastroplasty (eg, Collis) (Deprecated)","43326","CPT4",1
+"110",2108975,"Laparoscopy, surgical, gastric restrictive procedure; with gastric bypass and small intestine reconstruction to limit absorption","43645","CPT4",8
+"111",2749239,"Bypass Duodenum to Jejunum, Open Approach","0D190ZA","ICD10PCS",182
+"112",2108968,"Gastrectomy, partial, distal; with formation of intestinal pouch","43634","CPT4",6
+"113",36903733,"Laparoscopic gastroenterostomy","44.38","ICD9ProcCN",0
+"114",2746743,"Excision of Esophagogastric Junction, Percutaneous Approach","0DB43ZZ","ICD10PCS",0
+"115",45888208,"Gastric restrictive procedure, with gastric bypass for morbid obesity","1014146","CPT4",0
+"116",2746774,"Excision of Stomach, Via Natural or Artificial Opening Endoscopic","0DB68ZZ","ICD10PCS",494
+"117",2108962,"Gastrectomy, total; with esophagoenterostomy","43620","CPT4",4
+"118",2749005,"Bypass Stomach to Ileum, Percutaneous Endoscopic Approach","0D164ZB","ICD10PCS",0
+"119",2746763,"Excision of Stomach, Percutaneous Approach, Vertical","0DB63Z3","ICD10PCS",1
+"120",36911925,"Laparoscopic vertical banded gastroplasty (VBG) (machine translation)","44.6801","ICD9ProcCN",0
+"121",2108986,"Laparoscopy, surgical, gastric restrictive procedure; placement of adjustable gastric restrictive device (eg, gastric band and subcutaneous port components)","43770","CPT4",76
+"122",2746762,"Excision of Stomach, Open Approach","0DB60ZZ","ICD10PCS",340
+"123",2746768,"Excision of Stomach, Percutaneous Endoscopic Approach","0DB64ZZ","ICD10PCS",133
+"124",2109008,"Revision of gastrojejunal anastomosis (gastrojejunostomy) with reconstruction, with or without partial gastrectomy or intestine resection; with vagotomy","43865","CPT4",0
+"125",36907320,"Partial gastrectomy with anastomosis to jejunum","43.7","ICD9ProcCN",0
+"126",42736509,"Gastrectomy, partial, proximal, thoracic or abdominal approach including esophagogastrostomy, with vagotomy; with pyloroplasty or pyloromyotomy (Deprecated)","43639","CPT4",0
+"127",2749260,"Bypass Duodenum to Jejunum, Percutaneous Endoscopic Approach","0D194ZA","ICD10PCS",19
+"128",2747623,"Removal of Extraluminal Device from Stomach, Percutaneous Endoscopic Approach","0DP64CZ","ICD10PCS",1
+"129",2109028,"Enterectomy, resection of small intestine; single resection and anastomosis","44120","CPT4",2546
+"130",2753154,"Resection of Stomach, Pylorus, Via Natural or Artificial Opening","0DT77ZZ","ICD10PCS",0
+"131",2746745,"Excision of Esophagogastric Junction, Percutaneous Endoscopic Approach","0DB44ZZ","ICD10PCS",5
+"132",2108964,"Gastrectomy, total; with formation of intestinal pouch, any type","43622","CPT4",1
+"133",2748984,"Bypass Stomach to Ileum, Open Approach","0D160ZB","ICD10PCS",1
+"134",2750903,"Restriction of Stomach with Extraluminal Device, Percutaneous Endoscopic Approach","0DV64CZ","ICD10PCS",8
+"135",40756938,"Repair, paraesophageal hiatal hernia (including fundoplication), via thoracotomy, except neonatal; without implantation of mesh or other prosthesis","43334","CPT4",20
+"136",2108974,"Laparoscopy, surgical, gastric restrictive procedure; with gastric bypass and Roux-en-Y gastroenterostomy (roux limb 150 cm or less)","43644","CPT4",158
+"137",2749219,"Bypass Stomach to Jejunum, Via Natural or Artificial Opening Endoscopic","0D168ZA","ICD10PCS",40

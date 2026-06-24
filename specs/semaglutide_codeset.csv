@@ -1,0 +1,165 @@
+concept_id,concept_code,vocabulary_id,concept_name
+36509032,OMOP4836156,RxNorm Extension,1.5 ML semaglutide 0.167 MG/ML Pen Injector
+36508756,OMOP4836472,RxNorm Extension,semaglutide 0.667 MG/ML Pen Injector
+2903932,OMOP5120762,RxNorm Extension,1.5 ML semaglutide 1.34 MG/ML Pen Injector [Ozempic]
+793154,1991317,RxNorm,1 MG Dose 1.5 ML semaglutide 1.34 MG/ML Pen Injector [Ozempic]
+1537026,2553507,RxNorm,semaglutide 0.5 MG/ML Auto-Injector
+1537597,2553506,RxNorm,0.5 ML semaglutide 0.5 MG/ML Auto-Injector [Wegovy]
+1537035,2553700,RxNorm,semaglutide 2 MG/ML Auto-Injector [Wegovy]
+793146,1991305,RxNorm,semaglutide Pen Injector
+1537603,2553903,RxNorm,0.75 ML semaglutide 2.27 MG/ML Auto-Injector [Wegovy]
+1537024,2553504,RxNorm,semaglutide Auto-Injector [Wegovy]
+1537604,2554102,RxNorm,0.75 ML semaglutide 3.2 MG/ML Auto-Injector
+1537043,2554106,RxNorm,semaglutide 3.2 MG/ML Auto-Injector [Wegovy]
+1537600,2553802,RxNorm,0.5 ML semaglutide 2 MG/ML Auto-Injector
+36505873,OMOP4835680,RxNorm Extension,semaglutide 0.167 MG/ML Pen Injector [Ozempic]
+1537030,2553604,RxNorm,semaglutide 1 MG/ML Auto-Injector
+793145,1991304,RxNorm,semaglutide Injectable Product
+36505413,OMOP4836385,RxNorm Extension,1.5 ML semaglutide 0.667 MG/ML Pen Injector [Ozempic]
+1537038,2553904,RxNorm,semaglutide 2.27 MG/ML Auto-Injector
+1537599,2553603,RxNorm,0.5 ML semaglutide 1 MG/ML Auto-Injector [Wegovy]
+36506271,OMOP4835054,RxNorm Extension,1.5 ML semaglutide 0.667 MG/ML Pen Injector [Ozempic] by Novo Nordisk
+1537031,2553605,RxNorm,semaglutide 1 MG/ML Auto-Injector [Wegovy]
+1537596,2553501,RxNorm,0.5 ML semaglutide 0.5 MG/ML Auto-Injector
+36509857,OMOP4835125,RxNorm Extension,1.5 ML semaglutide 0.167 MG/ML Pen Injector [Ozempic] by Novo Nordisk
+1537033,2553607,RxNorm,semaglutide 2 MG/ML Auto-Injector
+36508364,OMOP4836114,RxNorm Extension,semaglutide 0.167 MG/ML Pen Injector
+1537039,2553905,RxNorm,semaglutide 2.27 MG/ML Auto-Injector [Wegovy]
+793147,1991306,RxNorm,"0.25 MG, 0.5 MG Dose 1.5 ML semaglutide 1.34 MG/ML Pen Injector"
+1537605,2554104,RxNorm,0.75 ML semaglutide 3.2 MG/ML Auto-Injector [Wegovy]
+37003616,2398841,RxNorm,3 ML semaglutide 1.34 MG/ML Pen Injector
+1537021,2553500,RxNorm,semaglutide Auto-Injector
+36505976,OMOP4835405,RxNorm Extension,1.5 ML semaglutide 0.167 MG/ML Pen Injector [Ozempic]
+793150,1991309,RxNorm,semaglutide Pen Injector [Ozempic]
+793152,1991311,RxNorm,"0.25 MG, 0.5 MG Dose 1.5 ML semaglutide 1.34 MG/ML Pen Injector [Ozempic]"
+793153,1991316,RxNorm,1 MG Dose 1.5 ML semaglutide 1.34 MG/ML Pen Injector
+1537601,2553803,RxNorm,0.5 ML semaglutide 2 MG/ML Auto-Injector [Wegovy]
+1537042,2554105,RxNorm,semaglutide 3.2 MG/ML Auto-Injector
+37003016,2398844,RxNorm,semaglutide 1.34 MG/ML Pen Injector [Ozempic]
+1537598,2553601,RxNorm,0.5 ML semaglutide 1 MG/ML Auto-Injector
+37003015,2398843,RxNorm,semaglutide 1.34 MG/ML Pen Injector
+793151,1991310,RxNorm,Ozempic Injectable Product
+36507819,OMOP4835464,RxNorm Extension,semaglutide 0.667 MG/ML Pen Injector [Ozempic]
+36508201,OMOP4836043,RxNorm Extension,1.5 ML semaglutide 0.667 MG/ML Pen Injector
+1537025,2553505,RxNorm,Wegovy Injectable Product
+1537602,2553901,RxNorm,0.75 ML semaglutide 2.27 MG/ML Auto-Injector
+37003617,2398842,RxNorm,3 ML semaglutide 1.34 MG/ML Pen Injector [Ozempic]
+1537027,2553508,RxNorm,semaglutide 0.5 MG/ML Auto-Injector [Wegovy]
+2903933,OMOP5120763,RxNorm Extension,1.5 ML semaglutide 1.34 MG/ML Pen Injector
+793146,1991305,RxNorm,semaglutide Pen Injector
+2903932,OMOP5120762,RxNorm Extension,1.5 ML semaglutide 1.34 MG/ML Pen Injector [Ozempic]
+793154,1991317,RxNorm,1 MG Dose 1.5 ML semaglutide 1.34 MG/ML Pen Injector [Ozempic]
+36508756,OMOP4836472,RxNorm Extension,semaglutide 0.667 MG/ML Pen Injector
+36509032,OMOP4836156,RxNorm Extension,1.5 ML semaglutide 0.167 MG/ML Pen Injector
+36505873,OMOP4835680,RxNorm Extension,semaglutide 0.167 MG/ML Pen Injector [Ozempic]
+36506271,OMOP4835054,RxNorm Extension,1.5 ML semaglutide 0.667 MG/ML Pen Injector [Ozempic] by Novo Nordisk
+36505413,OMOP4836385,RxNorm Extension,1.5 ML semaglutide 0.667 MG/ML Pen Injector [Ozempic]
+36509857,OMOP4835125,RxNorm Extension,1.5 ML semaglutide 0.167 MG/ML Pen Injector [Ozempic] by Novo Nordisk
+36508364,OMOP4836114,RxNorm Extension,semaglutide 0.167 MG/ML Pen Injector
+37003616,2398841,RxNorm,3 ML semaglutide 1.34 MG/ML Pen Injector
+793147,1991306,RxNorm,"0.25 MG, 0.5 MG Dose 1.5 ML semaglutide 1.34 MG/ML Pen Injector"
+793153,1991316,RxNorm,1 MG Dose 1.5 ML semaglutide 1.34 MG/ML Pen Injector
+793152,1991311,RxNorm,"0.25 MG, 0.5 MG Dose 1.5 ML semaglutide 1.34 MG/ML Pen Injector [Ozempic]"
+793150,1991309,RxNorm,semaglutide Pen Injector [Ozempic]
+36505976,OMOP4835405,RxNorm Extension,1.5 ML semaglutide 0.167 MG/ML Pen Injector [Ozempic]
+37003016,2398844,RxNorm,semaglutide 1.34 MG/ML Pen Injector [Ozempic]
+37003015,2398843,RxNorm,semaglutide 1.34 MG/ML Pen Injector
+36507819,OMOP4835464,RxNorm Extension,semaglutide 0.667 MG/ML Pen Injector [Ozempic]
+37003617,2398842,RxNorm,3 ML semaglutide 1.34 MG/ML Pen Injector [Ozempic]
+36508201,OMOP4836043,RxNorm Extension,1.5 ML semaglutide 0.667 MG/ML Pen Injector
+2903933,OMOP5120763,RxNorm Extension,1.5 ML semaglutide 1.34 MG/ML Pen Injector
+37496842,2200654,RxNorm,semaglutide 3 MG Oral Tablet [Rybelsus]
+35886130,OMOP5033474,RxNorm Extension,semaglutide 14 MG Oral Tablet [Rybelsus] Box of 30 by Novo Nordisk
+37496746,2200658,RxNorm,semaglutide 7 MG Oral Tablet [Rybelsus]
+35884583,OMOP5033480,RxNorm Extension,semaglutide 7 MG Oral Tablet [Rybelsus] by Novo Nordisk
+37496829,2200641,RxNorm,semaglutide Oral Product
+35886131,OMOP5033475,RxNorm Extension,semaglutide 14 MG Oral Tablet [Rybelsus] Box of 30
+37496840,2200652,RxNorm,semaglutide 3 MG Oral Tablet
+35886134,OMOP5033478,RxNorm Extension,semaglutide 7 MG Oral Tablet [Rybelsus] Box of 30 by Novo Nordisk
+35884587,OMOP5033484,RxNorm Extension,semaglutide 3 MG Oral Tablet [Rybelsus] by Novo Nordisk
+35884585,OMOP5033482,RxNorm Extension,semaglutide 3 MG Oral Tablet [Rybelsus] Box of 30 by Novo Nordisk
+35884588,OMOP5033485,RxNorm Extension,semaglutide 3 MG Oral Tablet Box of 30
+35884584,OMOP5033481,RxNorm Extension,semaglutide 7 MG Oral Tablet Box of 30
+35886132,OMOP5033476,RxNorm Extension,semaglutide 14 MG Oral Tablet [Rybelsus] by Novo Nordisk
+35884586,OMOP5033483,RxNorm Extension,semaglutide 3 MG Oral Tablet [Rybelsus] Box of 30
+35886135,OMOP5033479,RxNorm Extension,semaglutide 7 MG Oral Tablet [Rybelsus] Box of 30
+37496836,2200648,RxNorm,Rybelsus Oral Product
+37496831,2200643,RxNorm,semaglutide Oral Tablet
+37496835,2200647,RxNorm,semaglutide Oral Tablet [Rybelsus]
+37496838,2200650,RxNorm,semaglutide 14 MG Oral Tablet [Rybelsus]
+1831672,OMOP5156919,RxNorm Extension,semaglutide 14 MG Oral Tablet [Rybelsus] Box of 30 by Abacus Medicine
+35886133,OMOP5033477,RxNorm Extension,semaglutide 14 MG Oral Tablet Box of 30
+37496832,2200644,RxNorm,semaglutide 14 MG Oral Tablet
+1831671,OMOP5156918,RxNorm Extension,semaglutide 7 MG Oral Tablet [Rybelsus] Box of 30 by Abacus Medicine
+1831670,OMOP5156917,RxNorm Extension,semaglutide 3 MG Oral Tablet [Rybelsus] Box of 30 by Abacus Medicine
+37496844,2200656,RxNorm,semaglutide 7 MG Oral Tablet
+35886130,OMOP5033474,RxNorm Extension,semaglutide 14 MG Oral Tablet [Rybelsus] Box of 30 by Novo Nordisk
+37496842,2200654,RxNorm,semaglutide 3 MG Oral Tablet [Rybelsus]
+35884583,OMOP5033480,RxNorm Extension,semaglutide 7 MG Oral Tablet [Rybelsus] by Novo Nordisk
+37496746,2200658,RxNorm,semaglutide 7 MG Oral Tablet [Rybelsus]
+37496840,2200652,RxNorm,semaglutide 3 MG Oral Tablet
+35886134,OMOP5033478,RxNorm Extension,semaglutide 7 MG Oral Tablet [Rybelsus] Box of 30 by Novo Nordisk
+35884587,OMOP5033484,RxNorm Extension,semaglutide 3 MG Oral Tablet [Rybelsus] by Novo Nordisk
+35886131,OMOP5033475,RxNorm Extension,semaglutide 14 MG Oral Tablet [Rybelsus] Box of 30
+37496830,2200642,RxNorm,semaglutide Pill
+35884586,OMOP5033483,RxNorm Extension,semaglutide 3 MG Oral Tablet [Rybelsus] Box of 30
+35886132,OMOP5033476,RxNorm Extension,semaglutide 14 MG Oral Tablet [Rybelsus] by Novo Nordisk
+35884584,OMOP5033481,RxNorm Extension,semaglutide 7 MG Oral Tablet Box of 30
+35884588,OMOP5033485,RxNorm Extension,semaglutide 3 MG Oral Tablet Box of 30
+35884585,OMOP5033482,RxNorm Extension,semaglutide 3 MG Oral Tablet [Rybelsus] Box of 30 by Novo Nordisk
+35886135,OMOP5033479,RxNorm Extension,semaglutide 7 MG Oral Tablet [Rybelsus] Box of 30
+37496837,2200649,RxNorm,Rybelsus Pill
+37496831,2200643,RxNorm,semaglutide Oral Tablet
+37496835,2200647,RxNorm,semaglutide Oral Tablet [Rybelsus]
+37496838,2200650,RxNorm,semaglutide 14 MG Oral Tablet [Rybelsus]
+37496844,2200656,RxNorm,semaglutide 7 MG Oral Tablet
+1831671,OMOP5156918,RxNorm Extension,semaglutide 7 MG Oral Tablet [Rybelsus] Box of 30 by Abacus Medicine
+1831670,OMOP5156917,RxNorm Extension,semaglutide 3 MG Oral Tablet [Rybelsus] Box of 30 by Abacus Medicine
+37496832,2200644,RxNorm,semaglutide 14 MG Oral Tablet
+35886133,OMOP5033477,RxNorm Extension,semaglutide 14 MG Oral Tablet Box of 30
+1831672,OMOP5156919,RxNorm Extension,semaglutide 14 MG Oral Tablet [Rybelsus] Box of 30 by Abacus Medicine
+35886130,OMOP5033474,RxNorm Extension,semaglutide 14 MG Oral Tablet [Rybelsus] Box of 30 by Novo Nordisk
+35884583,OMOP5033480,RxNorm Extension,semaglutide 7 MG Oral Tablet [Rybelsus] by Novo Nordisk
+37496842,2200654,RxNorm,semaglutide 3 MG Oral Tablet [Rybelsus]
+37496746,2200658,RxNorm,semaglutide 7 MG Oral Tablet [Rybelsus]
+35886131,OMOP5033475,RxNorm Extension,semaglutide 14 MG Oral Tablet [Rybelsus] Box of 30
+37496840,2200652,RxNorm,semaglutide 3 MG Oral Tablet
+35884587,OMOP5033484,RxNorm Extension,semaglutide 3 MG Oral Tablet [Rybelsus] by Novo Nordisk
+35886134,OMOP5033478,RxNorm Extension,semaglutide 7 MG Oral Tablet [Rybelsus] Box of 30 by Novo Nordisk
+35884586,OMOP5033483,RxNorm Extension,semaglutide 3 MG Oral Tablet [Rybelsus] Box of 30
+35884584,OMOP5033481,RxNorm Extension,semaglutide 7 MG Oral Tablet Box of 30
+35884588,OMOP5033485,RxNorm Extension,semaglutide 3 MG Oral Tablet Box of 30
+35886132,OMOP5033476,RxNorm Extension,semaglutide 14 MG Oral Tablet [Rybelsus] by Novo Nordisk
+35884585,OMOP5033482,RxNorm Extension,semaglutide 3 MG Oral Tablet [Rybelsus] Box of 30 by Novo Nordisk
+35886135,OMOP5033479,RxNorm Extension,semaglutide 7 MG Oral Tablet [Rybelsus] Box of 30
+37496835,2200647,RxNorm,semaglutide Oral Tablet [Rybelsus]
+37496831,2200643,RxNorm,semaglutide Oral Tablet
+37496838,2200650,RxNorm,semaglutide 14 MG Oral Tablet [Rybelsus]
+1831670,OMOP5156917,RxNorm Extension,semaglutide 3 MG Oral Tablet [Rybelsus] Box of 30 by Abacus Medicine
+35886133,OMOP5033477,RxNorm Extension,semaglutide 14 MG Oral Tablet Box of 30
+37496844,2200656,RxNorm,semaglutide 7 MG Oral Tablet
+1831672,OMOP5156919,RxNorm Extension,semaglutide 14 MG Oral Tablet [Rybelsus] Box of 30 by Abacus Medicine
+37496832,2200644,RxNorm,semaglutide 14 MG Oral Tablet
+1831671,OMOP5156918,RxNorm Extension,semaglutide 7 MG Oral Tablet [Rybelsus] Box of 30 by Abacus Medicine
+1537035,2553700,RxNorm,semaglutide 2 MG/ML Auto-Injector [Wegovy]
+1537597,2553506,RxNorm,0.5 ML semaglutide 0.5 MG/ML Auto-Injector [Wegovy]
+1537603,2553903,RxNorm,0.75 ML semaglutide 2.27 MG/ML Auto-Injector [Wegovy]
+1537026,2553507,RxNorm,semaglutide 0.5 MG/ML Auto-Injector
+1537043,2554106,RxNorm,semaglutide 3.2 MG/ML Auto-Injector [Wegovy]
+1537604,2554102,RxNorm,0.75 ML semaglutide 3.2 MG/ML Auto-Injector
+1537024,2553504,RxNorm,semaglutide Auto-Injector [Wegovy]
+1537600,2553802,RxNorm,0.5 ML semaglutide 2 MG/ML Auto-Injector
+1537030,2553604,RxNorm,semaglutide 1 MG/ML Auto-Injector
+1537031,2553605,RxNorm,semaglutide 1 MG/ML Auto-Injector [Wegovy]
+1537596,2553501,RxNorm,0.5 ML semaglutide 0.5 MG/ML Auto-Injector
+1537038,2553904,RxNorm,semaglutide 2.27 MG/ML Auto-Injector
+1537599,2553603,RxNorm,0.5 ML semaglutide 1 MG/ML Auto-Injector [Wegovy]
+1537039,2553905,RxNorm,semaglutide 2.27 MG/ML Auto-Injector [Wegovy]
+1537033,2553607,RxNorm,semaglutide 2 MG/ML Auto-Injector
+1537021,2553500,RxNorm,semaglutide Auto-Injector
+1537605,2554104,RxNorm,0.75 ML semaglutide 3.2 MG/ML Auto-Injector [Wegovy]
+1537601,2553803,RxNorm,0.5 ML semaglutide 2 MG/ML Auto-Injector [Wegovy]
+1537042,2554105,RxNorm,semaglutide 3.2 MG/ML Auto-Injector
+1537598,2553601,RxNorm,0.5 ML semaglutide 1 MG/ML Auto-Injector
+1537602,2553901,RxNorm,0.75 ML semaglutide 2.27 MG/ML Auto-Injector
+1537027,2553508,RxNorm,semaglutide 0.5 MG/ML Auto-Injector [Wegovy]

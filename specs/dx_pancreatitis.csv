@@ -1,0 +1,70 @@
+concept_id,concept_name,concept_code,vocabulary_id
+35208393,"Acute pancreatitis, unspecified",K85.9,ICD10CM
+37200668,"Acute pancreatitis without necrosis or infection, unspecified",K85.90,ICD10CM
+4340960,Idiopathic acute pancreatitis,235943006,SNOMED
+37200663,Drug induced acute pancreatitis with uninfected necrosis,K85.31,ICD10CM
+37200661,Alcohol induced acute pancreatitis with infected necrosis,K85.22,ICD10CM
+4341763,Gallstone acute pancreatitis,235941008,SNOMED
+35624505,Chronic pancreatitis due to acute alcohol intoxication,767291004,SNOMED
+37200667,Other acute pancreatitis with infected necrosis,K85.82,ICD10CM
+195596,Chronic pancreatitis,235494005,SNOMED
+4026157,Acute recurrent pancreatitis,197458008,SNOMED
+4340496,Idiopathic chronic pancreatitis,235953007,SNOMED
+45757494,Chronic pancreatitis due to chronic alcoholism,1.54211E+14,SNOMED
+4026158,Acute suppurative pancreatitis,197460005,SNOMED
+35208390,Alcohol induced acute pancreatitis,K85.2,ICD10CM
+199074,Acute pancreatitis,197456007,SNOMED
+37200655,Idiopathic acute pancreatitis with infected necrosis,K85.02,ICD10CM
+37200670,"Acute pancreatitis with infected necrosis, unspecified",K85.92,ICD10CM
+35208389,Biliary acute pancreatitis,K85.1,ICD10CM
+44806251,Biliary acute pancreatitis,8.11431E+14,SNOMED
+4342865,Familial acute pancreatitis,235949005,SNOMED
+37200659,Alcohol induced acute pancreatitis without necrosis or infection,K85.20,ICD10CM
+4303234,Acute necrotizing pancreatitis,7881005,SNOMED
+37200653,Idiopathic acute pancreatitis without necrosis or infection,K85.00,ICD10CM
+4340961,Drug-induced acute pancreatitis,235944000,SNOMED
+37162868,Acute ischemic pancreatitis,1197711009,SNOMED
+4102255,Calcific chronic pancreatitis,301009006,SNOMED
+1569698,Acute pancreatitis,K85,ICD10CM
+4340494,Postoperative acute pancreatitis,235948002,SNOMED
+37200662,Drug induced acute pancreatitis without necrosis or infection,K85.30,ICD10CM
+4340964,Alcohol-induced chronic pancreatitis,235952002,SNOMED
+4341764,Acute pancreatitis due to infection,235945004,SNOMED
+4185268,Acute hemorrhagic pancreatitis,4399003,SNOMED
+35208391,Drug induced acute pancreatitis,K85.3,ICD10CM
+37200657,Biliary acute pancreatitis with uninfected necrosis,K85.11,ICD10CM
+37200656,Biliary acute pancreatitis without necrosis or infection,K85.10,ICD10CM
+35208392,Other acute pancreatitis,K85.8,ICD10CM
+4340495,Traumatic acute pancreatitis,235950005,SNOMED
+37162867,Acute pancreatitis due to systemic disease,1197710005,SNOMED
+37200658,Biliary acute pancreatitis with infected necrosis,K85.12,ICD10CM
+37200666,Other acute pancreatitis with uninfected necrosis,K85.81,ICD10CM
+4121819,Relapsing pancreatitis,234689009,SNOMED
+35208388,Idiopathic acute pancreatitis,K85.0,ICD10CM
+37200665,Other acute pancreatitis without necrosis or infection,K85.80,ICD10CM
+35208395,Other chronic pancreatitis,K86.1,ICD10CM
+4342866,Obstructive chronic pancreatitis,235954001,SNOMED
+4082334,Post-ERCP acute pancreatitis,277537008,SNOMED
+37200664,Drug induced acute pancreatitis with infected necrosis,K85.32,ICD10CM
+4340493,Alcohol-induced acute pancreatitis,235942001,SNOMED
+4192249,Chronic fibrosing pancreatitis,74973004,SNOMED
+35208394,Alcohol-induced chronic pancreatitis,K86.0,ICD10CM
+4341765,Viral acute pancreatitis,235946003,SNOMED
+4341073,Drug-induced chronic pancreatitis,235955000,SNOMED
+3654680,Chronic infectious pancreatitis,838375006,SNOMED
+36716714,Groove pancreatitis,722871007,SNOMED
+37200669,"Acute pancreatitis with uninfected necrosis, unspecified",K85.91,ICD10CM
+37110323,Tropical calcific chronic pancreatitis,724540009,SNOMED
+37200660,Alcohol induced acute pancreatitis with uninfected necrosis,K85.21,ICD10CM
+4341074,Familial chronic pancreatitis,235956004,SNOMED
+46274136,Acute pancreatitis due to common bile duct calculus,9.6081E+13,SNOMED
+35205779,Cytomegaloviral pancreatitis,B25.2,ICD10CM
+35205785,Mumps pancreatitis,B26.3,ICD10CM
+37200654,Idiopathic acute pancreatitis with uninfected necrosis,K85.01,ICD10CM
+35208396,Cyst of pancreas,K86.2,ICD10CM
+35208397,Pseudocyst of pancreas,K86.3,ICD10CM
+35208398,Other specified diseases of pancreas,K86.8,ICD10CM
+37200671,Exocrine pancreatic insufficiency,K86.81,ICD10CM
+37200672,Other specified diseases of pancreas,K86.89,ICD10CM
+35208399,"Disease of pancreas, unspecified",K86.9,ICD10CM
+35208404,Pancreatic steatorrhea,K90.3,ICD10CM

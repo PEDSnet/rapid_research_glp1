@@ -1,0 +1,42 @@
+﻿site,state,county,census_bureau_region
+lurie,IL,Cook,east_north_central
+northwestern,IL,Cook,east_north_central
+michigan,MI,Washtenaw,east_north_central
+nationwide,OH,Franklin,east_north_central
+osu,OH,Franklin,east_north_central
+cchmc,OH,Hamilton,east_north_central
+mcw,WI,Milwaukee,east_north_central
+vumc,TN,Davidson,east_south_central
+ufh,FL,Alachua,south_atlantic
+mshs,NY,New York,middle_atlantic
+columbia,NY,New York,middle_atlantic
+monte,NY,New York,middle_atlantic
+nyu,NY,New York,middle_atlantic
+wcm,NY,New York,middle_atlantic
+chop,PA,Philadelphia,middle_atlantic
+temple,PA,Philadelphia,middle_atlantic
+psu,PA,Centre,middle_atlantic
+pitt,PA,Allegheny,middle_atlantic
+colorado,CO,Adams,mountain
+missouri,MO,Boone,mountain
+intermountain,UT,Salt Lake,mountain
+utah,UT,Salt Lake,mountain
+stanford,CA,Santa Clara,pacific
+ucsf,CA,San Francisco,pacific
+ochin,OR,Multnomah,pacific
+seattle,WA,King,pacific
+national,DC,District of Columbia,south_atlantic
+nemours,DE,New Castle,south_atlantic
+nch,FL,Orange,south_atlantic
+miami,FL,Miami-Dade,south_atlantic
+usf,FL,Hillsborough,south_atlantic
+emory,GA,DeKalb,south_atlantic
+wakeforest,NC,Forsyth,south_atlantic
+duke,NC,Durham,south_atlantic
+musc,SC,Charleston,south_atlantic
+iowa,IA,Johnson,west_north_central
+indiana,IA,Marion,west_north_central
+nebraska,NE,Douglas,west_north_central
+lsu,LA,Orleans,west_south_central
+ochsner,LA,Orleans,west_south_central
+utsw,TX,Dallas,west_south_central

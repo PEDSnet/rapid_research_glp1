@@ -1,0 +1,50 @@
+concept_id,concept_code,vocabulary_id,concept_name
+2906409,OMOP5123189,RxNorm Extension,3 ML liraglutide 6 MG/ML Pen Injector [Saxenda] Box of 5
+2909338,OMOP5126101,RxNorm Extension,liraglutide 6 MG/ML Pen Injector [Saxenda] Box of 3
+43515106,OMOP2802221,RxNorm Extension,liraglutide 6 MG/ML Pen Injector Box of 3
+40169223,897126,RxNorm,3 ML liraglutide 6 MG/ML Pen Injector [Victoza]
+2909337,OMOP5126100,RxNorm Extension,liraglutide 6 MG/ML Pen Injector [Saxenda] Box of 5
+2906411,OMOP5123191,RxNorm Extension,3 ML liraglutide 6 MG/ML Pen Injector [Victoza] Box of 3
+43515927,OMOP2803042,RxNorm Extension,liraglutide 6 MG/ML Pen Injector Box of 2
+46234111,1653597,RxNorm,liraglutide Pen Injector [Victoza]
+40169222,897122,RxNorm,3 ML liraglutide 6 MG/ML Pen Injector
+46234112,1653600,RxNorm,liraglutide Pen Injector [Saxenda]
+36220119,1163230,RxNorm,liraglutide Injectable Product
+2909340,OMOP5126103,RxNorm Extension,liraglutide 6 MG/ML Pen Injector [Victoza] Box of 2
+36241903,1186578,RxNorm,Victoza Injectable Product
+2906412,OMOP5123192,RxNorm Extension,3 ML liraglutide 6 MG/ML Pen Injector [Victoza] Box of 2
+43518207,OMOP2805322,RxNorm Extension,3 ML liraglutide 6 MG/ML Pen Injector Box of 2
+42903382,1360495,RxNorm,liraglutide 6 MG/ML Pen Injector [Victoza]
+2909339,OMOP5126102,RxNorm Extension,liraglutide 6 MG/ML Pen Injector [Victoza] Box of 3
+43518191,OMOP2805306,RxNorm Extension,3 ML liraglutide 6 MG/ML Pen Injector Box of 3
+2906410,OMOP5123190,RxNorm Extension,3 ML liraglutide 6 MG/ML Pen Injector [Saxenda] Box of 3
+43516319,OMOP2803434,RxNorm Extension,liraglutide 6 MG/ML Pen Injector Box of 5
+43518166,OMOP2805281,RxNorm Extension,3 ML liraglutide 6 MG/ML Pen Injector Box of 5
+36248956,1598267,RxNorm,Saxenda Injectable Product
+46234110,1653594,RxNorm,liraglutide Pen Injector
+45892686,1598268,RxNorm,3 ML liraglutide 6 MG/ML Pen Injector [Saxenda]
+42902992,1360105,RxNorm,liraglutide 6 MG/ML Pen Injector
+45892687,1598269,RxNorm,liraglutide 6 MG/ML Pen Injector [Saxenda]
+2906409,OMOP5123189,RxNorm Extension,3 ML liraglutide 6 MG/ML Pen Injector [Saxenda] Box of 5
+2909338,OMOP5126101,RxNorm Extension,liraglutide 6 MG/ML Pen Injector [Saxenda] Box of 3
+43515106,OMOP2802221,RxNorm Extension,liraglutide 6 MG/ML Pen Injector Box of 3
+40169223,897126,RxNorm,3 ML liraglutide 6 MG/ML Pen Injector [Victoza]
+43515927,OMOP2803042,RxNorm Extension,liraglutide 6 MG/ML Pen Injector Box of 2
+2906411,OMOP5123191,RxNorm Extension,3 ML liraglutide 6 MG/ML Pen Injector [Victoza] Box of 3
+46234111,1653597,RxNorm,liraglutide Pen Injector [Victoza]
+2909337,OMOP5126100,RxNorm Extension,liraglutide 6 MG/ML Pen Injector [Saxenda] Box of 5
+40169222,897122,RxNorm,3 ML liraglutide 6 MG/ML Pen Injector
+46234112,1653600,RxNorm,liraglutide Pen Injector [Saxenda]
+42903382,1360495,RxNorm,liraglutide 6 MG/ML Pen Injector [Victoza]
+2909340,OMOP5126103,RxNorm Extension,liraglutide 6 MG/ML Pen Injector [Victoza] Box of 2
+2906412,OMOP5123192,RxNorm Extension,3 ML liraglutide 6 MG/ML Pen Injector [Victoza] Box of 2
+2909339,OMOP5126102,RxNorm Extension,liraglutide 6 MG/ML Pen Injector [Victoza] Box of 3
+43518207,OMOP2805322,RxNorm Extension,3 ML liraglutide 6 MG/ML Pen Injector Box of 2
+43518191,OMOP2805306,RxNorm Extension,3 ML liraglutide 6 MG/ML Pen Injector Box of 3
+2906410,OMOP5123190,RxNorm Extension,3 ML liraglutide 6 MG/ML Pen Injector [Saxenda] Box of 3
+43516319,OMOP2803434,RxNorm Extension,liraglutide 6 MG/ML Pen Injector Box of 5
+43518166,OMOP2805281,RxNorm Extension,3 ML liraglutide 6 MG/ML Pen Injector Box of 5
+46234110,1653594,RxNorm,liraglutide Pen Injector
+45892686,1598268,RxNorm,3 ML liraglutide 6 MG/ML Pen Injector [Saxenda]
+45892687,1598269,RxNorm,liraglutide 6 MG/ML Pen Injector [Saxenda]
+42902992,1360105,RxNorm,liraglutide 6 MG/ML Pen Injector

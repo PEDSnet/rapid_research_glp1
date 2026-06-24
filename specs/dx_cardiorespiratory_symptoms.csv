@@ -1,0 +1,67 @@
+"concept_id","concept_name","concept_code","vocabulary_id","cluster","syndromic","systemic","clinician_interest","cluster_category","chronic_flag"
+45539314,"Tachypnea, not elsewhere classified","R06.82","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+45577778,"Other abnormalities of breathing","R06.89","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+45606793,"Apnea, not elsewhere classified","R06.81","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+45558453,"Other specified symptoms and signs involving the circulatory and respiratory systems","R09.89","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+35211281,"Hiccough","R06.6","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+35211261,"Tachycardia, unspecified","R00.0","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+45558447,"Acute idiopathic pulmonary hemorrhage in infants","R04.81","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+45597165,"Orthopnea","R06.01","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+35211267,"Other cardiac sounds","R01.2","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+35211282,"Sneezing","R06.7","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+45563287,"Hemorrhage from other sites in respiratory passages","R04.89","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+1326788,"Acute respiratory distress","R06.03","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+1572196,"Asphyxia and hypoxemia","R09.0","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+45573007,"Hypoxemia","R09.02","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+35211283,"Pain in throat","R07.0","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+1572195,"Other symptoms and signs involving the circulatory and respiratory system","R09","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+35211276,"Stridor","R06.1","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+1572186,"Abnormalities of heart beat","R00","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+1572193,"Pain in throat and chest","R07","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+45563288,"Unspecified abnormalities of breathing","R06.9","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+35211288,"Abnormal sputum","R09.3","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+35211274,"Hemorrhage from respiratory passages, unspecified","R04.9","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+45577776,"Unspecified abnormalities of heart beat","R00.9","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+35211262,"Bradycardia, unspecified","R00.1","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+1572191,"Dyspnea","R06.0","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+1572189,"Hemorrhage from respiratory passages","R04","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+35211265,"Benign and innocent cardiac murmurs","R01.0","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+45548944,"Other forms of dyspnea","R06.09","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+35211269,"Nonspecific low blood-pressure reading","R03.1","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+35211270,"Epistaxis","R04.0","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+45534422,"Shortness of breath","R06.02","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+35211273,"Hemorrhage from other sites in respiratory passages","R04.8","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+35211277,"Wheezing","R06.2","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+1572197,"Other specified symptoms and signs involving the circulatory and respiratory systems","R09.8","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+35211278,"Periodic breathing","R06.3","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+35211286,"Pleurisy","R09.1","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+45568110,"Asphyxia","R09.01","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+35211272,"Hemoptysis","R04.2","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+1572194,"Other chest pain","R07.8","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+35211268,"Elevated blood-pressure reading, without diagnosis of hypertension","R03.0","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+1572190,"Abnormalities of breathing","R06","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+45587496,"Dyspnea, unspecified","R06.00","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+35211263,"Palpitations","R00.2","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+1572187,"Cardiac murmurs and other cardiac sounds","R01","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+35211314,"Cyanosis","R23.0","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+35211271,"Hemorrhage from throat","R04.1","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+35211279,"Hyperventilation","R06.4","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+1572188,"Abnormal blood-pressure reading, without diagnosis","R03","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+35211280,"Mouth breathing","R06.5","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+1572192,"Other abnormalities of breathing","R06.8","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+35211266,"Cardiac murmur, unspecified","R01.1","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+35211264,"Other abnormalities of heart beat","R00.8","ICD10CM","cardiorespiratory signs and symptoms",1,0,"clinician","Cardiovascular","N"
+45585955,"Coronavirus infection, unspecified site","B34.2","ICD10","cardiorespiratory signs and symptoms",0,1,"clinician","Cardiovascular",NA
+35205800,"Coronavirus infection, unspecified","B34.2","ICD10CM","cardiorespiratory signs and symptoms",0,1,"clinician","Cardiovascular",NA
+45537785,"SARS-associated coronavirus as the cause of diseases classified elsewhere","B97.21","ICD10CM","cardiorespiratory signs and symptoms",0,1,"clinician","Cardiovascular",NA
+45600471,"Other coronavirus as the cause of diseases classified elsewhere","B97.29","ICD10CM","cardiorespiratory signs and symptoms",0,1,"clinician","Cardiovascular",NA
+45567260,"Pneumonia due to SARS-associated coronavirus","J12.81","ICD10CM","cardiorespiratory signs and symptoms",0,1,"clinician","Cardiovascular",NA
+713857,"Pneumonia due to coronavirus disease 2019","J12.82","ICD10CM","cardiorespiratory signs and symptoms",0,1,"clinician","Cardiovascular",NA
+702953,"Emergency use of U07.1 | COVID-19","U07.1","ICD10CM","cardiorespiratory signs and symptoms",0,1,"clinician","Cardiovascular",NA
+45756093,"Emergency use of U07.1 | COVID-19, virus identified","U07.1","ICD10","cardiorespiratory signs and symptoms",0,1,"clinician","Cardiovascular",NA
+931108,"Emergency use of U49","U49","ICD10","cardiorespiratory signs and symptoms",0,1,"clinician","Cardiovascular",NA
+45756129,"Resistance to antineoplastic drugs","U85","ICD10","cardiorespiratory signs and symptoms",0,1,"clinician","Cardiovascular",NA
+45605252,"Sequelae of other specified infectious and parasitic diseases","B94.8","ICD10","cardiorespiratory signs and symptoms",0,1,"clinician","Cardiovascular",NA
+35206022,"Sequelae of other specified infectious and parasitic diseases","B94.8","ICD10CM","cardiorespiratory signs and symptoms",0,1,"clinician","Cardiovascular",NA
+710708,"Post COVID-19 condition","U09","ICD10","cardiorespiratory signs and symptoms",0,1,"clinician","Cardiovascular",NA
+710706,"Post COVID-19 condition, unspecified","U09.9","ICD10","cardiorespiratory signs and symptoms",0,1,"clinician","Cardiovascular",NA

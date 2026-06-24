@@ -1,0 +1,5 @@
+"concept_id","concept_name","concept_code","vocabulary_id","cluster","syndromic","systemic","clinician_interest","cluster_category","chronic_flag"
+35211421,"Nonspecific elevation of levels of transaminase and lactic acid dehydrogenase [LDH]","R74.0","ICD10CM","abnormal liver enzymes",1,0,"clinician","General signs and symptoms","N"
+725461,"Elevation of levels of lactic acid dehydrogenase [LDH]","R74.02","ICD10CM","abnormal liver enzymes",1,0,"clinician","General signs and symptoms","N"
+725460,"Elevation of levels of liver transaminase levels","R74.01","ICD10CM","abnormal liver enzymes",1,0,"clinician","General signs and symptoms","N"
+35211524,"Abnormal results of liver function studies","R94.5","ICD10CM","abnormal liver enzymes",1,0,"clinician","General signs and symptoms","N"

@@ -1,0 +1,180 @@
+concept_id,concept_code,vocabulary_id,concept_name
+42922263,OMOP4649077,RxNorm Extension,1.2 ML exenatide 0.25 MG/ML Pen Injector [Byetta]
+21144239,OMOP260041,RxNorm Extension,exenatide 2 MG Injection [Bydureon] Box of 4 by Astrazeneca
+793116,1990871,RxNorm,exenatide 2.35 MG/ML Auto-Injector [Bydureon]
+46234121,1653619,RxNorm,exenatide Pen Injector [Bydureon]
+43269064,OMOP554285,RxNorm Extension,exenatide 0.005 MG Injection [Byetta]
+36234709,1169415,RxNorm,Byetta Injectable Product
+43285377,OMOP554287,RxNorm Extension,exenatide 0.01 MG Injection [Byetta]
+2919066,OMOP5135882,RxNorm Extension,exenatide 2.35 MG/ML Injection Box of 4
+42922264,OMOP4649078,RxNorm Extension,1.2 ML exenatide 0.25 MG/ML Pen Injector
+793114,1990869,RxNorm,0.85 ML exenatide 2.35 MG/ML Auto-Injector [Bydureon]
+45774534,1544919,RxNorm,exenatide 3.08 MG/ML Pen Injector
+2902227,OMOP5119097,RxNorm Extension,0.85 ML exenatide 2.35 MG/ML Injection Box of 4
+2901606,OMOP5118492,RxNorm Extension,0.02 ML exenatide 0.25 MG/ML Injection
+2901604,OMOP5118490,RxNorm Extension,0.02 ML exenatide 0.25 MG/ML Injection [Byetta]
+2901616,OMOP5118502,RxNorm Extension,0.04 ML exenatide 0.25 MG/ML Injection
+2029056,OMOP4927799,RxNorm Extension,2.4 ML exenatide 0.25 MG/ML Pen Injector [Byetta] by Lilly
+2030061,OMOP4928812,RxNorm Extension,1.2 ML exenatide 0.25 MG/ML Pen Injector [Byetta] by Lilly
+2030060,OMOP4928811,RxNorm Extension,1.2 ML exenatide 0.25 MG/ML Pen Injector [Byetta] by Astrazeneca
+2901603,OMOP5118489,RxNorm Extension,0.02 ML exenatide 0.25 MG/ML Injection [Byetta] Box of 60
+2902230,OMOP5119100,RxNorm Extension,0.85 ML exenatide 2.35 MG/ML Pen Injector
+44163833,OMOP3040556,RxNorm Extension,exenatide 2 MG Injection [Bydureon] Box of 4 by Lilly
+42708079,1242968,RxNorm,exenatide 2 MG Injection [Bydureon]
+41033277,OMOP2231239,RxNorm Extension,exenatide 2 MG Injection [Bydureon] Box of 12
+19135405,847910,RxNorm,60 ACTUAT exenatide 0.01 MG/ACTUAT Pen Injector
+21095151,OMOP260040,RxNorm Extension,exenatide 2 MG Injection [Bydureon] Box of 4 by Lexon
+36222278,1163790,RxNorm,exenatide Injectable Product
+994917,OMOP4821429,RxNorm Extension,exenatide 2 MG Pen Injector
+2919071,OMOP5135887,RxNorm Extension,exenatide 0.25 MG/ML Injection [Byetta]
+21036255,OMOP260037,RxNorm Extension,exenatide 2 MG Injection [Bydureon] by Astrazeneca
+21085348,OMOP260035,RxNorm Extension,exenatide 2 MG Injection Box of 4
+21144238,OMOP260039,RxNorm Extension,exenatide 2 MG Injection [Bydureon] Box of 4
+793111,1990866,RxNorm,0.85 ML exenatide 2.35 MG/ML Auto-Injector
+46234119,1653614,RxNorm,exenatide Injection [Bydureon]
+1583727,847913,RxNorm,60 ACTUAT exenatide 0.01 MG/ACTUAT Pen Injector [Byetta]
+43296150,OMOP554283,RxNorm Extension,exenatide Injection [Byetta]
+42921781,OMOP4648602,RxNorm Extension,2.4 ML exenatide 0.25 MG/ML Pen Injector [Byetta]
+994918,OMOP4821430,RxNorm Extension,exenatide 2 MG Pen Injector [Bydureon]
+2919064,OMOP5135880,RxNorm Extension,exenatide 2.35 MG/ML Injection [Bydureon] Box of 4
+46234120,1653616,RxNorm,exenatide Pen Injector
+42902689,1359802,RxNorm,exenatide 0.005 MG/ACTUAT Pen Injector [Byetta]
+2919065,OMOP5135881,RxNorm Extension,exenatide 2.35 MG/ML Injection [Bydureon]
+2902225,OMOP5119095,RxNorm Extension,0.85 ML exenatide 2.35 MG/ML Injection [Bydureon] Box of 4
+2902226,OMOP5119096,RxNorm Extension,0.85 ML exenatide 2.35 MG/ML Injection [Bydureon]
+2919072,OMOP5135888,RxNorm Extension,exenatide 0.25 MG/ML Injection Box of 60
+793115,1990870,RxNorm,exenatide 2.35 MG/ML Auto-Injector
+42921783,OMOP4648603,RxNorm Extension,2.4 ML exenatide 0.25 MG/ML Pen Injector
+2902229,OMOP5119099,RxNorm Extension,0.85 ML exenatide 2.35 MG/ML Pen Injector [Bydureon]
+42902527,1359640,RxNorm,exenatide 0.005 MG/ACTUAT Pen Injector
+21105004,OMOP260036,RxNorm Extension,exenatide 2 MG Injection [Bydureon] by Lexon
+42902866,1359979,RxNorm,exenatide 0.01 MG/ACTUAT Pen Injector [Byetta]
+1583729,847915,RxNorm,60 ACTUAT exenatide 0.005 MG/ACTUAT Pen Injector
+46234117,1653611,RxNorm,exenatide Injection
+793113,1990868,RxNorm,exenatide Auto-Injector [Bydureon]
+45774535,1544920,RxNorm,exenatide 3.08 MG/ML Pen Injector [Bydureon]
+2902228,OMOP5119098,RxNorm Extension,0.85 ML exenatide 2.35 MG/ML Injection
+42708078,1242963,RxNorm,exenatide 2 MG Injection
+2919068,OMOP5135884,RxNorm Extension,exenatide 2.35 MG/ML Pen Injector [Bydureon]
+2901618,OMOP5118504,RxNorm Extension,0.04 ML exenatide 0.25 MG/ML Pen Injector
+994919,OMOP4821431,RxNorm Extension,exenatide 2 MG Pen Injector [Bydureon] by Kohlpharma
+2030062,OMOP4928813,RxNorm Extension,1.2 ML exenatide 0.25 MG/ML Pen Injector [Byetta] by BMS
+2901614,OMOP5118500,RxNorm Extension,0.04 ML exenatide 0.25 MG/ML Injection [Byetta]
+1583730,847917,RxNorm,60 ACTUAT exenatide 0.005 MG/ACTUAT Pen Injector [Byetta]
+2901608,OMOP5118494,RxNorm Extension,0.02 ML exenatide 0.25 MG/ML Pen Injector
+2919070,OMOP5135886,RxNorm Extension,exenatide 0.25 MG/ML Injection [Byetta] Box of 60
+36508748,OMOP4835184,RxNorm Extension,exenatide 2 MG Pen Injector [Bydureon] by Eurim-Pharm
+40960971,OMOP2158933,RxNorm Extension,exenatide 2 MG Injection Box of 12
+41011002,OMOP2208964,RxNorm Extension,exenatide 2 MG Injection [Bydureon] Box of 12 by Lilly
+2919069,OMOP5135885,RxNorm Extension,exenatide 2.35 MG/ML Pen Injector
+2029055,OMOP4927798,RxNorm Extension,2.4 ML exenatide 0.25 MG/ML Pen Injector [Byetta] by Astrazeneca
+2901607,OMOP5118493,RxNorm Extension,0.02 ML exenatide 0.25 MG/ML Pen Injector [Byetta]
+2901605,OMOP5118491,RxNorm Extension,0.02 ML exenatide 0.25 MG/ML Injection Box of 60
+45774533,1544918,RxNorm,0.65 ML exenatide 3.08 MG/ML Pen Injector [Bydureon]
+2029057,OMOP4927800,RxNorm Extension,2.4 ML exenatide 0.25 MG/ML Pen Injector [Byetta] by BMS
+36036063,OMOP5046070,RxNorm Extension,exenatide 2 MG Pen Injector Box of 12
+36036064,OMOP5046071,RxNorm Extension,exenatide 2 MG Pen Injector [Bydureon] Box of 12
+36036065,OMOP5046072,RxNorm Extension,exenatide 2 MG Pen Injector [Bydureon] Box of 12 by Axicorp
+2901617,OMOP5118503,RxNorm Extension,0.04 ML exenatide 0.25 MG/ML Pen Injector [Byetta]
+46234122,1653625,RxNorm,exenatide Pen Injector [Byetta]
+43274600,OMOP554284,RxNorm Extension,exenatide 0.005 MG Injection
+2918412,OMOP5135889,RxNorm Extension,exenatide 0.25 MG/ML Injection
+36238252,1242967,RxNorm,Bydureon Injectable Product
+45774531,1544916,RxNorm,0.65 ML exenatide 3.08 MG/ML Pen Injector
+42946808,OMOP4673408,RxNorm Extension,exenatide 0.25 MG/ML Pen Injector [Byetta]
+2901615,OMOP5118501,RxNorm Extension,0.04 ML exenatide 0.25 MG/ML Injection Box of 60
+42903341,1360454,RxNorm,exenatide 0.01 MG/ACTUAT Pen Injector
+2919067,OMOP5135883,RxNorm Extension,exenatide 2.35 MG/ML Injection
+43274601,OMOP554286,RxNorm Extension,exenatide 0.01 MG Injection
+44160058,OMOP3036781,RxNorm Extension,exenatide 2 MG Injection [Bydureon] Box of 12 by Astrazeneca
+793110,1990865,RxNorm,exenatide Auto-Injector
+42946809,OMOP4673409,RxNorm Extension,exenatide 0.25 MG/ML Pen Injector
+2901613,OMOP5118499,RxNorm Extension,0.04 ML exenatide 0.25 MG/ML Injection [Byetta] Box of 60
+793114,1990869,RxNorm,0.85 ML exenatide 2.35 MG/ML Auto-Injector [Bydureon]
+793116,1990871,RxNorm,exenatide 2.35 MG/ML Auto-Injector [Bydureon]
+793111,1990866,RxNorm,0.85 ML exenatide 2.35 MG/ML Auto-Injector
+793115,1990870,RxNorm,exenatide 2.35 MG/ML Auto-Injector
+793113,1990868,RxNorm,exenatide Auto-Injector [Bydureon]
+793110,1990865,RxNorm,exenatide Auto-Injector
+21144239,OMOP260041,RxNorm Extension,exenatide 2 MG Injection [Bydureon] Box of 4 by Astrazeneca
+2901606,OMOP5118492,RxNorm Extension,0.02 ML exenatide 0.25 MG/ML Injection
+43269064,OMOP554285,RxNorm Extension,exenatide 0.005 MG Injection [Byetta]
+2901604,OMOP5118490,RxNorm Extension,0.02 ML exenatide 0.25 MG/ML Injection [Byetta]
+2901616,OMOP5118502,RxNorm Extension,0.04 ML exenatide 0.25 MG/ML Injection
+2902227,OMOP5119097,RxNorm Extension,0.85 ML exenatide 2.35 MG/ML Injection Box of 4
+43285377,OMOP554287,RxNorm Extension,exenatide 0.01 MG Injection [Byetta]
+2919066,OMOP5135882,RxNorm Extension,exenatide 2.35 MG/ML Injection Box of 4
+42708079,1242968,RxNorm,exenatide 2 MG Injection [Bydureon]
+21095151,OMOP260040,RxNorm Extension,exenatide 2 MG Injection [Bydureon] Box of 4 by Lexon
+41033277,OMOP2231239,RxNorm Extension,exenatide 2 MG Injection [Bydureon] Box of 12
+2901603,OMOP5118489,RxNorm Extension,0.02 ML exenatide 0.25 MG/ML Injection [Byetta] Box of 60
+44163833,OMOP3040556,RxNorm Extension,exenatide 2 MG Injection [Bydureon] Box of 4 by Lilly
+43296150,OMOP554283,RxNorm Extension,exenatide Injection [Byetta]
+21085348,OMOP260035,RxNorm Extension,exenatide 2 MG Injection Box of 4
+2919071,OMOP5135887,RxNorm Extension,exenatide 0.25 MG/ML Injection [Byetta]
+46234119,1653614,RxNorm,exenatide Injection [Bydureon]
+21144238,OMOP260039,RxNorm Extension,exenatide 2 MG Injection [Bydureon] Box of 4
+2919064,OMOP5135880,RxNorm Extension,exenatide 2.35 MG/ML Injection [Bydureon] Box of 4
+21036255,OMOP260037,RxNorm Extension,exenatide 2 MG Injection [Bydureon] by Astrazeneca
+2902225,OMOP5119095,RxNorm Extension,0.85 ML exenatide 2.35 MG/ML Injection [Bydureon] Box of 4
+2919065,OMOP5135881,RxNorm Extension,exenatide 2.35 MG/ML Injection [Bydureon]
+2902226,OMOP5119096,RxNorm Extension,0.85 ML exenatide 2.35 MG/ML Injection [Bydureon]
+2919072,OMOP5135888,RxNorm Extension,exenatide 0.25 MG/ML Injection Box of 60
+21105004,OMOP260036,RxNorm Extension,exenatide 2 MG Injection [Bydureon] by Lexon
+46234117,1653611,RxNorm,exenatide Injection
+40960971,OMOP2158933,RxNorm Extension,exenatide 2 MG Injection Box of 12
+2919070,OMOP5135886,RxNorm Extension,exenatide 0.25 MG/ML Injection [Byetta] Box of 60
+2901614,OMOP5118500,RxNorm Extension,0.04 ML exenatide 0.25 MG/ML Injection [Byetta]
+2902228,OMOP5119098,RxNorm Extension,0.85 ML exenatide 2.35 MG/ML Injection
+42708078,1242963,RxNorm,exenatide 2 MG Injection
+41011002,OMOP2208964,RxNorm Extension,exenatide 2 MG Injection [Bydureon] Box of 12 by Lilly
+2901605,OMOP5118491,RxNorm Extension,0.02 ML exenatide 0.25 MG/ML Injection Box of 60
+43274601,OMOP554286,RxNorm Extension,exenatide 0.01 MG Injection
+2918412,OMOP5135889,RxNorm Extension,exenatide 0.25 MG/ML Injection
+2901615,OMOP5118501,RxNorm Extension,0.04 ML exenatide 0.25 MG/ML Injection Box of 60
+43274600,OMOP554284,RxNorm Extension,exenatide 0.005 MG Injection
+2919067,OMOP5135883,RxNorm Extension,exenatide 2.35 MG/ML Injection
+44160058,OMOP3036781,RxNorm Extension,exenatide 2 MG Injection [Bydureon] Box of 12 by Astrazeneca
+2901613,OMOP5118499,RxNorm Extension,0.04 ML exenatide 0.25 MG/ML Injection [Byetta] Box of 60
+42922264,OMOP4649078,RxNorm Extension,1.2 ML exenatide 0.25 MG/ML Pen Injector
+45774534,1544919,RxNorm,exenatide 3.08 MG/ML Pen Injector
+42922263,OMOP4649077,RxNorm Extension,1.2 ML exenatide 0.25 MG/ML Pen Injector [Byetta]
+46234121,1653619,RxNorm,exenatide Pen Injector [Bydureon]
+19135405,847910,RxNorm,60 ACTUAT exenatide 0.01 MG/ACTUAT Pen Injector
+2029056,OMOP4927799,RxNorm Extension,2.4 ML exenatide 0.25 MG/ML Pen Injector [Byetta] by Lilly
+2902230,OMOP5119100,RxNorm Extension,0.85 ML exenatide 2.35 MG/ML Pen Injector
+2030061,OMOP4928812,RxNorm Extension,1.2 ML exenatide 0.25 MG/ML Pen Injector [Byetta] by Lilly
+2030060,OMOP4928811,RxNorm Extension,1.2 ML exenatide 0.25 MG/ML Pen Injector [Byetta] by Astrazeneca
+994918,OMOP4821430,RxNorm Extension,exenatide 2 MG Pen Injector [Bydureon]
+42921781,OMOP4648602,RxNorm Extension,2.4 ML exenatide 0.25 MG/ML Pen Injector [Byetta]
+994917,OMOP4821429,RxNorm Extension,exenatide 2 MG Pen Injector
+1583727,847913,RxNorm,60 ACTUAT exenatide 0.01 MG/ACTUAT Pen Injector [Byetta]
+42902689,1359802,RxNorm,exenatide 0.005 MG/ACTUAT Pen Injector [Byetta]
+42921783,OMOP4648603,RxNorm Extension,2.4 ML exenatide 0.25 MG/ML Pen Injector
+46234120,1653616,RxNorm,exenatide Pen Injector
+1583729,847915,RxNorm,60 ACTUAT exenatide 0.005 MG/ACTUAT Pen Injector
+2902229,OMOP5119099,RxNorm Extension,0.85 ML exenatide 2.35 MG/ML Pen Injector [Bydureon]
+45774535,1544920,RxNorm,exenatide 3.08 MG/ML Pen Injector [Bydureon]
+42902527,1359640,RxNorm,exenatide 0.005 MG/ACTUAT Pen Injector
+42902866,1359979,RxNorm,exenatide 0.01 MG/ACTUAT Pen Injector [Byetta]
+1583730,847917,RxNorm,60 ACTUAT exenatide 0.005 MG/ACTUAT Pen Injector [Byetta]
+2901608,OMOP5118494,RxNorm Extension,0.02 ML exenatide 0.25 MG/ML Pen Injector
+36508748,OMOP4835184,RxNorm Extension,exenatide 2 MG Pen Injector [Bydureon] by Eurim-Pharm
+2901618,OMOP5118504,RxNorm Extension,0.04 ML exenatide 0.25 MG/ML Pen Injector
+994919,OMOP4821431,RxNorm Extension,exenatide 2 MG Pen Injector [Bydureon] by Kohlpharma
+2030062,OMOP4928813,RxNorm Extension,1.2 ML exenatide 0.25 MG/ML Pen Injector [Byetta] by BMS
+2919068,OMOP5135884,RxNorm Extension,exenatide 2.35 MG/ML Pen Injector [Bydureon]
+2919069,OMOP5135885,RxNorm Extension,exenatide 2.35 MG/ML Pen Injector
+2029055,OMOP4927798,RxNorm Extension,2.4 ML exenatide 0.25 MG/ML Pen Injector [Byetta] by Astrazeneca
+45774533,1544918,RxNorm,0.65 ML exenatide 3.08 MG/ML Pen Injector [Bydureon]
+36036063,OMOP5046070,RxNorm Extension,exenatide 2 MG Pen Injector Box of 12
+2901617,OMOP5118503,RxNorm Extension,0.04 ML exenatide 0.25 MG/ML Pen Injector [Byetta]
+2029057,OMOP4927800,RxNorm Extension,2.4 ML exenatide 0.25 MG/ML Pen Injector [Byetta] by BMS
+2901607,OMOP5118493,RxNorm Extension,0.02 ML exenatide 0.25 MG/ML Pen Injector [Byetta]
+36036065,OMOP5046072,RxNorm Extension,exenatide 2 MG Pen Injector [Bydureon] Box of 12 by Axicorp
+46234122,1653625,RxNorm,exenatide Pen Injector [Byetta]
+36036064,OMOP5046071,RxNorm Extension,exenatide 2 MG Pen Injector [Bydureon] Box of 12
+42946808,OMOP4673408,RxNorm Extension,exenatide 0.25 MG/ML Pen Injector [Byetta]
+42903341,1360454,RxNorm,exenatide 0.01 MG/ACTUAT Pen Injector
+45774531,1544916,RxNorm,0.65 ML exenatide 3.08 MG/ML Pen Injector
+42946809,OMOP4673409,RxNorm Extension,exenatide 0.25 MG/ML Pen Injector

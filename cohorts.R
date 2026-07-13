@@ -1,3 +1,222 @@
+library(dplyr)
+library(dbplyr)
+
+get_baseline_lab <- function(cohort, lab_tbl, lab_name, baseline_weeks = 12L) {
+  
+  # ── Input validation ─────────────────────────────────────────────────────────
+  stopifnot(
+    "`lab_name` must be a single non-empty string" =
+      is.character(lab_name) && length(lab_name) == 1L &&
+      !is.na(lab_name) && nchar(trimws(lab_name)) > 0,
+    "`baseline_weeks` must be a single positive non-NA number" =
+      is.numeric(baseline_weeks) && length(baseline_weeks) == 1L &&
+      !is.na(baseline_weeks) && baseline_weeks > 0
+  )
+  baseline_weeks <- as.integer(baseline_weeks)
+  
+  # ── Sanitise lab_name for use as a column-name prefix ────────────────────────
+  # "LDL Cholesterol" -> "ldl_cholesterol",  "HbA1c (%)" -> "hba1c"
+  lab_prefix <- tolower(gsub("[^[:alnum:]]+", "_", trimws(lab_name)))
+  lab_prefix <- gsub("^_+|_+$", "", lab_prefix)
+  
+  # ── Output column name ────────────────────────────────────────────────────────
+  # e.g.  baseline_hba1c
+  col_value <- paste0("baseline_", lab_prefix)
+  
+  # ── Trino SQL expressions ─────────────────────────────────────────────────────
+  # Window start: baseline_weeks before cohort entry (negative offset).
+  # Window end is cohort_entry_date itself — referenced as a plain column in
+  # filter(), no sql() needed.
+  sql_win_start <- dplyr::sql(
+    paste0("date_add('week', -", baseline_weeks, ", cohort_entry_date)")
+  )
+  
+  # Distance (days) from cohort entry. All in-window measurements are on or
+  # before entry so this is always non-negative; abs() is kept for safety.
+  # Unlike get_followup_lab, no R-side interpolation is needed — the target IS
+  # cohort_entry_date, which is already a column in scope.
+  sql_days_diff <- dplyr::sql(
+    "abs(date_diff('day', cohort_entry_date, measurement_date))"
+  )
+  
+  # ── Step 1: tag the cohort with the baseline window start ────────────────────
+  cohort_windowed <- cohort %>%
+    dplyr::mutate(.lab_bl_win_start = !!sql_win_start)
+  
+  # ── Step 2: join lab table and keep only in-window measurements ───────────────
+  lab_in_window <- cohort_windowed %>%
+    dplyr::inner_join(lab_tbl, by = "person_id") %>%
+    dplyr::filter(
+      measurement_date >= .lab_bl_win_start,
+      measurement_date <= cohort_entry_date      # plain column ref, no sql()
+    ) %>%
+    dplyr::mutate(.days_diff = !!sql_days_diff)
+  
+  # ── Step 3: pick the measurement closest to cohort entry ─────────────────────
+  # Primary sort:   .days_diff ASC   → smallest distance first (most recent)
+  # Tie-break sort: measurement_date DESC → later same-day value wins
+  #
+  # Generated SQL:
+  #   ROW_NUMBER() OVER (PARTITION BY person_id ORDER BY .days_diff, measurement_date DESC)
+  closest_lab <- lab_in_window %>%
+    dplyr::group_by(person_id) %>%
+    dbplyr::window_order(.days_diff, measurement_date) %>%
+    dplyr::mutate(.lab_bl_rn = dplyr::row_number()) %>%
+    dplyr::ungroup() %>%
+    dplyr::filter(.lab_bl_rn == 1L) %>%
+    dplyr::select(person_id, value_as_number) %>%
+    dplyr::rename(!!col_value := value_as_number)
+  
+  # ── Step 4: inner-join onto the original cohort ───────────────────────────────
+  # • All original cohort columns are preserved.
+  # • Patients with no baseline lab are dropped (inner join).
+  # • Temporary helper columns (.lab_bl_win_start, etc.) never reach the output
+  #   because we start from the unmodified `cohort`.
+  cohort %>%
+    dplyr::inner_join(closest_lab, by = "person_id")
+}
+
+
+
+
+
+
+#' Extract the closest follow-up lab value for every patient in a cohort
+#'
+#' Identical window-and-closest logic as `get_followup_bmi()`, applied to a
+#' single lab result table.  `lab_tbl` should already be filtered to the lab of
+#' interest (one concept / one analyte); `lab_name` is used purely to label the
+#' output column.
+#'
+#' For each patient, a *target date* is computed as
+#' `cohort_entry_date + endpoint_weeks weeks`.  A lab measurement is
+#' **eligible** when it falls inside the symmetric window
+#' `[target_date − window_weeks weeks,  target_date + window_weeks weeks]`.
+#' Among all eligible measurements the one *closest* to the target is kept
+#' (ties broken by the earlier `measurement_date`).  Patients with no eligible
+#' measurement are dropped from the output (inner join).
+#'
+#' The function pushes all computation to the Trino backend via dbplyr; nothing
+#' is pulled into R until the caller runs `collect()` / `compute()`.
+#'
+#' @param cohort          A dbplyr lazy `tbl`.  Required columns:
+#'   * `person_id`          – patient identifier
+#'   * `cohort_entry_date`  – DATE column in the remote database
+#'
+#'   Any additional columns are preserved unchanged in the output.
+#' @param lab_tbl         A dbplyr lazy `tbl` **pre-filtered to one lab**.
+#'   Required columns: `person_id`, `measurement_date` (DATE),
+#'   `value_as_number`.
+#' @param lab_name        Character string naming the lab analyte
+#'   (e.g. `"hba1c"`, `"LDL Cholesterol"`).  Used to build the output column
+#'   name; non-alphanumeric characters are replaced with underscores and the
+#'   result is lowercased.
+#' @param endpoint_weeks  Single integer.  Weeks after `cohort_entry_date` that
+#'   defines the target follow-up date.
+#' @param window_weeks    Single positive integer.  Half-width of the eligible
+#'   measurement window in weeks.
+#'
+#' @return A dbplyr lazy `tbl` with one row per `person_id` that had an
+#'   eligible lab measurement.  All original `cohort` columns are present plus:
+#'   * `<lab_name>_ep<N>wk_w<M>wk`
+#'
+#'   where N = `endpoint_weeks` and M = `window_weeks`,  e.g.
+#'   `hba1c_ep52wk_w13wk`.
+#'
+#' @details
+#'   **Trino SQL used** (injected via `dplyr::sql()`):
+#'   * `date_add('week', n, date)` – shift a DATE by n weeks
+#'   * `date_diff('day', date1, date2)` – integer day difference
+#'
+#'   All week offsets are pre-calculated in R so that no SQL column alias is
+#'   ever referenced within the same SELECT level.
+get_followup_lab <- function(cohort, lab_tbl, lab_name,
+                             endpoint_weeks, window_weeks) {
+  
+  # ── Input validation ─────────────────────────────────────────────────────────
+  stopifnot(
+    "`lab_name` must be a single non-empty string" =
+      is.character(lab_name) && length(lab_name) == 1L &&
+      !is.na(lab_name) && nchar(trimws(lab_name)) > 0,
+    "`endpoint_weeks` must be a single non-NA number" =
+      is.numeric(endpoint_weeks) && length(endpoint_weeks) == 1L &&
+      !is.na(endpoint_weeks),
+    "`window_weeks` must be a single positive non-NA number" =
+      is.numeric(window_weeks) && length(window_weeks) == 1L &&
+      !is.na(window_weeks) && window_weeks > 0
+  )
+  endpoint_weeks <- as.integer(endpoint_weeks)
+  window_weeks   <- as.integer(window_weeks)
+  
+  # ── Sanitise lab_name for use as a column-name prefix ────────────────────────
+  # "LDL Cholesterol" -> "ldl_cholesterol",  "HbA1c (%)" -> "hba1c"
+  lab_prefix <- tolower(gsub("[^[:alnum:]]+", "_", trimws(lab_name)))
+  lab_prefix <- gsub("^_+|_+$", "", lab_prefix)   # strip leading/trailing _
+  
+  # ── Output column name ────────────────────────────────────────────────────────
+  # e.g.  hba1c_ep52wk_w13wk
+  sfx       <- paste0("_ep", endpoint_weeks, "wk_w", window_weeks, "wk")
+  col_value <- paste0(lab_prefix, sfx)
+  
+  # ── Pre-compute scalar offsets in R ──────────────────────────────────────────
+  # Both bounds derived directly from cohort_entry_date so no SQL alias is
+  # referenced within the same SELECT level (disallowed in Trino).
+  offset_start <- endpoint_weeks - window_weeks   # can be ≤ 0
+  offset_end   <- endpoint_weeks + window_weeks
+  
+  # ── Trino SQL expressions ────────────────────────────────────────────────────
+  sql_window_start <- dplyr::sql(
+    paste0("date_add('week', ", offset_start, ", cohort_entry_date)")
+  )
+  sql_window_end <- dplyr::sql(
+    paste0("date_add('week', ", offset_end, ", cohort_entry_date)")
+  )
+  sql_days_diff <- dplyr::sql(paste0(
+    "abs(date_diff('day', ",
+    "date_add('week', ", endpoint_weeks, ", cohort_entry_date), ",
+    "measurement_date))"
+  ))
+  
+  # ── Step 1: tag the cohort with window bounds ─────────────────────────────────
+  cohort_windowed <- cohort %>%
+    dplyr::mutate(
+      .lab_win_start = !!sql_window_start,
+      .lab_win_end   = !!sql_window_end
+    )
+  
+  # ── Step 2: join lab table and keep only in-window measurements ───────────────
+  lab_in_window <- cohort_windowed %>%
+    dplyr::inner_join(lab_tbl, by = "person_id") %>%
+    dplyr::filter(
+      measurement_date >= .lab_win_start,
+      measurement_date <= .lab_win_end
+    ) %>%
+    dplyr::mutate(.days_diff = !!sql_days_diff)
+  
+  # ── Step 3: rank by proximity to target; tie-break on earlier date ────────────
+  # Generated SQL:
+  #   ROW_NUMBER() OVER (PARTITION BY person_id ORDER BY .days_diff, measurement_date)
+  closest_lab <- lab_in_window %>%
+    dplyr::group_by(person_id) %>%
+    dbplyr::window_order(.days_diff, measurement_date) %>%
+    dplyr::mutate(.lab_rn = dplyr::row_number()) %>%
+    dplyr::ungroup() %>%
+    dplyr::filter(.lab_rn == 1L) %>%
+    dplyr::select(person_id, value_as_number) %>%
+    dplyr::rename(!!col_value := value_as_number)
+  
+  # ── Step 4: inner-join onto the original cohort ───────────────────────────────
+  # • All original cohort columns are preserved.
+  # • Patients with no eligible lab value are excluded (inner join).
+  # • Temporary helper columns (.lab_win_start, etc.) never reach the output
+  #   because we start the join from the unmodified `cohort`.
+  cohort %>%
+    dplyr::inner_join(closest_lab, by = "person_id")
+}
+
+
+
+
 get_followup_bmi <- function(cohort, bmi_tbl, endpoint_weeks, window_weeks) {
   endpoint_weeks <- as.integer(endpoint_weeks)
   window_weeks   <- as.integer(window_weeks)

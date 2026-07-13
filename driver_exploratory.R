@@ -242,7 +242,10 @@ results_tbl('treated_cohort_prediabetes_history') %>% mutate(cohort=1L) %>%
                                      window_weeks=4)
   append_sum(cohort='(J3) Of (I3), patients with BMI observed within 4 week window of 104 weeks following index date.', persons=treated_bmi_104_4 %>% distinct_ct, 'TRUE'=TRUE)
 
+  step_log=config('_step_log')
   
+  
+  step_log %>% select(cohort, persons) %>%  output_tbl(name='exploratory_bmi_attrition')
   
 #  ## try within 20 weeks of 52
 #  get_followup_bmi(cohort=treated_cohort,
@@ -253,6 +256,86 @@ results_tbl('treated_cohort_prediabetes_history') %>% mutate(cohort=1L) %>%
   
   ## Now repeat this for labs. Use cohort with BMI within 12 weeks of 52 weeks.
   treated_bmi_52_12 %>% output_tbl('treated_52wk_follow_up')
+  # load codesets for labs/vitals
+  hba1c<-load_codeset('hba1c') %>% select(concept_id)
+  glucose<-load_codeset('glucose_fasting') %>% select(concept_id) %>% mutate(concept_id=as.integer(concept_id))
+  glucose_any<-load_codeset('glucose') %>% select(concept_id) %>% mutate(concept_id=as.integer(concept_id))
+  lipid_panel<-load_codeset("lab_lipid_panel") 
+  total_cholesterol<-lipid_panel %>%  filter(category=='Total cholesterol') %>% select(concept_id)
+  ldl_cholesterol<-lipid_panel %>%  filter(category=='LDL') %>% select(concept_id)
+  hdl_cholesterol<-lipid_panel %>%  filter(category=='HDL') %>% select(concept_id)
+  triglycerides<-load_codeset("triglycerides") %>% select(concept_id)
+  alt<-load_codeset("lab_alanine_transaminase") %>% select(concept_id)
+  diastolic_bp<-load_codeset('diastolic_bp')
+  systolic_bp<-load_codeset('sys_bp')
   
-  ## labs: HbA1c, fasting glucose, total cholesterol, ldl cholesterol, hdl cholesterol, triglycerides, ALT
-  ## still need systolic and diastolic BP
+  labs<-cdm_tbl('measurement_labs')
+  vitals<-cdm_tbl('measurement_vitals')
+  hba1c_tbl<-labs %>% inner_join(hba1c, by=c('measurement_concept_id'='concept_id'))
+  glucose_tbl<-labs %>% inner_join(glucose, by=c('measurement_concept_id'='concept_id'))
+  glucose_any_tbl<-labs %>% inner_join(glucose_any, by=c('measurement_concept_id'='concept_id'))
+  total_cholesterol_tbl<-labs %>% inner_join(total_cholesterol, by=c('measurement_concept_id'='concept_id'))
+  ldl_cholesterol_tbl<-labs %>% inner_join(ldl_cholesterol, by=c('measurement_concept_id'='concept_id'))
+  hdl_cholesterol_tbl<-labs %>% inner_join(hdl_cholesterol, by=c('measurement_concept_id'='concept_id'))
+  triglycerides_tbl<-labs %>% inner_join(triglycerides, by=c('measurement_concept_id'='concept_id'))
+  alt_tbl<-labs %>% inner_join(alt, by=c('measurement_concept_id'='concept_id'))
+  diastolic_bp_tbl<-vitals %>% inner_join(diastolic_bp, by=c('measurement_concept_id'='concept_id'))
+  systolic_bp_tbl<-vitals %>% inner_join(systolic_bp, by=c('measurement_concept_id'='concept_id'))
+  
+  cohort<-results_tbl('treated_52wk_follow_up')
+  init_sum(cohort='(A) Patients meeting inclusion criteria (including BMI within 12 weeks of 52 week endpoint)', persons=cohort %>% distinct_ct) 
+  hba1c_baseline<-get_baseline_lab(cohort, hba1c_tbl, "hba1c")
+  append_sum(cohort='(B1) Of (A), patients with HbA1C observed within 12 weeks prior to index date', persons=hba1c_baseline %>% distinct_ct, 'TRUE'=TRUE)
+  hba1c_1yr <- get_followup_lab(hba1c_baseline, hba1c_tbl, "hba1c", 52L, 12L)
+  append_sum(cohort='(B2) Of (B1), patients with HbA1C observed within 12 weeks of 52 week endpoint', persons=hba1c_1yr %>% distinct_ct, 'TRUE'=TRUE)
+  
+  glucose_baseline<-get_baseline_lab(cohort, glucose_tbl, "glucose")
+  append_sum(cohort='(C1) Of (A), patients with fasting glucose observed within 12 weeks prior to index date', persons=glucose_baseline %>% distinct_ct, 'TRUE'=TRUE)
+  glucose_1yr <- get_followup_lab(glucose_baseline, glucose_tbl, "glucose", 52L, 12L)
+  append_sum(cohort='(C2) Of (C1), patients with fasting glucose observed within 12 weeks of 52 week endpoint', persons=glucose_1yr %>% distinct_ct, 'TRUE'=TRUE)
+  
+  glucose_any_baseline<-get_baseline_lab(cohort, glucose_any_tbl, "any_glucose")
+  append_sum(cohort='(C1\') Of (A), patients with any glucose  observed within 12 weeks prior to index date', persons=glucose_any_baseline %>% distinct_ct, 'TRUE'=TRUE)
+  glucose_any_1yr <- get_followup_lab(glucose_any_baseline, glucose_any_tbl, "any_glucose", 52L, 12L)
+  append_sum(cohort='(C2\') Of (C1\'), patients with any glucose observed within 12 weeks of 52 week endpoint', persons=glucose_any_1yr %>% distinct_ct, 'TRUE'=TRUE)
+  
+  total_cholesterol_baseline<-get_baseline_lab(cohort, total_cholesterol_tbl, "total_cholesterol")
+  append_sum(cohort='(D1) Of (A), patients with total cholesterol observed within 12 weeks prior to index date', persons=total_cholesterol_baseline %>% distinct_ct, 'TRUE'=TRUE)
+  total_cholesterol_1yr <- get_followup_lab(total_cholesterol_baseline, total_cholesterol_tbl, "total_cholesterol", 52L, 12L)
+  append_sum(cohort='(D2) Of (D1), patients with total cholesterol observed within 12 weeks of 52 week endpoint', persons=total_cholesterol_1yr %>% distinct_ct, 'TRUE'=TRUE)
+  
+  ldl_cholesterol_baseline<-get_baseline_lab(cohort, ldl_cholesterol_tbl, "ldl_cholesterol")
+  append_sum(cohort='(E1) Of (A), patients with LDL cholesterol observed within 12 weeks prior to index date', persons=ldl_cholesterol_baseline %>% distinct_ct, 'TRUE'=TRUE)
+  ldl_cholesterol_1yr <- get_followup_lab(ldl_cholesterol_baseline, ldl_cholesterol_tbl, "ldl_cholesterol", 52L, 12L)
+  append_sum(cohort='(E2) Of (E1), patients with LDL cholesterol observed within 12 weeks of 52 week endpoint', persons=ldl_cholesterol_1yr %>% distinct_ct, 'TRUE'=TRUE)
+  
+  hdl_cholesterol_baseline<-get_baseline_lab(cohort, hdl_cholesterol_tbl, "hdl_cholesterol")
+  append_sum(cohort='(F1) Of (A), patients with HDL cholesterol observed within 12 weeks prior to index date', persons=hdl_cholesterol_baseline %>% distinct_ct, 'TRUE'=TRUE)
+  hdl_cholesterol_1yr <- get_followup_lab(hdl_cholesterol_baseline, hdl_cholesterol_tbl, "hdl_cholesterol", 52L, 12L)
+  append_sum(cohort='(F2) Of (F1), patients with HDL cholesterol observed within 12 weeks of 52 week endpoint', persons=hdl_cholesterol_1yr %>% distinct_ct, 'TRUE'=TRUE)
+  
+  triglycerides_baseline<-get_baseline_lab(cohort, triglycerides_tbl, "triglycerides")
+  append_sum(cohort='(G1) Of (A), patients with triglycerides observed within 12 weeks prior to index date', persons=triglycerides_baseline %>% distinct_ct, 'TRUE'=TRUE)
+  triglycerides_1yr <- get_followup_lab(triglycerides_baseline, triglycerides_tbl, "triglycerides", 52L, 12L)
+  append_sum(cohort='(G2) Of (G1), patients with triglycerides observed within 12 weeks of 52 week endpoint', persons=triglycerides_1yr %>% distinct_ct, 'TRUE'=TRUE)
+  
+  
+  alt_baseline<-get_baseline_lab(cohort, alt_tbl, "ALT")
+  append_sum(cohort='(H1) Of (A), patients with ALT observed within 12 weeks prior to index date', persons=alt_baseline %>% distinct_ct, 'TRUE'=TRUE)
+  alt_1yr <- get_followup_lab(alt_baseline, alt_tbl, "ALT", 52L, 12L)
+  append_sum(cohort='(H2) Of (H1), patients with ALT observed within 12 weeks of 52 week endpoint', persons=alt_1yr %>% distinct_ct, 'TRUE'=TRUE)
+  
+  systolic_bp_baseline<-get_baseline_lab(cohort, systolic_bp_tbl, "systolic_bp")
+  append_sum(cohort='(I1) Of (A), patients with systolic BP observed within 12 weeks prior to index date', persons=systolic_bp_baseline %>% distinct_ct, 'TRUE'=TRUE)
+  systolic_bp_1yr <- get_followup_lab(systolic_bp_baseline, systolic_bp_tbl, "systolic_bp", 52L, 12L)
+  append_sum(cohort='(I2) Of (I1), patients with systolic BP observed within 12 weeks of 52 week endpoint', persons=systolic_bp_1yr %>% distinct_ct, 'TRUE'=TRUE)
+  
+  diastolic_bp_baseline<-get_baseline_lab(cohort, diastolic_bp_tbl, "diastolic_bp")
+  append_sum(cohort='(J1) Of (A), patients with diastolic BP observed within 12 weeks prior to index date', persons=diastolic_bp_baseline %>% distinct_ct, 'TRUE'=TRUE)
+  diastolic_bp_1yr <- get_followup_lab(diastolic_bp_baseline, diastolic_bp_tbl, "diastolic_bp", 52L, 12L)
+  append_sum(cohort='(J2) Of (J1), patients with diastolic BP observed within 12 weeks of 52 week endpoint', persons=diastolic_bp_1yr %>% distinct_ct, 'TRUE'=TRUE)
+  
+  step_log=config('_step_log')
+  
+  
+  step_log %>% select(cohort, persons) %>%  output_tbl(name='exploratory_labs_attrition')

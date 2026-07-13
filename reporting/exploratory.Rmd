@@ -1,0 +1,78 @@
+---
+title: "Rapid Research Workgroup GLP-1 RA study exploratory analyses (6/26/2026)"
+output:
+  html_document:
+    df_print: paged
+    toc: yes
+    toc_collapsed: yes
+    toc_float: yes
+---
+
+```{r include=FALSE}
+# Default taken from R notebook behavior: when knitting, wd will always be location of notebook
+base_dir <- '..'
+Sys.setenv(PEDSNET_SKIP_REQUEST_EXECUTION=1)
+require(DBI)
+require(tidyverse)
+require(srcr)
+try(source('../setup.R')) # May not be able to make db connection
+options(scipen=999)
+
+
+require(tibble)
+require(knitr)
+require(kableExtra)
+require(readr)
+require(UpSetR)
+require(tableone)
+
+wrap_capitalize_3 <- function(x) {
+  sapply(x, function(txt) {
+    if (is.na(txt)) return(NA_character_)
+    
+    words <- strsplit(txt, "\\s+")[[1]]
+    if (length(words) == 0) return(txt)
+    
+    # Capitalize first word only
+    words[1] <- tools::toTitleCase(words[1])
+    
+    # Insert newline after every 3 words
+    groups <- split(words, ceiling(seq_along(words) / 3))
+    paste(sapply(groups, paste, collapse = " "), collapse = "\n")
+  }, USE.NAMES = FALSE)
+}
+
+
+prettify_kable <- function(data) {
+  data %>% kable(digits = 4, format.args = list(big.mark = ',')) %>%
+    kable_styling(bootstrap_options = c("striped", "hover")) #%>%
+    #column_spec(2, bold = T, border_right = T)
+}
+
+```
+
+
+# Cohort attrition and availability of BMI
+
+```{r, echo=  F, message=FALSE, warning=FALSE}
+results_tbl('exploratory_bmi_attrition') %>%
+  select(cohort, persons) %>%
+  collect %>% 
+  arrange(-row_number()) %>%
+  prettify_kable()
+```
+
+
+
+
+# Lab attrition
+
+
+
+```{r, echo=  F, message=FALSE, warning=FALSE}
+results_tbl('exploratory_labs_attrition') %>%
+  select(cohort, persons) %>%
+  collect %>% 
+  arrange(-row_number()) %>%
+  prettify_kable()
+```

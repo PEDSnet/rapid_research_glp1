@@ -29,7 +29,7 @@ trino_session <- argos$new('trino_session')$init_session(db_src = srcr(Sys.geten
                                                          results_schema = 'rapid_research_glp1_v61',
                                                          cdm = 'pedsnet',
                                                          table_case = 'lower',
-                                                         results_name_tag = 'exp',
+                                                         results_name_tag = '',
                                                          retain_intermediates = TRUE)
 
 ## Source your cohort files (will eventually be an argos feature)

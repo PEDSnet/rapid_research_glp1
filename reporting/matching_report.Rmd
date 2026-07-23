@@ -1,0 +1,255 @@
+---
+title: "Rapid Research Workgroup GLP-1 RA study cohort and matching report (7/17/2026)"
+output:
+  html_document:
+    df_print: paged
+    toc: yes
+    toc_collapsed: yes
+    toc_float: yes
+---
+
+```{r include=FALSE}
+# Default taken from R notebook behavior: when knitting, wd will always be location of notebook
+base_dir <- '..'
+Sys.setenv(PEDSNET_SKIP_REQUEST_EXECUTION=1)
+require(DBI)
+require(tidyverse)
+require(srcr)
+try(source('../setup.R')) # May not be able to make db connection
+options(scipen=999)
+
+
+require(tibble)
+require(knitr)
+require(kableExtra)
+require(readr)
+require(UpSetR)
+require(tableone)
+
+wrap_capitalize_3 <- function(x) {
+  sapply(x, function(txt) {
+    if (is.na(txt)) return(NA_character_)
+    
+    words <- strsplit(txt, "\\s+")[[1]]
+    if (length(words) == 0) return(txt)
+    
+    # Capitalize first word only
+    words[1] <- tools::toTitleCase(words[1])
+    
+    # Insert newline after every 3 words
+    groups <- split(words, ceiling(seq_along(words) / 3))
+    paste(sapply(groups, paste, collapse = " "), collapse = "\n")
+  }, USE.NAMES = FALSE)
+}
+
+
+prettify_kable <- function(data) {
+  data %>% kable(digits = 4, format.args = list(big.mark = ',')) %>%
+    kable_styling(bootstrap_options = c("striped", "hover")) #%>%
+    #column_spec(2, bold = T, border_right = T)
+}
+
+```
+
+
+# Cohort attrition and availability of BMI
+
+```{r, echo=  F, message=FALSE, warning=FALSE}
+results_tbl('unmatched_cohort_attrition') %>%
+  select(cohort, persons) %>%
+  collect %>% 
+  arrange(-row_number()) %>%
+  prettify_kable()
+```
+
+Our primary analysis will focus on the union of steps T16 and U16 (treated and untreated patients with BMI measured at 68 week endpoint).
+
+
+# Cohort descriptives (68 week endpoint, prior to matching)
+
+
+
+```{r echo=FALSE, warning=FALSE, message=FALSE}
+
+cohort_tbl<-results_tbl('cohort_drug_history_68') %>% collect
+flag_vars <- grep("_flag$", names(cohort_tbl), value = TRUE)
+cohort_tbl<- cohort_tbl %>% 
+  mutate(across(ends_with("_flag"), as.factor)) %>% 
+#    mutate(    across(      all_of(flag_vars),      ~ factor(.x, levels = c("0", "1"), labels = c("No", "Yes"))    )  ) %>% 
+  mutate(cohort=case_when(cohort=='treated'~"Treated", TRUE~"Untreated"), age_years=as.integer(entry_age), 
+         baseline_bmi=as.numeric(baseline_bmi), baseline_bmi_percentile=as.numeric(baseline_bmi_percentile), baseline_bmi_z=as.numeric(baseline_bmi_z), index_year=as.character(index_year)) %>%
+  mutate(drug_type=case_when(is.na(drug_type)~'untreated', TRUE~drug_type) ) 
+
+
+
+var_label_list <- list(site = "Institution",
+                       sex_cat = "Sex",
+                       eth_cat = "Race/ethnicity",
+                       age_years = "Age at cohort entrance",
+                       index_year="Year of cohort entry",
+                       drug_type="GLP-1 at earliest prescription",
+                       baseline_bmi="Baseline BMI",
+                       baseline_bmi_percentile="Baseline BMI Percentile",
+                       baseline_bmi_z="Baseline BMI z score",
+                       obesity_class="Obesity class",
+                       insurance_class="Insurance status",
+                       op_util="Number of outpatient visits in year prior (categorical)",
+                       op_count="Number of outpatient visits in year prior",
+                       ip_util="Number of inpatient visits in year prior (categorical)",
+                       ip_count="Number of inpatient visits in year prior",
+                       ed_util="Number of ED visits in year prior (categorical)",
+                       ed_count="Number of ed visits in year prior",
+                       endocrinology_util="Number of endocrinology provider visits in year prior (categorical)",
+                       gi_util="Number of GI provider visits in year prior (categorical)",
+                       nutrition_util="Number of nutritionist provider visits in year prior (categorical)",
+                       t2d_flag="History of T2D",
+                       prediabetes_flag="History of prediabetes",
+                       hypertension_flag="History of hypertension",
+                       dyslipidemia_flag="History of dyslipidemia",
+                       nafld_flag="History of NAFLD",
+                       osa_flag="History of obstructive sleep apnea",
+                       pcos_flag="History of PCOS",
+                       depression_flag="History of depression",
+                       anxiety_flag="History of anxiety",
+                       eating_disorder_flag="History of eating disorder",
+                       unscaled_concurrent_risk_quintile="Unscaled concurrent risk quintile",
+                       metformin_flag="Metformin prescription in year prior",
+                       insulin_flag="Insulin prescription in year prior",
+                       other_glucose_lowering_agents_flag="Other glucose lowering agents prescription in year prior",
+                       other_obesity_drugs_flag="Other obesity drugs prescription in year prior",
+                       antihypertensives_flag="Antihypertensives prescription in year prior",
+                       systemic_corticosteroids_flag="Systemic corticosteroids prescription in year prior"
+#                       unscaled_concurrent_risk_percentile="Unscaled Concurrent Risk Percentile"
+                       )
+labelled::var_label(cohort_tbl) <- var_label_list
+
+vars <- c(  names(var_label_list))
+tableone_input <- CreateTableOne(vars = vars, strata = "cohort", data = cohort_tbl, addOverall=TRUE, test = FALSE)
+
+
+print(tableone_input, nonnormal = c("index_year", 'baseline_bmi', 'baseline_bmi_percentile', 'baseline_z'), smd = TRUE, printToggle = FALSE, varLabels=TRUE, showAllLevels = FALSE, formatOptions = list(big.mark = ",", scientific=FALSE)) %>%
+  prettify_kable()
+```
+
+# Matching summary
+
+We evaluated propensity score matching (nearest neighbor, with exact match on T2D where indicated) for collections of variables from the analysis plan:
+
+- **Minimal:** age in years, sex, race/ethnicity, institution, calendar year of index date, baseline obesity class (), prior year utilization (outpatient, inpatient, ED), ACG unscaled concurrent risk quintile (year quintinle=greater risk), and history of T2D.
+
+- **Maximal:** age in years, sex, race/ethnicity, institution, calendar year **and quarter** of index date, baseline obesity class (), prior year utilization (outpatient, inpatient, ED), ACG unscaled concurrent risk quintile (year quintinle=greater risk), insurance class, utilization with GI/nutrition/endocrinology providers, history of hypertension, prediabetes, dyslipidemia, NAFLD, OSA, PCOS, depression, anxiety, eating disorder, prescriptions in previous year of metformin, other obesity drugs, other glucose lowering agents, antihypertensives, systemic corticosteroids, **with exact matching on history of T2D**
+
+- **Intermediate:** all covariates in the maximal set except for drugs in year prior **with exact matching on history of T2D**
+
+- **Maximal without metformin:** same as maximal but without metformin, with **with exact matching on history of T2D**
+
+- **Stratified by history of T2D:** All covariates in minimal set, once each for patients with and without T2D.
+
+We also explored a ratio of 2 controls to 1 treated in the minimal configuration, but did not achieve satisfactory balance there.
+
+## Minimal
+
+We achieve successful balance on all covariates
+
+```{r, echo=FALSE, fig.width=10, fig.height=12, out.width="100%"}
+knitr::include_graphics("../results/matching_68.png")
+```
+
+## Maximal
+
+```{r, echo=FALSE, fig.width=10, fig.height=12, out.width="100%"}
+knitr::include_graphics("../results/matching_68_max_exact_t2d.png")
+```
+
+## Intermediate
+
+```{r, echo=FALSE, fig.width=10, fig.height=12, out.width="100%"}
+knitr::include_graphics("../results/matching_68_med_exact_t2d.png")
+```
+
+## Maximal without metformin
+
+```{r, echo=FALSE, fig.width=10, fig.height=12, out.width="100%"}
+knitr::include_graphics("../results/matching_68_max_no_metformin_exact_t2d.png")
+```
+
+## Minimal, stratified by history of T2D
+
+### With T2D
+```{r, echo=FALSE, fig.width=10, fig.height=12, out.width="100%"}
+knitr::include_graphics("../results/matching_68_strat_t2d.png")
+```
+
+### Without T2D
+
+```{r, echo=FALSE, fig.width=10, fig.height=12, out.width="100%"}
+knitr::include_graphics("../results/matching_68_strat_non_t2d.png")
+```
+
+
+
+# Cohort descriptives (68 week endpoint, after matching on all variables except prior metformin, exact on T2D)
+
+
+
+```{r echo=FALSE, warning=FALSE, message=FALSE}
+
+cohort_tbl<-results_tbl('cohort_max_no_metformin_exact_t2d_68') %>% collect
+flag_vars <- grep("_flag$", names(cohort_tbl), value = TRUE)
+cohort_tbl<- cohort_tbl %>% 
+  mutate(across(ends_with("_flag"), as.factor)) %>% 
+#    mutate(    across(      all_of(flag_vars),      ~ factor(.x, levels = c("0", "1"), labels = c("No", "Yes"))    )  ) %>% 
+  mutate(cohort=case_when(cohort==1~"Treated", TRUE~"Untreated"), age_years=as.integer(entry_age), 
+         baseline_bmi=as.numeric(baseline_bmi), baseline_bmi_percentile=as.numeric(baseline_bmi_percentile), baseline_bmi_z=as.numeric(baseline_bmi_z), index_year=as.character(index_year)) %>%
+  mutate(drug_type=case_when(is.na(drug_type)~'untreated', TRUE~drug_type) ) 
+
+
+
+var_label_list <- list(site = "Institution",
+                       sex_cat = "Sex",
+                       eth_cat = "Race/ethnicity",
+                       age_years = "Age at cohort entrance",
+                       index_year="Year of cohort entry",
+                       drug_type="GLP-1 at earliest prescription",
+                       baseline_bmi="Baseline BMI",
+                       baseline_bmi_percentile="Baseline BMI Percentile",
+                       baseline_bmi_z="Baseline BMI z score",
+                       obesity_class="Obesity class",
+                       insurance_class="Insurance status",
+                       op_util="Number of outpatient visits in year prior (categorical)",
+                       op_count="Number of outpatient visits in year prior",
+                       ip_util="Number of inpatient visits in year prior (categorical)",
+                       ip_count="Number of inpatient visits in year prior",
+                       ed_util="Number of ED visits in year prior (categorical)",
+                       ed_count="Number of ed visits in year prior",
+                       endocrinology_util="Number of endocrinology provider visits in year prior (categorical)",
+                       gi_util="Number of GI provider visits in year prior (categorical)",
+                       nutrition_util="Number of nutritionist provider visits in year prior (categorical)",
+                       t2d_flag="History of T2D",
+                       prediabetes_flag="History of prediabetes",
+                       hypertension_flag="History of hypertension",
+                       dyslipidemia_flag="History of dyslipidemia",
+                       nafld_flag="History of NAFLD",
+                       osa_flag="History of obstructive sleep apnea",
+                       pcos_flag="History of PCOS",
+                       depression_flag="History of depression",
+                       anxiety_flag="History of anxiety",
+                       eating_disorder_flag="History of eating disorder",
+                       unscaled_concurrent_risk_quintile="Unscaled concurrent risk quintile",
+                       metformin_flag="Metformin prescription in year prior",
+                       insulin_flag="Insulin prescription in year prior",
+                       other_glucose_lowering_agents_flag="Other glucose lowering agents prescription in year prior",
+                       other_obesity_drugs_flag="Other obesity drugs prescription in year prior",
+                       antihypertensives_flag="Antihypertensives prescription in year prior",
+                       systemic_corticosteroids_flag="Systemic corticosteroids prescription in year prior"
+#                       unscaled_concurrent_risk_percentile="Unscaled Concurrent Risk Percentile"
+                       )
+labelled::var_label(cohort_tbl) <- var_label_list
+
+vars <- c(  names(var_label_list))
+tableone_input <- CreateTableOne(vars = vars, strata = "cohort", data = cohort_tbl, addOverall=TRUE, test = FALSE)
+
+
+print(tableone_input, nonnormal = c("index_year", 'baseline_bmi', 'baseline_bmi_percentile', 'baseline_z'), smd = TRUE, printToggle = FALSE, varLabels=TRUE, showAllLevels = FALSE, formatOptions = list(big.mark = ",", scientific=FALSE)) %>%
+  prettify_kable()
+```

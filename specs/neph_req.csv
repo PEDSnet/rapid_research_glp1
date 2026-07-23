@@ -1,0 +1,6 @@
+concept_id,concept_code,concept_name,vocabulary_id,pcornet_vocabulary_id
+44829058,580,Acute glomerulonephritis with lesion of proliferative glomerulonephritis,ICD9CM,09
+44820965,580.9,Acute glomerulonephritis with unspecified pathological lesion in kidney,ICD9CM,09
+44824339,580.89,Acute glomerulonephritis with other specified pathological lesion in kidney,ICD9CM,09
+44834829,580,Acute glomerulonephritis,ICD9CM,09
+44825537,580.8,Acute glomerulonephritis with other specified pathological lesion in kidney,ICD9CM,09

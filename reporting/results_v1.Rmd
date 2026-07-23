@@ -1,0 +1,328 @@
+---
+title: "Rapid Research Workgroup GLP-1 RA study results V1 (7/23/2026)"
+output:
+  html_document:
+    df_print: paged
+    toc: yes
+    toc_collapsed: yes
+    toc_float: yes
+---
+
+```{r include=FALSE}
+# Default taken from R notebook behavior: when knitting, wd will always be location of notebook
+base_dir <- '..'
+Sys.setenv(PEDSNET_SKIP_REQUEST_EXECUTION=1)
+require(DBI)
+require(tidyverse)
+require(srcr)
+try(source('../setup.R')) # May not be able to make db connection
+options(scipen=999)
+
+
+require(tibble)
+require(knitr)
+require(kableExtra)
+require(readr)
+require(UpSetR)
+require(tableone)
+
+wrap_capitalize_3 <- function(x) {
+  sapply(x, function(txt) {
+    if (is.na(txt)) return(NA_character_)
+    
+    words <- strsplit(txt, "\\s+")[[1]]
+    if (length(words) == 0) return(txt)
+    
+    # Capitalize first word only
+    words[1] <- tools::toTitleCase(words[1])
+    
+    # Insert newline after every 3 words
+    groups <- split(words, ceiling(seq_along(words) / 3))
+    paste(sapply(groups, paste, collapse = " "), collapse = "\n")
+  }, USE.NAMES = FALSE)
+}
+
+
+prettify_kable <- function(data) {
+  data %>% kable(digits = 4, format.args = list(big.mark = ',')) %>%
+    kable_styling(bootstrap_options = c("striped", "hover")) #%>%
+    #column_spec(2, bold = T, border_right = T)
+}
+
+mround<-function(x, factor=100){
+  round(factor*x, 2)
+}
+cest<-function(estimate, conf.low, conf.high, factor=100){
+  if (factor==100){
+    return (paste0(mround(estimate, factor), "% ", "(", mround(conf.low, factor), "%, ", mround(conf.high, factor), "%)"))
+  }
+  if(factor==1L){
+    return (paste0(mround(estimate, factor), " (", mround(conf.low, factor), ", ", mround(conf.high, factor), ")"))
+  }
+  
+}
+
+```
+
+
+# Brief study overview
+
+## Summary of analyses
+
+### BMI outcome analyses - COMPLETE
+
+| Analysis Type | Analysis Cohort | Endpoint | Outcome(s) |
+|---------------|-----------------|----------|------------|
+| Primary | GLP-1 prescription (liraglutide, semaglutide, or tirzepatide) | 68 weeks ± 12 weeks | Percent change in BMI |
+| Secondary outcomes |  |  | ≥5/10/15/20% reduction in BMI |
+| Subgroup | History of type 2 diabetes | 68 weeks ± 12 weeks | Percent change in BMI |
+|  | No history of type 2 diabetes |  |  |
+|  | First prescribed semaglutide |  |  |
+|  | First prescribed liraglutide |  |  |
+|  | First prescribed tirzepatide |  |  |
+| Sensitivity | ≥3 GLP-1 prescriptions within first 6 months |  |  |
+|  | Dispensed GLP-1 (≥1 dispense) |  |  |
+| Secondary Endpoint | GLP-1 prescription (liraglutide, semaglutide, or tirzepatide) | 42 weeks ± 12 weeks |  |
+|  | GLP-1 prescription (liraglutide, semaglutide, or tirzepatide) | 104 weeks ± 12 weeks |  |
+
+### Secondary cardiometabolic outcome analyses - IN PROGRESS
+
+| Analysis Type | Analysis Cohort | Endpoint | Outcome |
+|---------------|-----------------|----------|---------|
+| Secondary Outcome | Baseline and 68-week HbA1c measurement available | 68 weeks ± 12 weeks | Change in hemoglobin A1c |
+|  | Baseline and 68-week fasting glucose measurement available |  | Change in fasting glucose |
+|  | Baseline and 68-week systolic blood pressure measurement available |  | Change in systolic blood pressure |
+|  | Baseline and 68-week diastolic blood pressure measurement available |  | Change in diastolic blood pressure |
+|  | Baseline and 68-week total cholesterol measurement available |  | Change in total cholesterol |
+|  | Baseline and 68-week LDL cholesterol measurement available |  | Change in LDL cholesterol |
+|  | Baseline and 68-week HDL cholesterol measurement available |  | Change in HDL cholesterol |
+|  | Baseline and 68-week triglyceride measurement available |  | Change in triglycerides |
+|  | Baseline and 68-week alanine aminotransferase measurement available |  | Change in alanine aminotransferase |
+
+## Summary of methods
+
+Cohorts were matched on the following covariates: age in years (categorical), sex, race/ethnicity, institution, quarter and year of cohort entry, obesity class, unscaled concurrent risk (ACG Dx-PM quintile), inpatient utilization in year prior (0 or 1+ encounters), ED utilization in year prior (0/1+), outpatient utilization in year prior (1-2/3-5/6+), and history of T2D. Except where we stratified by history of T2D, we required exact matches on T2D status.
+
+Analyses only proceeded if we achieved satisfactory balance (all absolute SMDs<0.1) on all covariates. 
+For percent change in BMI, treatment effects were estimated using a linear regression model, adjusting for all the above matching covariates along with whether patients had specialty (GI/nutrition/endocrinology) in the year prior, insurance class, comorbidities (hypertension, prediabetes, dyslipidemia, NAFLD, obstructive sleep apnea, PCOS, depression, anxiety, eating disorder), and other medications prescriptions in the year prior (metformin, insulin, antihypertensives, other glucose lowering agents, systemic corticosteroids). Additionally, we estimated adjusted mean percent change in BMI for each cohort (treated and untreated) using marginal standardization of the fitted linear regression model. 
+
+For the binary outcomes (>=5/10/15/20% change in BMI), we used logistic regression adjusting for the same covariates as above to estimate odds ratios. Additionally, we used marginal standardization of the same models to estimated adjusted proportions in each cohort (treated and untreated). Adjusted risk differences and risk ratios were computed from the standardized predictions.
+
+# Summary of results
+
+## BMI outcomes
+
+### Percent BMI change analyses
+
+```{r, echo=  F, message=FALSE, warning=FALSE}
+results_tbl('analysis_summary_table') %>% collect %>% 
+  select(-model, -std.error, -statistic, -p.value) %>%
+  mutate(term=case_when(is.na(term)~"", TRUE~term)) %>%
+  mutate("Treatment effect"=case_when(
+    is.na(estimate)~"",
+    TRUE~cest(estimate, conf.low, conf.high))) %>%
+  mutate("Adjusted mean untreated"=case_when(
+           is.na(estimate)~"",
+           TRUE~cest(mean_cohort_0, ci_low_cohort_0, ci_high_cohort_0))) %>% 
+  mutate("Adjusted mean treated"=case_when(
+          is.na(estimate)~"",
+           TRUE~cest(mean_cohort_1, ci_low_cohort_1, ci_high_cohort_1))) %>% 
+  select("Cohort and outcome"=cohorts, "N treated"=n_treated, "Matching results"=matching_results,
+         "Treatment effect", "Adjusted mean untreated", "Adjusted mean treated") %>%
+  prettify_kable()
+  
+
+```
+
+### BMI response analyses (Primary cohort only)
+
+```{r, echo=  F, message=FALSE, warning=FALSE}
+results_tbl('analysis_summary_table_logistic') %>% collect %>% 
+  mutate("Adjusted proportion achieving outcome, untreated"=cest(prop_cohort_0, prop0_lcl, prop0_ucl)) %>%
+  mutate("Adjusted proportion achieving outcome, treated"=cest(prop_cohort_1, prop1_lcl, prop1_ucl)) %>%
+  mutate("Absolute difference in adjusted proportions"=cest(risk_difference, rd_lcl, rd_ucl)) %>%
+  mutate("Ratio of adjusted proportions"=cest(risk_ratio, rr_lcl, rr_ucl, factor=1L)) %>%
+  select("outcome", "Adjusted proportion achieving outcome, untreated",
+         "Adjusted proportion achieving outcome, treated",
+         "Absolute difference in adjusted proportions",
+         "Ratio of adjusted proportions")%>%
+  prettify_kable()
+  
+
+```
+
+## Cardiometabolic outcomes 
+
+In progress
+
+
+# Cohort attrition and availability of BMI
+
+```{r, echo=  F, message=FALSE, warning=FALSE}
+results_tbl('unmatched_cohort_attrition') %>%
+  select(cohort, persons) %>%
+  collect %>% 
+  arrange(-row_number()) %>%
+  prettify_kable()
+```
+
+Our primary analysis will focus on the union of steps T16 and U16 (treated and untreated patients with BMI measured at 68 week endpoint).
+
+<!-- cohort descriptives before and after matching for all cohorts-->
+
+# Cohort descriptives
+
+## Primary analysis cohort: 68 week endpoint, prior to matching
+
+```{r echo=FALSE, warning=FALSE, message=FALSE}
+
+cohort_tbl<-results_tbl('cohort_drug_history_68') %>% collect
+flag_vars <- grep("_flag$", names(cohort_tbl), value = TRUE)
+cohort_tbl<- cohort_tbl %>% 
+  mutate(across(ends_with("_flag"), as.factor)) %>% 
+#    mutate(    across(      all_of(flag_vars),      ~ factor(.x, levels = c("0", "1"), labels = c("No", "Yes"))    )  ) %>% 
+  mutate(cohort=case_when(cohort=='treated'~"Treated", TRUE~"Untreated"), age_years=as.integer(entry_age), 
+         baseline_bmi=as.numeric(baseline_bmi), baseline_bmi_percentile=as.numeric(baseline_bmi_percentile), baseline_bmi_z=as.numeric(baseline_bmi_z), index_year=as.character(index_year)) %>%
+  mutate(drug_type=case_when(is.na(drug_type)~'untreated', TRUE~drug_type) ) 
+
+
+
+var_label_list <- list(site = "Institution",
+                       sex_cat = "Sex",
+                       eth_cat = "Race/ethnicity",
+                       age_years = "Age at cohort entrance",
+                       index_year="Year of cohort entry",
+                       drug_type="GLP-1 at earliest prescription",
+                       baseline_bmi="Baseline BMI",
+                       baseline_bmi_percentile="Baseline BMI Percentile",
+                       baseline_bmi_z="Baseline BMI z score",
+                       obesity_class="Obesity class",
+                       insurance_class="Insurance status",
+                       op_util="Number of outpatient visits in year prior (categorical)",
+                       op_count="Number of outpatient visits in year prior",
+                       ip_util="Number of inpatient visits in year prior (categorical)",
+                       ip_count="Number of inpatient visits in year prior",
+                       ed_util="Number of ED visits in year prior (categorical)",
+                       ed_count="Number of ed visits in year prior",
+                       endocrinology_util="Number of endocrinology provider visits in year prior (categorical)",
+                       gi_util="Number of GI provider visits in year prior (categorical)",
+                       nutrition_util="Number of nutritionist provider visits in year prior (categorical)",
+                       t2d_flag="History of T2D",
+                       prediabetes_flag="History of prediabetes",
+                       hypertension_flag="History of hypertension",
+                       dyslipidemia_flag="History of dyslipidemia",
+                       nafld_flag="History of NAFLD",
+                       osa_flag="History of obstructive sleep apnea",
+                       pcos_flag="History of PCOS",
+                       depression_flag="History of depression",
+                       anxiety_flag="History of anxiety",
+                       eating_disorder_flag="History of eating disorder",
+                       unscaled_concurrent_risk_quintile="Unscaled concurrent risk quintile",
+                       metformin_flag="Metformin prescription in year prior",
+                       insulin_flag="Insulin prescription in year prior",
+                       other_glucose_lowering_agents_flag="Other glucose lowering agents prescription in year prior",
+                       other_obesity_drugs_flag="Other obesity drugs prescription in year prior",
+                       antihypertensives_flag="Antihypertensives prescription in year prior",
+                       systemic_corticosteroids_flag="Systemic corticosteroids prescription in year prior"
+#                       unscaled_concurrent_risk_percentile="Unscaled Concurrent Risk Percentile"
+                       )
+labelled::var_label(cohort_tbl) <- var_label_list
+
+vars <- c(  names(var_label_list))
+tableone_input <- CreateTableOne(vars = vars, strata = "cohort", data = cohort_tbl, addOverall=TRUE, test = FALSE)
+
+
+print(tableone_input, nonnormal = c("index_year", 'baseline_bmi', 'baseline_bmi_percentile', 'baseline_z'), smd = TRUE, printToggle = FALSE, varLabels=TRUE, showAllLevels = FALSE, formatOptions = list(big.mark = ",", scientific=FALSE)) %>%
+  prettify_kable()
+```
+
+
+
+## Primary analysis cohort: after matching
+
+
+
+```{r echo=FALSE, warning=FALSE, message=FALSE}
+
+cohort_tbl<-results_tbl('cohort_matched_68') %>% collect
+flag_vars <- grep("_flag$", names(cohort_tbl), value = TRUE)
+cohort_tbl<- cohort_tbl %>% 
+  mutate(across(ends_with("_flag"), as.factor)) %>% 
+#    mutate(    across(      all_of(flag_vars),      ~ factor(.x, levels = c("0", "1"), labels = c("No", "Yes"))    )  ) %>% 
+  mutate(cohort=case_when(cohort==1~"Treated", TRUE~"Untreated"), age_years=as.integer(entry_age), 
+         baseline_bmi=as.numeric(baseline_bmi), baseline_bmi_percentile=as.numeric(baseline_bmi_percentile), baseline_bmi_z=as.numeric(baseline_bmi_z), index_year=as.character(index_year)) %>%
+  mutate(drug_type=case_when(is.na(drug_type)~'untreated', TRUE~drug_type) ) 
+
+
+
+var_label_list <- list(site = "Institution",
+                       sex_cat = "Sex",
+                       eth_cat = "Race/ethnicity",
+                       age_years = "Age at cohort entrance",
+                       index_year="Year of cohort entry",
+                       drug_type="GLP-1 at earliest prescription",
+                       baseline_bmi="Baseline BMI",
+                       baseline_bmi_percentile="Baseline BMI Percentile",
+                       baseline_bmi_z="Baseline BMI z score",
+                       obesity_class="Obesity class",
+                       insurance_class="Insurance status",
+                       op_util="Number of outpatient visits in year prior (categorical)",
+                       op_count="Number of outpatient visits in year prior",
+                       ip_util="Number of inpatient visits in year prior (categorical)",
+                       ip_count="Number of inpatient visits in year prior",
+                       ed_util="Number of ED visits in year prior (categorical)",
+                       ed_count="Number of ed visits in year prior",
+                       endocrinology_util="Number of endocrinology provider visits in year prior (categorical)",
+                       gi_util="Number of GI provider visits in year prior (categorical)",
+                       nutrition_util="Number of nutritionist provider visits in year prior (categorical)",
+                       t2d_flag="History of T2D",
+                       prediabetes_flag="History of prediabetes",
+                       hypertension_flag="History of hypertension",
+                       dyslipidemia_flag="History of dyslipidemia",
+                       nafld_flag="History of NAFLD",
+                       osa_flag="History of obstructive sleep apnea",
+                       pcos_flag="History of PCOS",
+                       depression_flag="History of depression",
+                       anxiety_flag="History of anxiety",
+                       eating_disorder_flag="History of eating disorder",
+                       unscaled_concurrent_risk_quintile="Unscaled concurrent risk quintile",
+                       metformin_flag="Metformin prescription in year prior",
+                       insulin_flag="Insulin prescription in year prior",
+                       other_glucose_lowering_agents_flag="Other glucose lowering agents prescription in year prior",
+                       other_obesity_drugs_flag="Other obesity drugs prescription in year prior",
+                       antihypertensives_flag="Antihypertensives prescription in year prior",
+                       systemic_corticosteroids_flag="Systemic corticosteroids prescription in year prior"
+#                       unscaled_concurrent_risk_percentile="Unscaled Concurrent Risk Percentile"
+                       )
+labelled::var_label(cohort_tbl) <- var_label_list
+
+vars <- c(  names(var_label_list))
+tableone_input <- CreateTableOne(vars = vars, strata = "cohort", data = cohort_tbl, addOverall=TRUE, test = FALSE)
+
+
+print(tableone_input, nonnormal = c("index_year", 'baseline_bmi', 'baseline_bmi_percentile', 'baseline_z'), smd = TRUE, printToggle = FALSE, varLabels=TRUE, showAllLevels = FALSE, formatOptions = list(big.mark = ",", scientific=FALSE)) %>%
+  prettify_kable()
+```
+
+# All model coefficients
+
+## Percent change BMI outcome (linear model)
+
+```{r echo=FALSE, warning=FALSE, message=FALSE}
+results_tbl('analysis_summary_table_expanded') %>% collect %>%
+  select(-model, cohort, term, estimate, conf.low, conf.high, p.value) %>% prettify_kable()
+```
+
+
+## BMI response (logistic model)
+
+```{r echo=FALSE, warning=FALSE, message=FALSE}
+results_tbl('analysis_summary_table_expanded_logistic') %>% collect %>%
+  select(outcome, term, estimate, conf.low, conf.high, p.value) %>% 
+    mutate(
+    across(
+      where(is.numeric),
+      ~ sprintf("%.3f", .x)
+    )) %>%
+      prettify_kable()
+```

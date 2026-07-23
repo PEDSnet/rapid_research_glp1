@@ -1,0 +1,31 @@
+class,ingredient
+SGLT inhibitor,empagliflozin
+SGLT inhibitor,dapagliflozin
+SGLT inhibitor,canagliflozin
+SGLT inhibitor,ertugliflozin
+SGLT inhibitor,bexagliflozin
+SGLT1/SGLT2 inhibitor,sotagliflozin
+DPP-4 inhibitor,sitagliptin
+DPP-4 inhibitor,linagliptin
+DPP-4 inhibitor,saxagliptin
+DPP-4 inhibitor,alogliptin
+DPP-4 inhibitor,vildagliptin
+DPP-4 inhibitor,gemigliptin
+DPP-4 inhibitor,teneligliptin
+DPP-4 inhibitor,anagliptin
+DPP-4 inhibitor,evogliptin
+DPP-4 inhibitor,trelagliptin
+DPP-4 inhibitor,omarigliptin
+DPP-4 inhibitor,gosogliptin
+Sulfonylurea,glyburide
+Sulfonylurea,glipizide
+Sulfonylurea,glimepiride
+Sulfonylurea,gliclazide
+Sulfonylurea,tolbutamide
+Sulfonylurea,chlorpropamide
+Sulfonylurea,tolazamide
+Sulfonylurea,acetohexamide
+TZD,pioglitazone
+TZD,rosiglitazone
+TZD,lobeglitazone
+TZD,troglitazone

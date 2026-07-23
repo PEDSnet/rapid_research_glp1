@@ -282,8 +282,32 @@ acne %>% collect %>% write.csv('/Users/lormanv/Documents/dx_acne.csv', row.names
     write.csv('/Users/lormanv/Documents/dx_myopia.csv', row.names=FALSE)
   
   
+antihypertensives<-read.csv('/Users/lormanv/Documents/GitHub/rapid_research_glp1/specs/rx_ace_inhibitor_no_iv.csv') %>%
+  dplyr::union(read.csv('/Users/lormanv/Documents/GitHub/rapid_research_glp1/specs/rx_bb_no_iv.csv')) %>% 
+  dplyr::union(read.csv('/Users/lormanv/Documents/GitHub/rapid_research_glp1/specs/rx_arb_no_iv_V2.csv')) %>% 
+  dplyr::union(read.csv('/Users/lormanv/Documents/GitHub/rapid_research_glp1/specs/rx_ccb_no_iv_V2.csv')) %>%
+  write.csv('../specs/rx_antihypertensives_combined.csv', row.names=FALSE)
+
+
+other_glucose_lowering_codes<-read.csv('/Users/lormanv/Documents/GitHub/rapid_research_glp1/specs/dicaya_codes.csv') %>%
+  filter(med_class %in% c("DPP-4 inhibitors", " SGLT2 inhibitors", "Sulfonylureas", " Thiazolidinediones")) %>%
+  distinct(code) %>% pull(code) %>% as.character()
+other_glucose_lowering<-get_concepts_and_descendants(other_glucose_lowering_codes)
+other_glucose_lowering %>% collect %>% write.csv('/Users/lormanv/Documents/GitHub/rapid_research_glp1/specs/rx_other_glucose_lowering.csv')
 #dx_hypertension<-read.csv('./specs/dx_hypertension.csv') 
 #
 #cluster_hypertension<-read.csv('./specs/cluster_master_outcomes.csv') %>% 
 #  filter(cluster %in% c("hypertension")) #%>%
   #write.csv('./specs/dx_sleep_wake_disorders.csv', row.names=FALSE)
+
+
+glucose_lowering_ingredients<-read.csv('/Users/lormanv/Documents/GitHub/rapid_research_glp1/specs/glucose_lowering_ingredients.csv')$ingredient
+ingredients_regex <- paste(glucose_lowering_ingredients, collapse = "|")
+drug_vocab<-cdm_tbl('concept') %>% filter(vocabulary_id=='RxNorm', concept_class_id=='Clinical Dose Group' | concept_class_id=='Clinical Drug Form')
+drug_vocab_glucose_lowering<-drug_vocab %>%
+  filter(regexp_like(concept_name, ingredients_regex)) %>%
+  distinct(concept_code) %>% pull(concept_code) %>%
+  get_concepts_and_descendants()
+drug_vocab_glucose_lowering %>% write.csv('./specs/rx_glucose_lowering.csv', row.names=FALSE)
+
+

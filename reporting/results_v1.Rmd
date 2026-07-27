@@ -1,5 +1,5 @@
 ---
-title: "Rapid Research Workgroup GLP-1 RA study results V1 (7/23/2026)"
+title: "Rapid Research Workgroup GLP-1 RA study results V1 (7/27/2026)"
 output:
   html_document:
     df_print: paged
@@ -156,7 +156,9 @@ results_tbl('analysis_summary_table_logistic') %>% collect %>%
 In progress
 
 
-# Cohort attrition and availability of BMI
+# Cohort attrition
+
+## Availability of BMI
 
 ```{r, echo=  F, message=FALSE, warning=FALSE}
 results_tbl('unmatched_cohort_attrition') %>%
@@ -168,7 +170,17 @@ results_tbl('unmatched_cohort_attrition') %>%
 
 Our primary analysis will focus on the union of steps T16 and U16 (treated and untreated patients with BMI measured at 68 week endpoint).
 
-<!-- cohort descriptives before and after matching for all cohorts-->
+
+## Availability of cardiometabolic outcomes
+
+```{r, echo=  F, message=FALSE, warning=FALSE}
+results_tbl('unmatched_cohort_attrition_labs') %>%
+  select(cohort, persons) %>%
+  collect %>% 
+  arrange(-row_number()) %>%
+  prettify_kable()
+```
+
 
 # Cohort descriptives
 
@@ -213,6 +225,7 @@ var_label_list <- list(site = "Institution",
                        dyslipidemia_flag="History of dyslipidemia",
                        nafld_flag="History of NAFLD",
                        osa_flag="History of obstructive sleep apnea",
+                       ckd_flag="History of chronic kidney disease",
                        pcos_flag="History of PCOS",
                        depression_flag="History of depression",
                        anxiety_flag="History of anxiety",
@@ -281,6 +294,7 @@ var_label_list <- list(site = "Institution",
                        dyslipidemia_flag="History of dyslipidemia",
                        nafld_flag="History of NAFLD",
                        osa_flag="History of obstructive sleep apnea",
+                       ckd_flag="History of chronic kidney disease",
                        pcos_flag="History of PCOS",
                        depression_flag="History of depression",
                        anxiety_flag="History of anxiety",

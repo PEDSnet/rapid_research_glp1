@@ -1786,6 +1786,12 @@ get_all_variables<-function(cohort_start, tag, acgs_all,
   ) %>%
     make_dx_history_flag(
       cohort=.,
+      codeset=load_codeset('dx_ckd'),
+      flag_colname='ckd_flag',
+      days_before=365L
+    ) %>% 
+    make_dx_history_flag(
+      cohort=.,
       codeset=load_codeset('dx_dyslipidemia'),
       flag_colname='dyslipidemia_flag',
       days_before=365L
@@ -1881,12 +1887,12 @@ get_all_variables<-function(cohort_start, tag, acgs_all,
   ## lipid lowering medications
   ## systemic corticosteroids
   
-  antihypertensives=read.csv('./specs/rx_antihypertensives_combined.csv') %>% mutate(batch=row_number()%%100) %>% 
-    output_tbl('antihypertensives', chunk.fields='batch')
-  systemic_corticosteroids=read.csv('./specs/rx_systemic_steroids.csv') %>% mutate(batch=row_number()%%100) %>% 
-    output_tbl('systemic_corticosteroids', chunk.fields='batch')
-  other_glucose_lowering=read.csv('./specs/rx_glucose_lowering.csv') %>% mutate(batch=row_number()%%100) %>% 
-    output_tbl('other_glucose_lowering', chunk.fields='batch')
+#  antihypertensives=read.csv('./specs/rx_antihypertensives_combined.csv') %>% mutate(batch=row_number()%%100) %>% 
+#    output_tbl('antihypertensives', chunk.fields='batch')
+#  systemic_corticosteroids=read.csv('./specs/rx_systemic_steroids.csv') %>% mutate(batch=row_number()%%100) %>% 
+#    output_tbl('systemic_corticosteroids', chunk.fields='batch')
+#  other_glucose_lowering=read.csv('./specs/rx_glucose_lowering.csv') %>% mutate(batch=row_number()%%100) %>% 
+#    output_tbl('other_glucose_lowering', chunk.fields='batch')
   cohort_drug_history<-make_drug_history_flag(
     cohort=results_tbl('cohort_unscaled_concurrent_risk_percentile') %>% select(-metformin_flag),
     codeset=load_codeset('obesity_drug_codes'),

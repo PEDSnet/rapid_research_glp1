@@ -21,25 +21,25 @@ systolic_bp<-load_codeset('sys_bp')
 labs<-cdm_tbl('measurement_labs')
 vitals<-cdm_tbl('measurement_vitals')
 hba1c_tbl<-labs %>% inner_join(hba1c, by=c('measurement_concept_id'='concept_id')) %>%
-  mutate(hba1c_date=measurement_date)
+  mutate(hba1c_date=measurement_date) %>% filter(!is.na(value_as_number), value_as_number<25, value_as_number>2)
 #glucose_tbl<-labs %>% inner_join(glucose, by=c('measurement_concept_id'='concept_id'))%>%
 #  mutate(hba1c_date=measurement_date)
 glucose_any_tbl<-labs %>% inner_join(glucose_any, by=c('measurement_concept_id'='concept_id'))%>%
-  mutate(glucose_date=measurement_date)
+  mutate(glucose_date=measurement_date)%>% filter(!is.na(value_as_number), value_as_number<2000, value_as_number>10)
 total_cholesterol_tbl<-labs %>% inner_join(total_cholesterol, by=c('measurement_concept_id'='concept_id'))%>%
-  mutate(total_cholesterol_date=measurement_date)
+  mutate(total_cholesterol_date=measurement_date)%>% filter(!is.na(value_as_number), value_as_number<1500, value_as_number>25)
 ldl_cholesterol_tbl<-labs %>% inner_join(ldl_cholesterol, by=c('measurement_concept_id'='concept_id'))%>%
-  mutate(ldl_cholesterol_date=measurement_date)
+  mutate(ldl_cholesterol_date=measurement_date)%>% filter(!is.na(value_as_number), value_as_number<1200, value_as_number>5)
 hdl_cholesterol_tbl<-labs %>% inner_join(hdl_cholesterol, by=c('measurement_concept_id'='concept_id'))%>%
-  mutate(hdl_cholesterol_date=measurement_date)
+  mutate(hdl_cholesterol_date=measurement_date)%>% filter(!is.na(value_as_number), value_as_number<250, value_as_number>1)
 triglycerides_tbl<-labs %>% inner_join(triglycerides, by=c('measurement_concept_id'='concept_id'))%>%
-  mutate(triglycerides_date=measurement_date)
+  mutate(triglycerides_date=measurement_date)%>% filter(!is.na(value_as_number), value_as_number<10000, value_as_number>10)
 alt_tbl<-labs %>% inner_join(alt, by=c('measurement_concept_id'='concept_id'))%>%
-  mutate(alt_date=measurement_date)
+  mutate(alt_date=measurement_date)%>% filter(!is.na(value_as_number), value_as_number<20000, value_as_number>1)
 diastolic_bp_tbl<-vitals %>% inner_join(diastolic_bp, by=c('measurement_concept_id'='concept_id'))%>%
-  mutate(dbp_date=measurement_date)
+  mutate(dbp_date=measurement_date)%>% filter(!is.na(value_as_number), value_as_number<300, value_as_number>40)
 systolic_bp_tbl<-vitals %>% inner_join(systolic_bp, by=c('measurement_concept_id'='concept_id'))%>%
-  mutate(sbp_date=measurement_date)
+  mutate(sbp_date=measurement_date)%>% filter(!is.na(value_as_number), value_as_number<200, value_as_number>10)
 
 
 
@@ -856,7 +856,7 @@ cohort_matched_hba1c %>% mutate(batch=row_number()%%10) %>% output_tbl("cohort_m
 png('./results/matching_final_hba1c.png', height=1200, width=1800, units='px')
 plot(s.out_final_hba1c)
 dev.off()
-## couldn't balance baseline BMI
+## couldn't balance obesity class
 
 
 match_formula_glucose=as.formula('cohort~entry_age+sex_cat+eth_cat+
@@ -911,7 +911,7 @@ cohort_matched_glucose %>% mutate(batch=row_number()%%10) %>% output_tbl("cohort
 png('./results/matching_final_glucose.png', height=1200, width=1800, units='px')
 plot(s.out_final_glucose)
 dev.off()
-
+## couldn't balance on obesity class
 
 
 
@@ -967,7 +967,7 @@ cohort_matched_total_cholesterol %>% mutate(batch=row_number()%%10) %>% output_t
 png('./results/matching_final_total_cholesterol.png', height=1200, width=1800, units='px')
 plot(s.out_final_total_cholesterol)
 dev.off()
-
+# Couldn't balance on obesity class and one site
 
 
 
@@ -1023,7 +1023,7 @@ cohort_matched_hdl_cholesterol %>% mutate(batch=row_number()%%10) %>% output_tbl
 png('./results/matching_final_hdl_cholesterol.png', height=1200, width=1800, units='px')
 plot(s.out_final_hdl_cholesterol)
 dev.off()
-
+## Couldn't balance one site
 
 
 
@@ -1079,7 +1079,7 @@ cohort_matched_ldl_cholesterol %>% mutate(batch=row_number()%%10) %>% output_tbl
 png('./results/matching_final_ldl_cholesterol.png', height=1200, width=1800, units='px')
 plot(s.out_final_ldl_cholesterol)
 dev.off()
-
+# Couldn't balance obesity class, unscale dconcurrent risk percentile, race/ethnicity and age
 
 
 
@@ -1135,7 +1135,7 @@ cohort_matched_triglycerides %>% mutate(batch=row_number()%%10) %>% output_tbl("
 png('./results/matching_final_triglycerides.png', height=1200, width=1800, units='px')
 plot(s.out_final_triglycerides)
 dev.off()
-
+# couldn't balance obesity class and time period of cohort entry
 
 
 
@@ -1191,7 +1191,7 @@ cohort_matched_alt %>% mutate(batch=row_number()%%10) %>% output_tbl("cohort_mat
 png('./results/matching_final_alt.png', height=1200, width=1800, units='px')
 plot(s.out_final_alt)
 dev.off()
-
+## Successfully balanced
 
 
 
@@ -1247,7 +1247,7 @@ cohort_matched_sbp %>% mutate(batch=row_number()%%10) %>% output_tbl("cohort_mat
 png('./results/matching_final_sbp.png', height=1200, width=1800, units='px')
 plot(s.out_final_sbp)
 dev.off()
-
+## successfully balanced
 
 
 
@@ -1303,3 +1303,294 @@ cohort_matched_dbp %>% mutate(batch=row_number()%%10) %>% output_tbl("cohort_mat
 png('./results/matching_final_dbp.png', height=1200, width=1800, units='px')
 plot(s.out_final_dbp)
 dev.off()
+## successfully balanced
+
+
+
+
+## ALT, DBP, and SBP successfully balanced
+library(broom)
+lm_formula_alt<-as.formula('alt_diff~cohort+entry_age+sex_cat+eth_cat+
+                         site+index_year_quarter+obesity_class+unscaled_concurrent_risk_quintile+
+                         ip_util+op_util+ed_util+t2d_flag+insurance_class+gi_util+nutrition_util+
+                             endocrinology_util+hypertension_flag+prediabetes_flag+ckd_flag+dyslipidemia_flag+
+                             nafld_flag+osa_flag+pcos_flag+depression_flag+anxiety_flag+
+                             eating_disorder_flag+other_obesity_drugs_flag+baseline_alt_quartile+
+                             metformin_flag+other_glucose_lowering_agents_flag+antihypertensives_flag+systemic_corticosteroids_flag')
+
+cohort_alt=results_tbl("cohort_matched_alt")
+lm_alt<-cohort_alt %>% filter(weights!=0) %>% 
+  mutate(alt_ep68wk_w12wk=as.numeric(alt_ep68wk_w12wk), baseline_alt=as.numeric(baseline_alt)) %>% 
+  mutate(alt_diff=(alt_ep68wk_w12wk-baseline_alt)/baseline_alt) %>% lm(formula=lm_formula_alt)
+#lm_alt_min<-cohort_alt %>% filter(weights!=0) %>% 
+#  mutate(alt_ep68wk_w12wk=as.numeric(alt_ep68wk_w12wk), baseline_alt=as.numeric(baseline_alt)) %>% 
+#  mutate(alt_diff=(alt_ep68wk_w12wk-baseline_alt)/baseline_alt) %>% lm(formula=as.formula('alt_diff~cohort'))
+lm_formula_dbp<-as.formula('dbp_diff~cohort+entry_age+sex_cat+eth_cat+
+                         site+index_year_quarter+obesity_class+unscaled_concurrent_risk_quintile+
+                         ip_util+op_util+ed_util+t2d_flag+insurance_class+gi_util+nutrition_util+
+                             endocrinology_util+hypertension_flag+prediabetes_flag+ckd_flag+dyslipidemia_flag+
+                             nafld_flag+osa_flag+pcos_flag+depression_flag+anxiety_flag+
+                             eating_disorder_flag+other_obesity_drugs_flag+baseline_dbp_quartile+
+                             metformin_flag+other_glucose_lowering_agents_flag+antihypertensives_flag+systemic_corticosteroids_flag')
+
+cohort_dbp=results_tbl("cohort_matched_dbp")
+lm_dbp<-cohort_dbp %>% filter(weights!=0) %>% 
+  mutate(dbp_ep68wk_w12wk=as.numeric(dbp_ep68wk_w12wk), baseline_dbp=as.numeric(baseline_dbp)) %>% 
+  mutate(dbp_diff=(dbp_ep68wk_w12wk-baseline_dbp)/baseline_dbp) %>% lm(formula=lm_formula_dbp)
+
+
+lm_formula_sbp<-as.formula('sbp_diff~cohort+entry_age+sex_cat+eth_cat+
+                         site+index_year_quarter+obesity_class+unscaled_concurrent_risk_quintile+
+                         ip_util+op_util+ed_util+t2d_flag+insurance_class+gi_util+nutrition_util+
+                             endocrinology_util+hypertension_flag+prediabetes_flag+ckd_flag+dyslipidemia_flag+
+                             nafld_flag+osa_flag+pcos_flag+depression_flag+anxiety_flag+
+                             eating_disorder_flag+other_obesity_drugs_flag+baseline_sbp_quartile+
+                             metformin_flag+other_glucose_lowering_agents_flag+antihypertensives_flag+systemic_corticosteroids_flag')
+
+cohort_sbp=results_tbl("cohort_matched_sbp")
+lm_sbp<-cohort_sbp %>% filter(weights!=0) %>% 
+  mutate(sbp_ep68wk_w12wk=as.numeric(sbp_ep68wk_w12wk), baseline_sbp=as.numeric(baseline_sbp)) %>% 
+  mutate(sbp_diff=(sbp_ep68wk_w12wk-baseline_sbp)/baseline_sbp) %>% lm(formula=lm_formula_sbp)
+
+
+
+models=list(lm_alt,
+            lm_dbp,
+            lm_sbp)
+model_cohort_df<-data.frame(model=seq(1, 3, 1),
+                            cohort=c('Patients with baseline ALT and follow-up ALT around 68 week endpoint', 
+                                     'Patients with baseline diastolic BP and follow-up diastolic BP around 68 week endpoint', 
+                                     'Patients with baseline systolic BP and follow-up systolic BP around 68 week endpoint'))
+
+summary_table <- imap_dfr(
+  models,
+  ~ tidy(.x, conf.int = TRUE) %>%
+    mutate(model = .y) %>%
+    select(
+      model,
+      term,
+      estimate,
+      std.error,
+      statistic,
+      p.value,
+      conf.low,
+      conf.high
+    )
+) %>% inner_join(model_cohort_df, by='model')
+
+summary_table %>% 
+  mutate(p.value=as.numeric(round(p.value, 8))) %>% 
+  output_tbl('analysis_summary_table_expanded_labs')
+
+summary_table_final<-summary_table %>%
+  filter(term=='cohort1')
+library(marginaleffects)
+get_marginal<-function(model, cohort_level, coef){
+  avg_predictions(
+    model,
+    variables = "cohort",
+    conf_level = 0.95
+  ) %>% filter(cohort==!!cohort_level) %>% pull(!!coef)
+}
+
+summary_table_final$mean_cohort_0<-sapply(models, get_marginal, cohort_level=0, coef='estimate')
+summary_table_final$CI_low_cohort_0<-sapply(models, get_marginal, cohort_level=0, coef='conf.low')
+summary_table_final$CI_high_cohort_0<-sapply(models, get_marginal, cohort_level=0, coef='conf.high')
+summary_table_final$mean_cohort_1<-sapply(models, get_marginal, cohort_level=1, coef='estimate')
+summary_table_final$CI_low_cohort_1<-sapply(models, get_marginal, cohort_level=1, coef='conf.low')
+summary_table_final$CI_high_cohort_1<-sapply(models, get_marginal, cohort_level=1, coef='conf.high')
+
+
+########################################################################
+
+cohorts<-c('Patients with baseline HbA1c and follow-up HbA1c around 68 week endpoint', 
+           'Patients with baseline glucose and follow-up glucose around 68 week endpoint', 
+           'Patients with baseline total cholesterol and follow-up total cholesterol around 68 week endpoint', 
+           'Patients with baseline HDL cholesterol and follow-up HDL cholesterol around 68 week endpoint', 
+           'Patients with baseline LDL cholesterol and follow-up LDL cholesterol around 68 week endpoint', 
+           'Patients with baseline triglycerides and follow-up triglycerides around 68 week endpoint', 
+           'Patients with baseline ALT and follow-up ALT around 68 week endpoint', 
+           'Patients with baseline diastolic BP and follow-up diastolic BP around 68 week endpoint', 
+           'Patients with baseline systolic BP and follow-up systolic BP around 68 week endpoint')
+
+n_treated<-c(
+  results_tbl('cohort_matched_hba1c') %>% filter(cohort=="1") %>%  distinct_ct,
+  results_tbl('cohort_matched_glucose') %>% filter(cohort=="1") %>%  distinct_ct,
+  results_tbl('cohort_matched_total_cholesterol') %>% filter(cohort=="1") %>%  distinct_ct,
+  results_tbl('cohort_matched_hdl_cholesterol') %>% filter(cohort=="1") %>%  distinct_ct,
+  results_tbl('cohort_matched_ldl_cholesterol') %>% filter(cohort=="1") %>%  distinct_ct,
+  results_tbl('cohort_matched_triglycerides') %>% filter(cohort=="1") %>%  distinct_ct,
+  results_tbl('cohort_matched_alt') %>% filter(cohort=="1") %>%  distinct_ct,
+  results_tbl('cohort_matched_dbp') %>% filter(cohort=="1")%>% distinct_ct,
+  results_tbl('cohort_matched_sbp') %>% filter(cohort=="1")%>% distinct_ct)
+matching_results<-c('No, SMD>0.1 for obesity class [max SMD 0.15]', 
+                    'No, SMDs>0.1 for obesity class and age [max SMD 0.14]',
+                    'No, SMDs>0.1 for site and age [max SMD 0.14]', 
+                    'No, SMDs>0.1 for obesity class and age [max SMD 0.13]', 
+                    'No, SMDs>0.1 for site, obesity class, and cohort entry period [max SMD 0.16]', 
+                    'No: SMDs>0.1 for obesity class and cohort entry period [max SMD 0.12]', 
+                    'Sucessfully balanced',
+                    'Successfully balanced',
+                    'Successfully balanced')
+matching_df<-as.data.frame(cbind(cohorts, n_treated, matching_results))
+
+summary_table_final<-matching_df %>% left_join(summary_table_final, by=c('cohorts'='cohort'))
+
+summary_table_final %>% 
+  mutate(p.value=as.numeric(round(p.value, 8))) %>% 
+  output_tbl('analysis_summary_table_labs')
+
+
+
+
+
+
+### other outcomes (not matched)
+
+lm_formula_hba1c<-as.formula('hba1c_diff~cohort+entry_age+sex_cat+eth_cat+
+                         site+index_year_quarter+obesity_class+unscaled_concurrent_risk_quintile+
+                         ip_util+op_util+ed_util+t2d_flag+insurance_class+gi_util+nutrition_util+
+                             endocrinology_util+hypertension_flag+prediabetes_flag+ckd_flag+dyslipidemia_flag+
+                             nafld_flag+osa_flag+pcos_flag+depression_flag+anxiety_flag+
+                             eating_disorder_flag+other_obesity_drugs_flag+baseline_hba1c_quartile+
+                             metformin_flag+other_glucose_lowering_agents_flag+antihypertensives_flag+systemic_corticosteroids_flag')
+
+cohort_hba1c=results_tbl("cohort_matched_hba1c")
+lm_hba1c<-cohort_hba1c %>% filter(weights!=0) %>% 
+  mutate(hba1c_ep68wk_w12wk=as.numeric(hba1c_ep68wk_w12wk), baseline_hba1c=as.numeric(baseline_hba1c)) %>% 
+  mutate(hba1c_diff=(hba1c_ep68wk_w12wk-baseline_hba1c)/baseline_hba1c) %>% lm(formula=lm_formula_hba1c)
+
+
+lm_formula_glucose<-as.formula('glucose_diff~cohort+entry_age+sex_cat+eth_cat+
+                         site+index_year_quarter+obesity_class+unscaled_concurrent_risk_quintile+
+                         ip_util+op_util+ed_util+t2d_flag+insurance_class+gi_util+nutrition_util+
+                             endocrinology_util+hypertension_flag+prediabetes_flag+ckd_flag+dyslipidemia_flag+
+                             nafld_flag+osa_flag+pcos_flag+depression_flag+anxiety_flag+
+                             eating_disorder_flag+other_obesity_drugs_flag+baseline_glucose_quartile+
+                             metformin_flag+other_glucose_lowering_agents_flag+antihypertensives_flag+systemic_corticosteroids_flag')
+
+cohort_glucose=results_tbl("cohort_matched_glucose")
+lm_glucose<-cohort_glucose %>% filter(weights!=0) %>% 
+  mutate(glucose_ep68wk_w12wk=as.numeric(glucose_ep68wk_w12wk), baseline_glucose=as.numeric(baseline_glucose)) %>% 
+  mutate(glucose_diff=(glucose_ep68wk_w12wk-baseline_glucose)/baseline_glucose) %>% lm(formula=lm_formula_glucose)
+
+
+
+lm_formula_total_cholesterol<-as.formula('total_cholesterol_diff~cohort+entry_age+sex_cat+eth_cat+
+                         site+index_year_quarter+obesity_class+unscaled_concurrent_risk_quintile+
+                         ip_util+op_util+ed_util+t2d_flag+insurance_class+gi_util+nutrition_util+
+                             endocrinology_util+hypertension_flag+prediabetes_flag+ckd_flag+dyslipidemia_flag+
+                             nafld_flag+osa_flag+pcos_flag+depression_flag+anxiety_flag+
+                             eating_disorder_flag+other_obesity_drugs_flag+baseline_total_cholesterol_quartile+
+                             metformin_flag+other_glucose_lowering_agents_flag+antihypertensives_flag+systemic_corticosteroids_flag')
+
+cohort_total_cholesterol=results_tbl("cohort_matched_total_cholesterol")
+lm_total_cholesterol<-cohort_total_cholesterol %>% filter(weights!=0) %>% 
+  mutate(total_cholesterol_ep68wk_w12wk=as.numeric(total_cholesterol_ep68wk_w12wk), baseline_total_cholesterol=as.numeric(baseline_total_cholesterol)) %>% 
+  mutate(total_cholesterol_diff=(total_cholesterol_ep68wk_w12wk-baseline_total_cholesterol)/baseline_total_cholesterol) %>% lm(formula=lm_formula_total_cholesterol)
+
+
+
+lm_formula_hdl_cholesterol<-as.formula('hdl_cholesterol_diff~cohort+entry_age+sex_cat+eth_cat+
+                         site+index_year_quarter+obesity_class+unscaled_concurrent_risk_quintile+
+                         ip_util+op_util+ed_util+t2d_flag+insurance_class+gi_util+nutrition_util+
+                             endocrinology_util+hypertension_flag+prediabetes_flag+ckd_flag+dyslipidemia_flag+
+                             nafld_flag+osa_flag+pcos_flag+depression_flag+anxiety_flag+
+                             eating_disorder_flag+other_obesity_drugs_flag+baseline_hdl_cholesterol_quartile+
+                             metformin_flag+other_glucose_lowering_agents_flag+antihypertensives_flag+systemic_corticosteroids_flag')
+
+cohort_hdl_cholesterol=results_tbl("cohort_matched_hdl_cholesterol")
+lm_hdl_cholesterol<-cohort_hdl_cholesterol %>% filter(weights!=0) %>% 
+  mutate(hdl_cholesterol_ep68wk_w12wk=as.numeric(hdl_cholesterol_ep68wk_w12wk), baseline_hdl_cholesterol=as.numeric(baseline_hdl_cholesterol)) %>% 
+  mutate(hdl_cholesterol_diff=(hdl_cholesterol_ep68wk_w12wk-baseline_hdl_cholesterol)/baseline_hdl_cholesterol) %>% lm(formula=lm_formula_hdl_cholesterol)
+
+
+
+lm_formula_ldl_cholesterol<-as.formula('ldl_cholesterol_diff~cohort+entry_age+sex_cat+eth_cat+
+                         site+index_year_quarter+obesity_class+unscaled_concurrent_risk_quintile+
+                         ip_util+op_util+ed_util+t2d_flag+insurance_class+gi_util+nutrition_util+
+                             endocrinology_util+hypertension_flag+prediabetes_flag+ckd_flag+dyslipidemia_flag+
+                             nafld_flag+osa_flag+pcos_flag+depression_flag+anxiety_flag+
+                             eating_disorder_flag+other_obesity_drugs_flag+baseline_ldl_cholesterol_quartile+
+                             metformin_flag+other_glucose_lowering_agents_flag+antihypertensives_flag+systemic_corticosteroids_flag')
+
+cohort_ldl_cholesterol=results_tbl("cohort_matched_ldl_cholesterol")
+lm_ldl_cholesterol<-cohort_ldl_cholesterol %>% filter(weights!=0) %>% 
+  mutate(ldl_cholesterol_ep68wk_w12wk=as.numeric(ldl_cholesterol_ep68wk_w12wk), baseline_ldl_cholesterol=as.numeric(baseline_ldl_cholesterol)) %>% 
+  mutate(ldl_cholesterol_diff=(ldl_cholesterol_ep68wk_w12wk-baseline_ldl_cholesterol)/baseline_ldl_cholesterol) %>% lm(formula=lm_formula_ldl_cholesterol)
+
+
+
+lm_formula_triglycerides<-as.formula('triglycerides_diff~cohort+entry_age+sex_cat+eth_cat+
+                         site+index_year_quarter+obesity_class+unscaled_concurrent_risk_quintile+
+                         ip_util+op_util+ed_util+t2d_flag+insurance_class+gi_util+nutrition_util+
+                             endocrinology_util+hypertension_flag+prediabetes_flag+ckd_flag+dyslipidemia_flag+
+                             nafld_flag+osa_flag+pcos_flag+depression_flag+anxiety_flag+
+                             eating_disorder_flag+other_obesity_drugs_flag+baseline_triglycerides_quartile+
+                             metformin_flag+other_glucose_lowering_agents_flag+antihypertensives_flag+systemic_corticosteroids_flag')
+
+cohort_triglycerides=results_tbl("cohort_matched_triglycerides")
+lm_triglycerides<-cohort_triglycerides %>% filter(weights!=0) %>% 
+  mutate(triglycerides_ep68wk_w12wk=as.numeric(triglycerides_ep68wk_w12wk), baseline_triglycerides=as.numeric(baseline_triglycerides)) %>% 
+  mutate(triglycerides_diff=(triglycerides_ep68wk_w12wk-baseline_triglycerides)/baseline_triglycerides) %>% lm(formula=lm_formula_triglycerides)
+
+
+models_extra=list(lm_hba1c,
+            lm_glucose,
+            lm_total_cholesterol,
+            lm_hdl_cholesterol,
+            lm_ldl_cholesterol,
+            lm_triglycerides)
+
+
+model_cohort_df_extra<-data.frame(model=seq(1, 6, 1),
+                            cohort=c('Patients with baseline HbA1c and follow-up HbA1c around 68 week endpoint', 
+                                     'Patients with baseline glucose and follow-up glucose around 68 week endpoint', 
+                                     'Patients with baseline total cholesterol and follow-up total cholesterol around 68 week endpoint', 
+                                     'Patients with baseline HDL cholesterol and follow-up HDL cholesterol around 68 week endpoint', 
+                                     'Patients with baseline LDL cholesterol and follow-up LDL cholesterol around 68 week endpoint', 
+                                     'Patients with baseline triglycerides and follow-up triglycerides around 68 week endpoint'))
+
+summary_table_extra <- imap_dfr(
+  models_extra,
+  ~ tidy(.x, conf.int = TRUE) %>%
+    mutate(model = .y) %>%
+    select(
+      model,
+      term,
+      estimate,
+      std.error,
+      statistic,
+      p.value,
+      conf.low,
+      conf.high
+    )
+) %>% inner_join(model_cohort_df_extra, by='model')
+
+summary_table_extra %>% 
+  mutate(p.value=as.numeric(round(p.value, 8))) %>% 
+  output_tbl('analysis_summary_table_expanded_labs_extra')
+
+summary_table_final_extra<-summary_table_extra %>%
+  filter(term=='cohort1')
+
+
+summary_table_final_extra$mean_cohort_0<-sapply(models_extra, get_marginal, cohort_level=0, coef='estimate')
+summary_table_final_extra$CI_low_cohort_0<-sapply(models_extra, get_marginal, cohort_level=0, coef='conf.low')
+summary_table_final_extra$CI_high_cohort_0<-sapply(models_extra, get_marginal, cohort_level=0, coef='conf.high')
+summary_table_final_extra$mean_cohort_1<-sapply(models_extra, get_marginal, cohort_level=1, coef='estimate')
+summary_table_final_extra$CI_low_cohort_1<-sapply(models_extra, get_marginal, cohort_level=1, coef='conf.low')
+summary_table_final_extra$CI_high_cohort_1<-sapply(models_extra, get_marginal, cohort_level=1, coef='conf.high')
+
+summary_table_final_extra<-matching_df %>%
+  filter(cohorts %in% c('Patients with baseline HbA1c and follow-up HbA1c around 68 week endpoint', 
+                        'Patients with baseline glucose and follow-up glucose around 68 week endpoint', 
+                        'Patients with baseline total cholesterol and follow-up total cholesterol around 68 week endpoint', 
+                        'Patients with baseline HDL cholesterol and follow-up HDL cholesterol around 68 week endpoint', 
+                        'Patients with baseline LDL cholesterol and follow-up LDL cholesterol around 68 week endpoint', 
+                        'Patients with baseline triglycerides and follow-up triglycerides around 68 week endpoint')) %>% 
+  left_join(summary_table_final_extra, by=c('cohorts'='cohort'))
+
+summary_table_final_extra %>% 
+  mutate(p.value=as.numeric(round(p.value, 8))) %>% 
+  output_tbl('analysis_summary_table_labs_extra')

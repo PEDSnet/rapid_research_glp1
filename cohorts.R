@@ -230,6 +230,51 @@ get_specialty_util<-function(cohort,
 
 
 
+get_specialty_util_post<-function(cohort, 
+                             visit_occurrence=cdm_tbl('visit_occurrence'), 
+                             provider=cdm_tbl('provider'),
+                             specialty_cats=load_codeset('specialty_cats_categorized'),
+                             days_after=365L){
+  cohort_visit_counts_temp<-cohort %>%
+    inner_join(visit_occurrence , by='person_id') %>%
+    filter(visit_start_date>cohort_entry_date, visit_start_date<date_add('day', !!days_after, cohort_entry_date)) %>% 
+    inner_join(provider %>% select(provider_id, specialty_concept_id), by='provider_id') %>%
+    inner_join(specialty_cats, by='specialty_concept_id') %>%
+    filter(!is.na(specialty_cat), specialty_cat!="other") %>% 
+    group_by(person_id, specialty_cat) %>%
+    summarize(n_visits=n_distinct(visit_start_date)) %>%
+    ungroup %>%
+    pivot_wider(id_cols=person_id, names_from=specialty_cat, values_from=n_visits, values_fill=0L) 
+  
+  cohort_visit_counts <- cohort %>% 
+    left_join(cohort_visit_counts_temp, by='person_id') %>%
+    mutate(
+      endocrinology_count_post=case_when(is.na(endocrinology)~0, TRUE~endocrinology),
+      GI_count_post=case_when(is.na(GI)~0, TRUE~GI),
+      nutrition_count_post=case_when(is.na(nutrition)~0, TRUE~nutrition)) #%>%
+  #compute_new()
+  
+  cohort_visit_quantiles<-cohort_visit_counts %>%
+    mutate(
+      endocrinology_util_post=case_when(
+        endocrinology_count_post==0~"0",
+        TRUE~"1+"),
+      gi_util_post=case_when(
+        GI_count_post==0~"0",
+        TRUE~"1+"),
+      nutrition_util_post=case_when(
+        nutrition_count_post==0~"0",
+        TRUE~"1+")
+    ) %>%
+    dplyr::select(-endocrinology, -GI, -nutrition)# %>%
+  #compute_new()
+  
+  return(cohort_visit_quantiles)
+}
+
+
+
+
 #' Extract the closest follow-up lab value for every patient in a cohort
 #'
 #' Identical window-and-closest logic as `get_followup_bmi()`, applied to a

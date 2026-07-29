@@ -1754,3 +1754,9 @@ analysis_summary_table_logistic <- logistic_treatment %>%
 # ## OSA, PCOS, depression, anxiety, CKD [skip for now], history of eating disorders,
 # ## prior antiobesity medications, metformin, insulin, other glucose lowering agents,
 # ## antihypertensives, lipid lowering, systemic corticosteroids, 
+
+
+
+## investigate specialty visits in year following, primary cohort only
+cohort_post_util<-get_specialty_util_post(results_tbl('cohort_matched_68'))
+cohort_post_util %>% output_tbl("cohort_matched_68_post_util")

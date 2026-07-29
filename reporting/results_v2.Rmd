@@ -69,7 +69,7 @@ cest<-function(estimate, conf.low, conf.high, factor=100){
 
 ## Summary of analyses
 
-### BMI outcome analyses - COMPLETE
+### BMI outcome analyses 
 
 | Analysis Type | Analysis Cohort | Endpoint | Outcome(s) |
 |---------------|-----------------|----------|------------|
@@ -85,19 +85,20 @@ cest<-function(estimate, conf.low, conf.high, factor=100){
 | Secondary Endpoint | GLP-1 prescription (liraglutide, semaglutide, or tirzepatide) | 42 weeks ± 12 weeks |  |
 |  | GLP-1 prescription (liraglutide, semaglutide, or tirzepatide) | 104 weeks ± 12 weeks |  |
 
-### Secondary cardiometabolic outcome analyses - IN PROGRESS
+### Secondary cardiometabolic outcome analyses 
 
 | Analysis Type | Analysis Cohort | Endpoint | Outcome |
 |---------------|-----------------|----------|---------|
 | Secondary Outcome | Baseline and 68-week HbA1c measurement available | 68 weeks ± 12 weeks | Change in hemoglobin A1c |
-|  | Baseline and 68-week fasting glucose measurement available |  | Change in fasting glucose |
-|  | Baseline and 68-week systolic blood pressure measurement available |  | Change in systolic blood pressure |
-|  | Baseline and 68-week diastolic blood pressure measurement available |  | Change in diastolic blood pressure |
+|  | Baseline and 68-week glucose measurement available |  | Change in glucose |
 |  | Baseline and 68-week total cholesterol measurement available |  | Change in total cholesterol |
 |  | Baseline and 68-week LDL cholesterol measurement available |  | Change in LDL cholesterol |
 |  | Baseline and 68-week HDL cholesterol measurement available |  | Change in HDL cholesterol |
 |  | Baseline and 68-week triglyceride measurement available |  | Change in triglycerides |
 |  | Baseline and 68-week alanine aminotransferase measurement available |  | Change in alanine aminotransferase |
+|  | Baseline and 68-week systolic blood pressure measurement available |  | Change in systolic blood pressure |
+|  | Baseline and 68-week diastolic blood pressure measurement available |  | Change in diastolic blood pressure |
+
 
 ## Summary of methods
 
@@ -107,6 +108,9 @@ Analyses only proceeded if we achieved satisfactory balance (all absolute SMDs<0
 For percent change in BMI, treatment effects were estimated using a linear regression model, adjusting for all the above matching covariates along with whether patients had specialty (GI/nutrition/endocrinology) in the year prior, insurance class, comorbidities (hypertension, prediabetes, dyslipidemia, NAFLD, obstructive sleep apnea, PCOS, depression, anxiety, eating disorder), and other medications prescriptions in the year prior (metformin, insulin, antihypertensives, other glucose lowering agents, systemic corticosteroids). Additionally, we estimated adjusted mean percent change in BMI for each cohort (treated and untreated) using marginal standardization of the fitted linear regression model. 
 
 For the binary outcomes (>=5/10/15/20% change in BMI), we used logistic regression adjusting for the same covariates as above to estimate odds ratios. Additionally, we used marginal standardization of the same models to estimated adjusted proportions in each cohort (treated and untreated). Adjusted risk differences and risk ratios were computed from the standardized predictions.
+
+For cardiometabolic outcomes, we applied the same inclusion/exclusion criteria up to step 14 of the attrition below. In particular, we required a baseline BMI (but not follow-up BMI) for each cardiometabolic outcome. We defined a separate cohort for each outcome, additionally requiring a baseline measurement as well as a follow-up measurement within 12 weeks of 68 weeks. We used the same set of covariates in matching and the liner models together with baseline measurement quartile for that specific cardiometabolic measurement. 
+
 
 # Summary of results
 
@@ -153,8 +157,28 @@ results_tbl('analysis_summary_table_logistic') %>% collect %>%
 
 ## Cardiometabolic outcomes 
 
-In progress
+## Percent change in cardiometabolic outcome analyses
 
+
+```{r, echo=  F, message=FALSE, warning=FALSE}
+results_tbl('analysis_summary_table_labs') %>% collect %>% 
+  select(-model, -std.error, -statistic, -p.value) %>%
+  mutate(term=case_when(is.na(term)~"", TRUE~term)) %>%
+  mutate("Treatment effect"=case_when(
+    is.na(estimate)~"",
+    TRUE~cest(estimate, conf.low, conf.high))) %>%
+  mutate("Adjusted mean untreated"=case_when(
+           is.na(estimate)~"",
+           TRUE~cest(mean_cohort_0, ci_low_cohort_0, ci_high_cohort_0))) %>% 
+  mutate("Adjusted mean treated"=case_when(
+          is.na(estimate)~"",
+           TRUE~cest(mean_cohort_1, ci_low_cohort_1, ci_high_cohort_1))) %>% 
+  select("Cohort and outcome"=cohorts, "N treated"=n_treated, "Matching results"=matching_results,
+         "Treatment effect", "Adjusted mean untreated", "Adjusted mean treated") %>%
+  prettify_kable()
+  
+
+```
 
 # Cohort attrition
 
@@ -317,6 +341,50 @@ tableone_input <- CreateTableOne(vars = vars, strata = "cohort", data = cohort_t
 print(tableone_input, nonnormal = c("index_year", 'baseline_bmi', 'baseline_bmi_percentile', 'baseline_z'), smd = TRUE, printToggle = FALSE, varLabels=TRUE, showAllLevels = FALSE, formatOptions = list(big.mark = ",", scientific=FALSE)) %>%
   prettify_kable()
 ```
+
+
+## Primary analysis: specialty visits following cohort entry versus prior
+
+```{r echo=FALSE, warning=FALSE, message=FALSE}
+
+cohort_tbl<-results_tbl('cohort_matched_68_post_util') %>% collect
+cohort_tbl<- cohort_tbl %>% 
+  select(cohort, ends_with('post'), endocrinology_count, gi_count, nutrition_count, endocrinology_util, gi_util, nutrition_util) %>% 
+  mutate(cohort=case_when(cohort=='1'~"Treated", TRUE~"Untreated")) %>%
+  mutate(
+    endocrinology_count_post=as.numeric(endocrinology_count_post),
+    gi_count_post=as.numeric(gi_count_post),
+    nutrition_count_post=as.numeric(nutrition_count_post),
+    endocrinology_count=as.numeric(endocrinology_count),
+    gi_count=as.numeric(gi_count),
+    nutrition_count=as.numeric(nutrition_count)
+  )
+
+
+
+var_label_list <- list(
+                      endocrinology_count="Number of endocrinology provider visits in year prior",
+                       endocrinology_count_post="Number of endocrinology provider visits in year following",
+                      endocrinology_util="Number of endocrinology provider visits in year prior (categorical)",
+                       endocrinology_util_post="Number of endocrinology provider visits in year following (categorical)",
+                       gi_count="Number of GI provider visits in year prior",
+                       gi_count_post="Number of GI provider visits in year following",
+                      gi_util="Number of GI provider visits in year prior (categorical)",
+                       gi_util_post="Number of GI provider visits in year following (categorical)",
+                       nutrition_count="Number of nutritionist provider visits in year prior",
+                       nutrition_count_post="Number of nutritionist provider visits in year following",
+                      nutrition_util="Number of nutritionist provider visits in year prior (categorical)",
+                       nutrition_util_post="Number of nutritionist provider visits in year following (categorical)")
+labelled::var_label(cohort_tbl) <- var_label_list
+
+vars <- c(  names(var_label_list))
+tableone_input <- CreateTableOne(vars = vars, strata = "cohort", data = cohort_tbl, addOverall=TRUE, test = FALSE)
+
+
+print(tableone_input, nonnormal = c(), smd = TRUE, printToggle = FALSE, varLabels=TRUE, showAllLevels = FALSE, formatOptions = list(big.mark = ",", scientific=FALSE)) %>%
+  prettify_kable()
+```
+
 
 # All model coefficients
 

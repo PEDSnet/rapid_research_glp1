@@ -1354,14 +1354,45 @@ lm_sbp<-cohort_sbp %>% filter(weights!=0) %>%
 
 
 
+
+cohort_dbp=results_tbl("cohort_matched_dbp")
+lm_dbp_absolute<-cohort_dbp %>% filter(weights!=0) %>% 
+  mutate(dbp_ep68wk_w12wk=as.numeric(dbp_ep68wk_w12wk), baseline_dbp=as.numeric(baseline_dbp)) %>% 
+  mutate(dbp_diff=(dbp_ep68wk_w12wk-baseline_dbp)) %>% lm(formula=lm_formula_dbp)
+
+
+lm_formula_sbp<-as.formula('sbp_diff~cohort+entry_age+sex_cat+eth_cat+
+                         site+index_year_quarter+obesity_class+unscaled_concurrent_risk_quintile+
+                         ip_util+op_util+ed_util+t2d_flag+insurance_class+gi_util+nutrition_util+
+                             endocrinology_util+hypertension_flag+prediabetes_flag+ckd_flag+dyslipidemia_flag+
+                             nafld_flag+osa_flag+pcos_flag+depression_flag+anxiety_flag+
+                             eating_disorder_flag+other_obesity_drugs_flag+baseline_sbp_quartile+
+                             metformin_flag+other_glucose_lowering_agents_flag+antihypertensives_flag+systemic_corticosteroids_flag')
+
+cohort_sbp=results_tbl("cohort_matched_sbp")
+lm_sbp_absolute<-cohort_sbp %>% filter(weights!=0) %>% 
+  mutate(sbp_ep68wk_w12wk=as.numeric(sbp_ep68wk_w12wk), baseline_sbp=as.numeric(baseline_sbp)) %>% 
+  mutate(sbp_diff=(sbp_ep68wk_w12wk-baseline_sbp)) %>% lm(formula=lm_formula_sbp)
 models=list(lm_alt,
             lm_dbp,
             lm_sbp)
+models_ext=list(lm_alt,
+            lm_dbp,
+            lm_sbp,
+            lm_dbp_absolute,
+            lm_sbp_absolute)
 model_cohort_df<-data.frame(model=seq(1, 3, 1),
-                            cohort=c('Patients with baseline ALT and follow-up ALT around 68 week endpoint', 
-                                     'Patients with baseline diastolic BP and follow-up diastolic BP around 68 week endpoint', 
-                                     'Patients with baseline systolic BP and follow-up systolic BP around 68 week endpoint'))
-
+                            cohort=c('Patients with baseline ALT and follow-up ALT around 68 week endpoint (outcome: percent difference in ALT from baseline)', 
+                                     'Patients with baseline diastolic BP and follow-up diastolic BP around 68 week endpoint (outcome: percent difference in DBP from baseline)', 
+                                     'Patients with baseline systolic BP and follow-up systolic BP around 68 week endpoint (outcome: percent difference in SBP from baseline)'
+                                     ))
+model_cohort_df_ext<-data.frame(model=seq(1, 5, 1),
+                            cohort=c('Patients with baseline ALT and follow-up ALT around 68 week endpoint (outcome: percent difference in ALT from baseline)', 
+                                     'Patients with baseline diastolic BP and follow-up diastolic BP around 68 week endpoint (outcome: percent difference in DBP from baseline)', 
+                                     'Patients with baseline systolic BP and follow-up systolic BP around 68 week endpoint (outcome: percent difference in SBP from baseline)',
+                                     'Patients with baseline diastolic BP and follow-up diastolic BP around 68 week endpoint (outcome: absolute difference in DBP from baseline)', 
+                                     'Patients with baseline systolic BP and follow-up systolic BP around 68 week endpoint (outcome: absolute difference in SBP from baseline)'
+                            ))
 summary_table <- imap_dfr(
   models,
   ~ tidy(.x, conf.int = TRUE) %>%
@@ -1378,9 +1409,33 @@ summary_table <- imap_dfr(
     )
 ) %>% inner_join(model_cohort_df, by='model')
 
+summary_table_ext <- imap_dfr(
+  models_ext,
+  ~ tidy(.x, conf.int = TRUE) %>%
+    mutate(model = .y) %>%
+    select(
+      model,
+      term,
+      estimate,
+      std.error,
+      statistic,
+      p.value,
+      conf.low,
+      conf.high
+    )
+) %>% inner_join(model_cohort_df_ext, by='model')
+
 summary_table %>% 
   mutate(p.value=as.numeric(round(p.value, 8))) %>% 
   output_tbl('analysis_summary_table_expanded_labs')
+
+
+summary_table_ext %>% 
+  mutate(p.value=as.numeric(round(p.value, 8))) %>% 
+  output_tbl('analysis_summary_table_expanded_labs_ext')
+
+
+
 
 summary_table_final<-summary_table %>%
   filter(term=='cohort1')
@@ -1400,6 +1455,15 @@ summary_table_final$mean_cohort_1<-sapply(models, get_marginal, cohort_level=1, 
 summary_table_final$CI_low_cohort_1<-sapply(models, get_marginal, cohort_level=1, coef='conf.low')
 summary_table_final$CI_high_cohort_1<-sapply(models, get_marginal, cohort_level=1, coef='conf.high')
 
+
+summary_table_final_ext<-summary_table_ext %>%
+  filter(term=='cohort1')
+summary_table_final_ext$mean_cohort_0<-sapply(models_ext, get_marginal, cohort_level=0, coef='estimate')
+summary_table_final_ext$CI_low_cohort_0<-sapply(models_ext, get_marginal, cohort_level=0, coef='conf.low')
+summary_table_final_ext$CI_high_cohort_0<-sapply(models_ext, get_marginal, cohort_level=0, coef='conf.high')
+summary_table_final_ext$mean_cohort_1<-sapply(models_ext, get_marginal, cohort_level=1, coef='estimate')
+summary_table_final_ext$CI_low_cohort_1<-sapply(models_ext, get_marginal, cohort_level=1, coef='conf.low')
+summary_table_final_ext$CI_high_cohort_1<-sapply(models_ext, get_marginal, cohort_level=1, coef='conf.high')
 
 ########################################################################
 
@@ -1594,3 +1658,19 @@ summary_table_final_extra<-matching_df %>%
 summary_table_final_extra %>% 
   mutate(p.value=as.numeric(round(p.value, 8))) %>% 
   output_tbl('analysis_summary_table_labs_extra')
+
+
+
+
+
+## dbp and sbp absolute
+
+lm_dbp_absolute<-cohort_dbp %>% filter(weights!=0) %>% 
+  mutate(dbp_ep68wk_w12wk=as.numeric(dbp_ep68wk_w12wk), baseline_dbp=as.numeric(baseline_dbp)) %>% 
+  mutate(dbp_diff=(dbp_ep68wk_w12wk-baseline_dbp)) %>% lm(formula=lm_formula_dbp)
+
+
+lm_sbp_absolute<-cohort_sbp %>% filter(weights!=0) %>% 
+  mutate(sbp_ep68wk_w12wk=as.numeric(sbp_ep68wk_w12wk), baseline_sbp=as.numeric(baseline_sbp)) %>% 
+  mutate(sbp_diff=(sbp_ep68wk_w12wk-baseline_sbp)) %>% lm(formula=lm_formula_sbp)
+

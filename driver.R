@@ -72,7 +72,7 @@ append_sum(cohort='(C2) Of (B), patients treated (ever) with liraglutide', perso
 append_sum(cohort='(C3) Of (B), patients treated (ever) with tirzepatide', persons=tirzepatide_rx %>% distinct_ct, 'TRUE'=TRUE)
 
 ## (C) Of (B), patients treated with any GLP-1 RA (ever)
-append_sum(cohort='(T1) Of (B), patients treated with any of semaglutide/liragtluide/tirzepatide (ever)', persons=results_tbl('glp_1_rx_all_expanded') %>% distinct_ct, 'TRUE'=TRUE)
+append_sum(cohort='(T1) Of (B), patients treated with any of semaglutide/liragtluide/tirzepatide (ever)', persons=results_tbl('glp_1_rx') %>% distinct_ct, 'TRUE'=TRUE)
 
 glp1_rx_date_res<-results_tbl('glp_1_rx') %>%
   group_by(person_id) %>%
@@ -1004,12 +1004,12 @@ make_logm_formula<-function(perc){
 lm_formula_non_t2d<-as.formula('bmi_diff~cohort+entry_age+sex_cat+eth_cat+
                          site+index_year_quarter+obesity_class+unscaled_concurrent_risk_quintile+
                          ip_util+op_util+ed_util+insurance_class+gi_util+nutrition_util+
-                             endocrinology_util+hypertension_flag+prediabetes_flag+ckd_flag+dyslipidemia_flag+
+                             endocrinology_util+hypertension_flag+ckd_flag+dyslipidemia_flag+
                              nafld_flag+osa_flag+pcos_flag+depression_flag+anxiety_flag+
                              eating_disorder_flag+other_obesity_drugs_flag+
                              metformin_flag+other_glucose_lowering_agents_flag+antihypertensives_flag+systemic_corticosteroids_flag')
 ### cohort 68
-cohort_68=results_tbl("cohort_matched_68")
+cohort_68=results_tbl("cohort_matched_68") %>% collect %>% mutate(prediabetes_flag=as.integer(prediabetes_flag)) %>% prepare_model_data()
 lm_68<-cohort_68 %>% filter(weights!=0) %>% mutate(bmi_ep68wk_w12wk=as.numeric(bmi_ep68wk_w12wk), baseline_bmi=as.numeric(baseline_bmi)) %>%  mutate(bmi_diff=(bmi_ep68wk_w12wk-baseline_bmi)/baseline_bmi) %>% lm(formula=lm_formula_max)
 logm68_5<-cohort_68 %>% filter(weights!=0) %>% collect %>% mutate(bmi_ep68wk_w12wk=as.numeric(bmi_ep68wk_w12wk), baseline_bmi=as.numeric(baseline_bmi)) %>%  mutate(bmi_diff=(bmi_ep68wk_w12wk-baseline_bmi)/baseline_bmi) %>%
   mutate(bmi_5_flag=case_when(bmi_diff<=-0.05~1L, TRUE~0L)) %>% 
@@ -1038,15 +1038,15 @@ logm68_20<-cohort_68 %>% filter(weights!=0) %>% collect %>% mutate(bmi_ep68wk_w1
 
 
 ## cohort non-T2D
-cohort_non_t2d=results_tbl("cohort_matched_non_t2d")
+cohort_non_t2d=results_tbl("cohort_matched_non_t2d")%>% collect %>% mutate(prediabetes_flag=as.integer(prediabetes_flag)) %>% prepare_model_data()
 lm.out_non_t2d<-cohort_non_t2d %>% filter(weights!=0) %>% mutate(bmi_ep68wk_w12wk=as.numeric(bmi_ep68wk_w12wk), baseline_bmi=as.numeric(baseline_bmi)) %>%  mutate(bmi_diff=(bmi_ep68wk_w12wk-baseline_bmi)/baseline_bmi) %>% 
   lm(formula=lm_formula_non_t2d)
 ## cohort semaglutide
-cohort_semaglutide=results_tbl("cohort_matched_semaglutide")
+cohort_semaglutide=results_tbl("cohort_matched_semaglutide")%>% collect %>% mutate(prediabetes_flag=as.integer(prediabetes_flag)) %>% prepare_model_data()
 lm_semaglutide<-cohort_semaglutide %>% filter(weights!=0) %>% mutate(bmi_ep68wk_w12wk=as.numeric(bmi_ep68wk_w12wk), baseline_bmi=as.numeric(baseline_bmi)) %>%  mutate(bmi_diff=(bmi_ep68wk_w12wk-baseline_bmi)/baseline_bmi) %>% lm(formula=lm_formula_max)
 
 ## cohort mult
-cohort_mult=results_tbl("cohort_matched_mult")
+cohort_mult=results_tbl("cohort_matched_mult")%>% collect %>% mutate(prediabetes_flag=as.integer(prediabetes_flag)) %>% prepare_model_data()
 lm_mult<-cohort_mult %>% filter(weights!=0) %>% mutate(bmi_ep68wk_w12wk=as.numeric(bmi_ep68wk_w12wk), baseline_bmi=as.numeric(baseline_bmi)) %>%  mutate(bmi_diff=(bmi_ep68wk_w12wk-baseline_bmi)/baseline_bmi) %>% lm(formula=lm_formula_max)
 
 ### cohort disp
@@ -1055,11 +1055,11 @@ lm_mult<-cohort_mult %>% filter(weights!=0) %>% mutate(bmi_ep68wk_w12wk=as.numer
 #
 
 ## cohort 42
-cohort_42=results_tbl("cohort_matched_42")
+cohort_42=results_tbl("cohort_matched_42")%>% collect %>% mutate(prediabetes_flag=as.integer(prediabetes_flag)) %>% prepare_model_data()
 lm_42<-cohort_42 %>% filter(weights!=0) %>% mutate(bmi_ep42wk_w12wk=as.numeric(bmi_ep42wk_w12wk), baseline_bmi=as.numeric(baseline_bmi)) %>%  mutate(bmi_diff=(bmi_ep42wk_w12wk-baseline_bmi)/baseline_bmi) %>% lm(formula=lm_formula_max)
 
 ## cohort 104
-cohort_104=results_tbl("cohort_matched_104")
+cohort_104=results_tbl("cohort_matched_104")%>% collect %>% mutate(prediabetes_flag=as.integer(prediabetes_flag)) %>% prepare_model_data()
 lm_104<-cohort_104 %>% filter(weights!=0) %>% mutate(bmi_ep104wk_w12wk=as.numeric(bmi_ep104wk_w12wk), baseline_bmi=as.numeric(baseline_bmi)) %>%  mutate(bmi_diff=(bmi_ep104wk_w12wk-baseline_bmi)/baseline_bmi) %>% lm(formula=lm_formula_max)
 
 
@@ -1069,8 +1069,12 @@ lm_104<-cohort_104 %>% filter(weights!=0) %>% mutate(bmi_ep104wk_w12wk=as.numeri
 #library(emmeans)
 #emmeans(lm_68, specs="cohort")
 #marginal standardization of model-predicted outcomes
+ 
 
+alpha <- 0.05
+n_tests <- 9L
 
+bonf_conf_level <- 1 - alpha / n_tests
 
 models=list(lm_68,
             lm.out_non_t2d,
@@ -1086,29 +1090,52 @@ model_cohort_df<-data.frame(model=seq(1, 6, 1),
                                      'With follow-up BMI around secondary endpoint--42 weeks', 
                                      'With follow-up BMI around secondary endpoint--104 weeks'))
 
-summary_table <- imap_dfr(
+summary_table_treatment <- purrr::imap_dfr(
   models,
-  ~ tidy(.x, conf.int = TRUE) %>%
-    mutate(model = .y) %>%
-    select(
-      model,
-      term,
-      estimate,
-      std.error,
-      statistic,
-      p.value,
-      conf.low,
-      conf.high
-    )
-) %>% inner_join(model_cohort_df, by='model')
+  \(mod, model_number) {
+    
+    # Primary model gets a 95% CI.
+    # Nonprimary models get a 99.44% Bonferroni CI.
+    ci_level <- if (model_number == 1L) {
+      0.95
+    } else {
+      bonf_conf_level
+    }
+    
+    broom::tidy(
+      mod,
+      conf.int = TRUE,
+      conf.level = ci_level
+    ) %>%
+      mutate(
+        model = model_number,
+        confidence_level = ci_level,
+        multiplicity_adjusted = model_number != 1L
+      ) %>%
+      select(
+        model,
+        term,
+        estimate,
+        std.error,
+        statistic,
+        p.value,
+        conf.low,
+        conf.high,
+        confidence_level,
+        multiplicity_adjusted
+      )
+  }
+) %>%
+  inner_join(
+    model_cohort_df,
+    by = "model"
+  ) %>% filter(term=='cohort1')
 
-summary_table %>% 
-  mutate(p.value=as.numeric(round(p.value, 8))) %>% 
-  output_tbl('analysis_summary_table_expanded')
 
-summary_table_final<-summary_table %>%
-  filter(term=='cohort1')
 
+
+summary_table_final<-summary_table_treatment
+require(marginaleffects)
 get_marginal<-function(model, cohort_level, coef){
   avg_predictions(
     model,
@@ -1131,13 +1158,31 @@ logistic_models<-list(
   "15%"=logm68_15,
   "20%"=logm68_20
     )
-binary_results <- purrr::imap_dfr(
+#binary_results <- purrr::imap_dfr(
+#  logistic_models,
+#  \(mod, outcome) {
+#    
+#    get_binary_results(mod) %>%
+#      mutate(outcome = outcome)
+#    
+#  }
+#)
+
+logistic_treatment <- purrr::imap_dfr(
   logistic_models,
-  \(mod, outcome) {
+  \(mod, outcome_name) {
     
-    get_binary_results(mod) %>%
-      mutate(outcome = outcome)
-    
+    get_binary_results(
+      model = mod,
+      rd_conf_level = bonf_conf_level,
+      descriptive_conf_level = 0.95
+    ) %>%
+      mutate(
+        cohort = "Primary: 68 week endpoint",
+        outcome = outcome_name,
+        effect_type = "Adjusted risk difference",
+        model_type = "Logistic"
+      )
   }
 )
 
@@ -1179,52 +1224,102 @@ matching_results<-c('Successfully balanced',
                     'Successfully balanced')
 matching_df<-as.data.frame(cbind(cohorts, n_treated, matching_results))
   
-summary_table_final<-matching_df %>% left_join(summary_table_final, by=c('cohorts'='cohort'))
+linear_tests_for_adjustment <- summary_table_final %>%
+  filter(multiplicity_adjusted) %>%
+  transmute(
+    test_id = paste0("linear_", model),
+    model_type = "Linear",
+    model,
+    outcome = NA_character_,
+    p.value.raw = p.value
+  )
 
-summary_table_final %>% 
-  mutate(p.value=as.numeric(round(p.value, 8))) %>% 
-  output_tbl('analysis_summary_table')
+logistic_tests_for_adjustment <- logistic_treatment %>%
+  transmute(
+    test_id = paste0("logistic_", outcome),
+    model_type = "Logistic",
+    model = NA_integer_,
+    outcome,
+    p.value.raw = rd_p.value
+  )
 
-
-
-
-
-########
-
-#linear_models <- list(
-#  lm_68,
-#  lm.out_non_t2d,
-#  lm_semaglutide,
-#  lm_mult,
-#  lm_42,
-#  lm_104
-#)
-#
-#linear_cohorts <- c(
-#  "Primary: 68 week endpoint",
-#  "Subcohort of primary: Non-T2D",
-#  "Subcohort of primary: First prescribed semaglutide",
-#  "Subcohort of primary: 3 prescriptions in first 6 months",
-#  "With follow-up BMI around secondary endpoint--42 weeks",
-#  "With follow-up BMI around secondary endpoint--104 weeks"
-#)
-#expanded_linear <- purrr::imap_dfr(
-#  linear_models,
-#  ~ broom::tidy(.x, conf.int = TRUE) %>%
-#    mutate(
-#      cohort = linear_cohorts[as.numeric(.y)],
-#      outcome = "Percent change in BMI",
-#      model_type = "Linear"
-#    )
-#)
-
-
-logistic_models <- list(
-  "≥5% BMI reduction"  = logm68_5,
-  "≥10% BMI reduction" = logm68_10,
-  "≥15% BMI reduction" = logm68_15,
-  "≥20% BMI reduction" = logm68_20
+all_nonprimary_tests <- bind_rows(
+  linear_tests_for_adjustment,
+  logistic_tests_for_adjustment
 )
+
+all_nonprimary_tests <- all_nonprimary_tests %>%
+  mutate(
+    p.value.bonferroni = p.adjust(
+      p.value.raw,
+      method = "bonferroni"
+    ),
+    adjustment_method = "Bonferroni",
+    number_of_tests = n_tests,
+    adjusted_confidence_level = bonf_conf_level
+  )
+
+linear_p_adjustment <- all_nonprimary_tests %>%
+  filter(model_type == "Linear") %>%
+  select(
+    model,
+    p.value.bonferroni
+  )
+
+summary_table_final <- summary_table_final %>%
+  left_join(
+    linear_p_adjustment,
+    by = "model"
+  ) %>%
+  mutate(
+    p.value.reported = if_else(
+      multiplicity_adjusted,
+      p.value.bonferroni,
+      p.value
+    )
+  )
+
+
+summary_table_expanded <- purrr::imap_dfr(
+  models,
+  ~ tidy(.x, conf.int = TRUE) %>%
+    mutate(model = .y) %>%
+    select(
+      model,
+      term,
+      estimate,
+      std.error,
+      statistic,
+      p.value,
+      conf.low,
+      conf.high
+    )
+) %>% inner_join(model_cohort_df, by='model') %>%
+  filter(term!='cohort1') %>%
+  dplyr::union(
+    summary_table_final %>% mutate(p.value=p.value.reported) %>% 
+      select(model, term, estimate, std.error, statistic, p.value, conf.low, conf.high, cohort)
+  ) %>% arrange(model, term)
+
+summary_table_expanded %>% 
+  mutate(p.value=as.numeric(round(p.value, 8))) %>% 
+  output_tbl('analysis_summary_table_expanded')
+
+logistic_p_adjustment <- all_nonprimary_tests %>%
+  filter(model_type == "Logistic") %>%
+  select(
+    outcome,
+    p.value.bonferroni
+  )
+
+logistic_treatment <- logistic_treatment %>%
+  left_join(
+    logistic_p_adjustment,
+    by = "outcome"
+  ) %>%
+  mutate(
+    p.value.reported = p.value.bonferroni
+  )
 
 expanded_logistic <- purrr::imap_dfr(
   logistic_models,
@@ -1244,61 +1339,25 @@ expanded_logistic <- purrr::imap_dfr(
   }
 )
 
+
+
+summary_table_final<-matching_df %>% left_join(summary_table_final, by=c('cohorts'='cohort'))
+
+summary_table_final %>% 
+  mutate(p.value=as.numeric(round(p.value, 8))) %>% 
+  output_tbl('analysis_summary_table')
+
+
+
+
+
 analysis_summary_table_expanded <- 
   expanded_logistic %>% mutate(p.value=round(p.value, 8)) %>% 
 output_tbl("analysis_summary_table_expanded_logistic")
 
 
-#linear_treatment <- purrr::map_dfr(
-#  linear_models,
-#  get_marginal_results
-#)
-#
-#linear_treatment <- bind_cols(
-#  tibble(
-#    cohort = linear_cohorts,
-#    outcome = "Percent change in BMI"
-#  ),
-#  linear_treatment
-#)
-#
-#linear_coef <- expanded_linear %>%
-#  filter(term == "cohort1") %>%
-#  transmute(
-#    cohort,
-#    outcome,
-#    
-#    effect = estimate,
-#    effect_lcl = conf.low,
-#    effect_ucl = conf.high,
-#    
-#    p.value,
-#    std.error,
-#    
-#    effect_type = "Mean Difference",
-#    model_type = "Linear"
-#  )
-#
-#linear_treatment <- left_join(
-#  linear_treatment,
-#  linear_coef,
-#  by = c("cohort","outcome")
-#)
 
-logistic_treatment <- purrr::imap_dfr(
-  logistic_models,
-  \(mod, outcome_name){
-    
-    get_binary_results(mod) %>%
-      mutate(
-        cohort = "Primary: 68 week endpoint",
-        outcome = outcome_name,
-        effect_type = "Risk Difference",
-        model_type = "Logistic"
-      )
-    
-  }
-)
+
 
 analysis_summary_table_logistic <- logistic_treatment %>%
   left_join(
@@ -1306,457 +1365,160 @@ analysis_summary_table_logistic <- logistic_treatment %>%
     by = c("cohort" = "cohorts")
   ) %>% output_tbl('analysis_summary_table_logistic')
 
-#match_formula=as.formula('cohort~entry_age+sex_cat+eth_cat+
-#                         site+index_year+obesity_class+unscaled_concurrent_risk_quintile+
-#                         ip_util+op_util+ed_util+t2d_flag')
-#
-#m.out<-matchit(data=cohort_pre_match, formula=match_formula, method="nearest", verbose=TRUE, ratio=1)
-#
-#s.out<-summary(m.out)
-#matched_df <- match.data(m.out)
-#cohort_matched<-cohort_pre_match
-#cohort_matched$weights=m.out$weights
-#cohort_matched<-cohort_matched %>% filter(weights>0)
-#cohort_matched %>% mutate(batch=row_number()%%5) %>% output_tbl("cohort_matched_68", chunk.fields='batch')
-##library(cobalt)
-##bt <- bal.tab(m.out, 
-##              s.d.denom = "pooled",
-##              binary = "std",
-##              disp.means = TRUE)
-#
-#png('./results/matching_68.png', height=1200, width=1800, units='px')
-#
-#plot(s.out)
-##love.plot(bt, 
-##          stat = "mean.diffs",       # standardized mean differences (default)
-##          abs = TRUE,                 # absolute values of SMDs
-##          limits=c(0, 1),
-##          thresholds = c(m = .1, m2=0.1),     # draw vertical line at |SMD| = 0.1
-##          var.order = "unadjusted",   # order vars by pre-match imbalance
-##          binary = "std",             # standardize binary vars properly
-##           s.d.denom = "pooled",
-##          #un=TRUE,
-##          colors = c("grey", "blue")) # optional color scheme
-#dev.off()
-#
-#
-### exact on t2d
-#m.out_exact_t2d<-matchit(data=cohort_pre_match, formula=match_formula, method="nearest", exact='t2d_flag', verbose=TRUE, ratio=1)
-#s.out_exact_t2d<-summary(m.out_exact_t2d)
-#matched_df_exact_t2d <- match.data(m.out_exact_t2d)
-#cohort_matched_exact_t2d<-cohort_pre_match
-#cohort_matched_exact_t2d$weights=m.out_exact_t2d$weights
-#cohort_matched_exact_t2d<-cohort_matched_exact_t2d %>% filter(weights>0)
-##DBI::dbRemoveTable(req_env$db_src, dbplyr::in_schema('glp1_tte_v61', 'cohort_c_aim1_matched_stu_1275_rev'))
-#cohort_matched_exact_t2d %>% mutate(batch=row_number()%%5) %>% output_tbl("cohort_matched_exact_t2d_68", chunk.fields='batch')
-#png('./results/matching_68_exact_t2d.png', height=1200, width=1800, units='px')
-#plot(s.out_exact_t2d)
-#dev.off()
-### success!
-#
-### stratified by T2D
-### with T2D:
-#cohort_t2d<-cohort_pre_match %>% filter(t2d_flag==1L)
-#match_formula_wo_t2d<-as.formula('cohort~entry_age+sex_cat+eth_cat+unscaled_concurrent_risk_quintile+
-#                         site+index_year+obesity_class+
-#                         ip_util+op_util+ed_util')
-#m.out_strat_t2d<-matchit(data=cohort_t2d, formula=match_formula_wo_t2d, method="nearest", verbose=TRUE, ratio=1)
-#s.out_strat_t2d<-summary(m.out_strat_t2d)
-#matched_df_strat_t2d <- match.data(m.out_strat_t2d)
-#cohort_strat_t2d<-cohort_pre_match
-#cohort_strat_t2d$weights=m.out_strat_t2d$weights
-#cohort_strat_t2d<-cohort_strat_t2d %>% filter(weights>0)
-#cohort_strat_t2d %>% mutate(batch=row_number()%%5) %>% output_tbl("cohort_strat_t2d_68", chunk.fields='batch')
-#png('./results/matching_68_strat_t2d.png', height=1200, width=1800, units='px')
-#plot(s.out_strat_t2d)
-#dev.off()
-### no balance
-### with T2D:
-#cohort_non_t2d<-cohort_pre_match %>% filter(t2d_flag==0L)
-#m.out_strat_non_t2d<-matchit(data=cohort_non_t2d, formula=match_formula_wo_t2d, method="nearest", verbose=TRUE, ratio=1)
-#s.out_strat_non_t2d<-summary(m.out_strat_non_t2d)
-#matched_df_strat_non_t2d <- match.data(m.out_strat_non_t2d)
-#cohort_strat_non_t2d<-cohort_pre_match
-#cohort_strat_non_t2d$weights=m.out_strat_non_t2d$weights
-#cohort_strat_non_t2d<-cohort_strat_non_t2d %>% filter(weights>0)
-#cohort_strat_non_t2d %>% mutate(batch=row_number()%%5) %>% output_tbl("cohort_strat_non_t2d_68", chunk.fields='batch')
-#png('./results/matching_68_strat_non_t2d.png', height=1200, width=1800, units='px')
-#plot(s.out_strat_non_t2d)
-#dev.off()
-#
-### try maximal
-#match_formula_max=as.formula('cohort~entry_age+sex_cat+eth_cat+
-#                         site+index_year_quarter+obesity_class+unscaled_concurrent_risk_quintile+
-#                         ip_util+op_util+ed_util+t2d_flag+insurance_class+gi_util+nutrition_util+
-#                             endocrinology_util+hypertension_flag+prediabetes_flag+dyslipidemia_flag+
-#                             nafld_flag+osa_flag+pcos_flag+depression_flag+anxiety_flag+
-#                             eating_disorder_flag+other_obesity_drugs_flag+
-#                             metformin_flag+other_glucose_lowering_agents_flag+antihypertensives_flag+systemic_corticosteroids_flag')
-#m.out_max<-matchit(data=cohort_pre_match, formula=match_formula_max, method="nearest", verbose=TRUE, ratio=1)
-#s.out_max<-summary(m.out_max)
-#matched_df_max <- match.data(m.out_max)
-#cohort_max<-cohort_pre_match
-#cohort_max$weights=m.out_max$weights
-#cohort_max<-cohort_max %>% filter(weights>0)
-#cohort_max %>% mutate(batch=row_number()%%5) %>% output_tbl("cohort_max_68", chunk.fields='batch')
-#png('./results/matching_68_max.png', height=1200, width=1800, units='px')
-#plot(s.out_max)
-#dev.off()
-#
-#m.out_max_exact_t2d<-matchit(data=cohort_pre_match, formula=match_formula_max, method="nearest", exact='t2d_flag', verbose=TRUE, ratio=1)
-#s.out_max_exact_t2d<-summary(m.out_max_exact_t2d)
-#matched_df_max_exact_t2d <- match.data(m.out_max_exact_t2d)
-#cohort_max_exact_t2d<-cohort_pre_match
-#cohort_max_exact_t2d$weights=m.out_max_exact_t2d$weights
-#cohort_max_exact_t2d<-cohort_max_exact_t2d %>% filter(weights>0)
-#cohort_max_exact_t2d %>% mutate(batch=row_number()%%5) %>% output_tbl("cohort_max_exact_t2d_68", chunk.fields='batch')
-#png('./results/matching_68_max_exact_t2d.png', height=1200, width=1800, units='px')
-#plot(s.out_max_exact_t2d)
-#dev.off()
-#
-### try maximal without metformin
-#match_formula_max_no_metformin=as.formula('cohort~entry_age+sex_cat+eth_cat+
-#                         site+index_year_quarter+obesity_class+unscaled_concurrent_risk_quintile+
-#                         ip_util+op_util+ed_util+t2d_flag+insurance_class+gi_util+nutrition_util+
-#                             endocrinology_util+hypertension_flag+prediabetes_flag+dyslipidemia_flag+
-#                             nafld_flag+osa_flag+pcos_flag+depression_flag+anxiety_flag+
-#                             eating_disorder_flag+other_obesity_drugs_flag+
-#                             other_glucose_lowering_agents_flag+antihypertensives_flag+systemic_corticosteroids_flag')
-#
-#m.out_max_no_metformin_exact_t2d<-matchit(data=cohort_pre_match, formula=match_formula_max_no_metformin, method="nearest", exact='t2d_flag', verbose=TRUE, ratio=1)
-#s.out_max_no_metformin_exact_t2d<-summary(m.out_max_no_metformin_exact_t2d)
-#matched_df_max_no_metformin_exact_t2d <- match.data(m.out_max_no_metformin_exact_t2d)
-#cohort_max_no_metformin_exact_t2d<-cohort_pre_match
-#cohort_max_no_metformin_exact_t2d$weights=m.out_max_no_metformin_exact_t2d$weights
-#cohort_max_no_metformin_exact_t2d<-cohort_max_no_metformin_exact_t2d %>% filter(weights>0)
-#cohort_max_no_metformin_exact_t2d %>% mutate(batch=row_number()%%5) %>% output_tbl("cohort_max_no_metformin_exact_t2d_68", chunk.fields='batch')
-#png('./results/matching_68_max_no_metformin_exact_t2d.png', height=1200, width=1800, units='px')
-#plot(s.out_max_no_metformin_exact_t2d)
-#dev.off()
-#
-#
-#
-#
-#match_formula_med=as.formula('cohort~entry_age+sex_cat+eth_cat+
-#                         site+index_year_quarter+obesity_class+unscaled_concurrent_risk_quintile+
-#                         ip_util+op_util+ed_util+t2d_flag+insurance_class+gi_util+nutrition_util+
-#                             endocrinology_util+hypertension_flag+prediabetes_flag+dyslipidemia_flag+
-#                             nafld_flag+osa_flag+pcos_flag+depression_flag+anxiety_flag+
-#                             eating_disorder_flag')
-#m.out_med<-matchit(data=cohort_pre_match, formula=match_formula_med, method="nearest", verbose=TRUE, ratio=1)
-#s.out_med<-summary(m.out_med)
-#matched_df_med <- match.data(m.out_med)
-#cohort_med<-cohort_pre_match
-#cohort_med$weights=m.out_med$weights
-#cohort_med<-cohort_med %>% filter(weights>0)
-#cohort_med %>% mutate(batch=row_number()%%5) %>% output_tbl("cohort_med_68", chunk.fields='batch')
-#png('./results/matching_68_med.png', height=1200, width=1800, units='px')
-#plot(s.out_med)
-#dev.off()
-#
-#
-#m.out_med2<-matchit(data=cohort_pre_match, formula=match_formula_med, method="nearest", verbose=TRUE, ratio=2)
-#s.out_med2<-summary(m.out_med2)
-### no good--lose balance
-#
-#
-#
-#m.out_med_exact_t2d<-matchit(data=cohort_pre_match, formula=match_formula_med, method="nearest", exact='t2d_flag', verbose=TRUE, ratio=1)
-#s.out_med_exact_t2d<-summary(m.out_med_exact_t2d)
-#matched_df_med_exact_t2d <- match.data(m.out_med_exact_t2d)
-#cohort_med_exact_t2d<-cohort_pre_match
-#cohort_med_exact_t2d$weights=m.out_med_exact_t2d$weights
-#cohort_med_exact_t2d<-cohort_med_exact_t2d %>% filter(weights>0)
-#cohort_med_exact_t2d %>% mutate(batch=row_number()%%5) %>% output_tbl("cohort_med_exact_t2d_68", chunk.fields='batch')
-#png('./results/matching_68_med_exact_t2d.png', height=1200, width=1800, units='px')
-#plot(s.out_med_exact_t2d)
-#dev.off()
-#
-#m.out_med_exact_t2d_bmi<-matchit(data=cohort_pre_match, formula=match_formula_med, method="nearest", exact=c('t2d_flag', 'obesity_class'), verbose=TRUE, ratio=1)
-#s.out_med_exact_t2d_bmi<-summary(m.out_med_exact_t2d_bmi)
-#cohort_med_exact_t2d_bmi<-cohort_pre_match
-#cohort_med_exact_t2d_bmi$weights=m.out_med_exact_t2d_bmi$weights
-#cohort_med_exact_t2d_bmi<-cohort_med_exact_t2d_bmi %>% filter(weights>0)
-#cohort_med_exact_t2d_bmi %>% mutate(batch=row_number()%%5) %>% output_tbl("cohort_med_exact_t2d_bmi_68", chunk.fields='batch')
-#png('./results/matching_68_med_exact_t2d_bmi.png', height=1200, width=1800, units='px')
-#plot(s.out_med_exact_t2d)
-#dev.off()
-### no good-34 treated patients dropped
-###########################
-
-
-
-
-## old cohort 68 code before creating function
-
-
-###### Identifiers and demographics
-# Index year and index quarter
-# age category (each year its own category for now)
-# race/ethnicity
-# insurance type
-
-
-
-
-
-
-
-# 
-# 
-# cohort_demo_68<-results_tbl('cohort_68') %>%
-#   mutate(
-#     index_year = sql("year(cohort_entry_date)"),
-#     index_quarter = sql("quarter(cohort_entry_date)"),
-#     index_year_quarter = sql(
-#       "concat(cast(year(cohort_entry_date) as varchar), '-Q', cast(quarter(cohort_entry_date) as varchar))"
-#     )
-#   ) %>% select(-sex_cat, -age_years) %>%
-#   join_cohort_demo() %>%
-#   get_insurance() %>% output_tbl('cohort_demo_68')
-# 
-# #### baseline obesity severity
-# cohort_cat_obesity<-results_tbl('cohort_demo_68') %>%
-#   mutate(obesity_class=case_when(
-#     baseline_bmi<1.2*baseline_p95~"<120% of 95th",
-#     baseline_bmi<1.4*baseline_p95~"<140% of 95th",
-#     baseline_bmi<1.6*baseline_p95~"<160% of 95th",
-#     TRUE~">=160% of 95th"
-#   )) %>%
-#   mutate(perc_of_p95=100*baseline_bmi/baseline_p95) %>% 
-#   mutate(days_from_baseline_bmi_to_index=date_diff('day', cohort_entry_date, baseline_bmi_date)) %>%
-#   output_tbl('cohort_cat_obesity_68')
-# 
-# ##### utilization
-# ## outpatient/inpatient/ed counts and categories
-# cohort_util<-results_tbl('cohort_cat_obesity_68') %>%
-#   get_util %>%
-#   mutate(op_count=as.integer(op_count), ip_count=as.integer(ip_count), ed_count=as.integer(ed_count)) %>% 
-#   get_specialty_util() %>% 
-#   output_tbl('cohort_util_68')
-# 
-# 
-# #### Comordbities
-# 
-# ## hypertension X
-# ## dyslipidemia X
-# ## nafld X
-# ## elevated ALT history?? for now skip
-# ## OSA X
-# ## PCOS X
-# ## depression X 
-# ## anxiety X
-# ## eating disorder history X
-# 
-# cohort_cond_history<-make_dx_history_flag(
-#   cohort=results_tbl('cohort_util_68'),
-#   codeset=load_codeset('dx_hypertension'),
-#   flag_colname='hypertension_flag',
-#   days_before=365L
-# ) %>%
-#   make_dx_history_flag(
-#     cohort=.,
-#     codeset=load_codeset('dx_ckd'),
-#     flag_colname='ckd_flag',
-#     days_before=365L
-#   ) %>% 
-#   make_dx_history_flag(
-#     cohort=.,
-#     codeset=load_codeset('dx_dyslipidemia'),
-#     flag_colname='dyslipidemia_flag',
-#     days_before=365L
-#   ) %>% 
-#   make_dx_history_flag(
-#     cohort=.,
-#     codeset=load_codeset('dx_nafld'),
-#     flag_colname='nafld_flag',
-#     days_before=365L
-#   ) %>%
-#   make_dx_history_flag(
-#     cohort=.,
-#     codeset=load_codeset('dx_osa'),
-#     flag_colname='osa_flag',
-#     days_before=365L
-#   ) %>%
-#   make_dx_history_flag(
-#     cohort=.,
-#     codeset=load_codeset('dx_pos'),
-#     flag_colname='pcos_flag',
-#     days_before=365L
-#   ) %>%
-#   make_dx_history_flag(
-#     cohort=.,
-#     codeset=load_codeset('dx_depression'),
-#     flag_colname='depression_flag',
-#     days_before=365L
-#   ) %>%
-#   make_dx_history_flag(
-#     cohort=.,
-#     codeset=load_codeset('dx_anxiety'),
-#     flag_colname='anxiety_flag',
-#     days_before=365L
-#   ) %>%
-#   make_dx_history_flag(
-#     cohort=.,
-#     codeset=load_codeset('dx_eating_disorder'),
-#     flag_colname='eating_disorder_flag',
-#     days_before=365L
-#   ) %>%
-#   output_tbl('cohort_cond_history_68')
-# 
-# ## CKD [SKIP FOR NOW]
-# 
-# ## ACG_DXPM score and quintile (come back to this--make output for Qiwei)
-# acgs_all<-results_tbl('acg_output_cohort_68')
-# cohort_acg_output<-results_tbl('cohort_cond_history_68') %>%
-#   left_join(acgs_all %>% select(patient_id, unscaled_concurrent_risk), by=c('person_id'='patient_id')) %>%
-#   mutate(unscaled_concurrent_risk=as.numeric(unscaled_concurrent_risk)) %>% 
-#   output_tbl('cohort_unscaled_concurrent_risk_68')
-# ## come back to this
-# #
-# #
-# acgs_full_distribution<-tbl(config('db_src'), sql("select * from postgres_v61.acg.acg")) #%>%
-# #
-# #DBI::dbRemoveTable(req_env$db_src, dbplyr::in_schema('glp1_tte_v61', 'percentiles_by_year_rev'))
-# #
-# acgs_dist_query<- "CREATE TABLE rapid_research_glp1_v61.percentiles_by_year AS
-#     WITH pct AS (
-#       SELECT
-#         acg_cohort_year,
-#         transform(SEQUENCE(0, 1000, 1), i -> CAST(i AS DOUBLE) / 1000.0) AS probs,
-#         approx_percentile(
-#           unscaled_concurrent_risk,
-#           transform(SEQUENCE(0, 1000, 1), i -> CAST(i AS DOUBLE) / 1000.0)
-#         ) AS quantiles
-#       FROM postgres_v61.acg.acg
-#       where acg_code!='5200'
-#       GROUP BY acg_cohort_year
-#     )
-#     SELECT
-#       acg_cohort_year,
-#       prob,
-#       quantile
-#     FROM pct
-#     CROSS JOIN UNNEST(probs, quantiles) AS t(prob, quantile)"
-# 
-# test_query<-"SELECT transform(SEQUENCE(0, 10, 1), i -> i / 10.0) AS probs"
-# 
-# tbl(config('db_src'), sql(test_query))
-# 
-# DBI::dbExecute(config('db_src'), sql(acgs_dist_query))
-# #DBI::dbRemoveTable(req_env$db_src, dbplyr::in_schema('glp1_tte_v61', 'cohort_aim1_unscaled_concurrent_risk_percentile_temp_stu_1275_rev'))
-# #DBI::dbRemoveTable(req_env$db_src, dbplyr::in_schema('glp1_tte_v61', 'cohort_aim1_unscaled_concurrent_risk_percentile_stu_1275_rev'))
-# ##
-# percentiles_tbl<-results_tbl('percentiles_by_year', results_tag=FALSE)
-# sample_tbl<-results_tbl('cohort_unscaled_concurrent_risk_68') %>% 
-#   select(person_id, year=index_year, unscaled_concurrent_risk) %>% 
-#   inner_join(percentiles_tbl, by=c('year'='acg_cohort_year')) %>%
-#   mutate(abs_diff=abs(unscaled_concurrent_risk-quantile)) %>%
-#   group_by(person_id) %>%
-#   slice_min(abs_diff, with_ties=FALSE) %>% ungroup %>% 
-#   rename(unscaled_concurrent_risk_percentile=prob) %>%
-#   select(-quantile, -abs_diff, -year) %>%
-#   output_tbl('cohort_unscaled_concurrent_risk_percentile_temp_68')
-# #
-# results_tbl('cohort_unscaled_concurrent_risk_68')  %>%
-#   left_join(results_tbl('cohort_unscaled_concurrent_risk_percentile_temp_68'), by='person_id') %>%
-#   mutate(unscaled_concurrent_risk_quintile=case_when(
-#     unscaled_concurrent_risk_percentile<0.2~"Q1",
-#     unscaled_concurrent_risk_percentile<0.4~"Q2",
-#     unscaled_concurrent_risk_percentile<0.6~"Q3",
-#     unscaled_concurrent_risk_percentile<0.8~"Q4",
-#     TRUE~"Q5"
-#   )) %>% 
-#   output_tbl('cohort_unscaled_concurrent_risk_percentile_68')
-# 
-# 
-# ## code remaining variables
-# ## get ACG X
-# ## define maximal set:
-# ## everything in minimal set plus
-# ## replace index year by index year+quarter,
-# ## insurance, specialty utilization, prediabetes, hypertension, dyslipidemia, NAFLT
-# ## OSA, PCOS, depression, anxiety, CKD [skip for now], history of eating disorders,
-# ## prior antiobesity medications, metformin, insulin, other glucose lowering agents,
-# ## antihypertensives, lipid lowering, systemic corticosteroids, 
-# ## try few more options
-# 
-# 
-# ### MEdication history
-# ## prior other obesity medications
-# ## metformin (if not present already)
-# ## insulin
-# ## other glucose lowering agents: sglt2, dpp4, sulfonyluria, tzd
-# ## antihypertensive medications
-# ## lipid lowering medications
-# ## systemic corticosteroids
-# 
-# antihypertensives=read.csv('./specs/rx_antihypertensives_combined.csv') %>% mutate(batch=row_number()%%100) %>% 
-#   output_tbl('antihypertensives', chunk.fields='batch')
-# systemic_corticosteroids=read.csv('./specs/rx_systemic_steroids.csv') %>% mutate(batch=row_number()%%100) %>% 
-#   output_tbl('systemic_corticosteroids', chunk.fields='batch')
-# other_glucose_lowering=read.csv('./specs/rx_glucose_lowering.csv') %>% mutate(batch=row_number()%%100) %>% 
-#   output_tbl('other_glucose_lowering', chunk.fields='batch')
-# cohort_drug_history<-make_drug_history_flag(
-#   cohort=results_tbl('cohort_unscaled_concurrent_risk_percentile_68') %>% select(-metformin_flag),
-#   codeset=load_codeset('obesity_drug_codes'),
-#   flag_colname='other_obesity_drugs_flag',
-#   days_before=365L
-# ) %>%
-#   make_drug_history_flag(
-#     cohort=.,
-#     codeset=results_tbl('metformin_codeset_temp'),
-#     flag_colname='metformin_flag',
-#     days_before=365L
-#   ) %>%
-#   make_drug_history_flag(
-#     cohort=.,
-#     codeset=load_codeset('insulin'),
-#     flag_colname='insulin_flag',
-#     days_before=365L
-#   ) %>%
-#   make_drug_history_flag(
-#     cohort=.,
-#     codeset=other_glucose_lowering,
-#     flag_colname='other_glucose_lowering_agents_flag',
-#     days_before=365L
-#   ) %>%
-#   make_drug_history_flag(
-#     cohort=.,
-#     codeset=antihypertensives,
-#     flag_colname='antihypertensives_flag',
-#     days_before=365L
-#   ) %>%
-#   #  make_drug_history_flag(
-#   #    cohort=.,
-#   #    codeset=load_codeset('lipid_lowering'),
-#   #    flag_colname='lipid_lowering_flag',
-#   #    days_before=365L
-#   #  ) %>%
-#   make_drug_history_flag(
-#     cohort=.,
-#     codeset=systemic_corticosteroids,
-#     flag_colname='systemic_corticosteroids_flag',
-#     days_before=365L
-#   ) %>%
-#   output_tbl('cohort_drug_history_68')
-# 
-# # still need lipid lowering agents
-# 
-# 
-# ### experiment with matching.
-# ## minimal set of covariates: age (year as factor), sex, race/ethnicity,
-# ### site, year of cohort entry, baseline BMI severity, op/ip/ed util, T2D
-# 
-# ## everything in minimal set plus
-# ## replace index year by index year+quarter,
-# ## insurance, specialty utilization, prediabetes, hypertension, dyslipidemia, NAFLT
-# ## OSA, PCOS, depression, anxiety, CKD [skip for now], history of eating disorders,
-# ## prior antiobesity medications, metformin, insulin, other glucose lowering agents,
-# ## antihypertensives, lipid lowering, systemic corticosteroids, 
-
 
 
 ## investigate specialty visits in year following, primary cohort only
 cohort_post_util<-get_specialty_util_post(results_tbl('cohort_matched_68'))
 cohort_post_util %>% output_tbl("cohort_matched_68_post_util")
+
+
+
+
+
+### sensitivity analyses
+# matched but unadjusted
+cohort_68=results_tbl("cohort_matched_68") %>% collect %>% 
+  mutate(prediabetes_flag=as.integer(prediabetes_flag)) %>% prepare_model_data()
+lm_unadjusted<-cohort_68 %>% filter(weights!=0) %>% mutate(bmi_ep68wk_w12wk=as.numeric(bmi_ep68wk_w12wk), baseline_bmi=as.numeric(baseline_bmi)) %>%  mutate(bmi_diff=(bmi_ep68wk_w12wk-baseline_bmi)/baseline_bmi) %>% 
+  lm(formula=as.formula('bmi_diff~cohort'))
+# unmatched:
+cohort_unmatched<-results_tbl('cohort_drug_history_68') %>% collect %>% 
+  mutate(prediabetes_flag=as.integer(prediabetes_flag))  %>%
+  mutate(cohort=case_when(cohort=='treated'~"1",
+                          TRUE~"0")) %>% 
+  prepare_model_data()
+  
+# models
+# unadjusted
+lm_unadjusted<-cohort_68 %>% filter(weights!=0) %>% mutate(bmi_ep68wk_w12wk=as.numeric(bmi_ep68wk_w12wk), baseline_bmi=as.numeric(baseline_bmi)) %>%  mutate(bmi_diff=(bmi_ep68wk_w12wk-baseline_bmi)/baseline_bmi) %>% 
+  lm(formula=as.formula('bmi_diff~cohort'))
+
+
+# unmatched and unadjusted
+lm_unmatched_unadjusted<-cohort_unmatched %>% mutate(bmi_ep68wk_w12wk=as.numeric(bmi_ep68wk_w12wk), baseline_bmi=as.numeric(baseline_bmi)) %>%  mutate(bmi_diff=(bmi_ep68wk_w12wk-baseline_bmi)/baseline_bmi) %>% 
+  lm(formula=as.formula('bmi_diff~cohort'))
+
+# matched on everything and adjusted
+match_formula_max=as.formula('cohort~entry_age+sex_cat+eth_cat+
+                         site+index_year_quarter+obesity_class+unscaled_concurrent_risk_quintile+
+                         ip_util+op_util+ed_util+t2d_flag+insurance_class+gi_util+nutrition_util+
+                             endocrinology_util+hypertension_flag+prediabetes_flag+ckd_flag+dyslipidemia_flag+
+                             nafld_flag+osa_flag+pcos_flag+depression_flag+anxiety_flag+
+                             eating_disorder_flag+other_obesity_drugs_flag+
+                             metformin_flag+other_glucose_lowering_agents_flag+antihypertensives_flag+systemic_corticosteroids_flag')
+cohort_pre_match_68<-results_tbl('cohort_drug_history_68') %>% collect %>% 
+  mutate(index_year=as.factor(index_year)) %>% 
+  mutate(cohort=case_when(
+    cohort=='treated'~1L, 
+    TRUE~0L
+  )) %>%
+  mutate(cohort=as.factor(cohort)) %>% 
+  mutate(obesity_class=as.factor(obesity_class)) %>% 
+  mutate(sex_cat=as.factor(sex_cat)) %>% 
+  mutate(eth_cat=as.factor(eth_cat)) %>% 
+  mutate(site=as.factor(site)) %>%
+  mutate(op_util=as.factor(op_util), ip_util=as.factor(ip_util), ed_util=as.factor(ed_util)) %>%
+  mutate(t2d_flag=as.factor(t2d_flag)) %>% 
+  mutate(unscaled_concurrent_risk_quintile=as.factor(unscaled_concurrent_risk_quintile)) %>% 
+  mutate(entry_age=as.factor(entry_age)) %>%   
+  mutate(insurance_class=as.factor(insurance_class)) %>%   
+  mutate(index_year_quarter=as.factor(index_year_quarter)) %>%   
+  mutate(gi_util=as.factor(gi_util)) %>%   
+  mutate(nutrition_util=as.factor(nutrition_util)) %>%   
+  mutate(endocrinology_util=as.factor(endocrinology_util)) %>%   
+  mutate(hypertension_flag=as.factor(hypertension_flag)) %>%   
+  mutate(prediabetes_flag=as.factor(prediabetes_flag)) %>%   
+  mutate(dyslipidemia_flag=as.factor(dyslipidemia_flag)) %>%   
+  mutate(nafld_flag=as.factor(nafld_flag)) %>%   
+  mutate(ckd_flag=as.factor(ckd_flag)) %>%   
+  mutate(osa_flag=as.factor(osa_flag)) %>%   
+  mutate(pcos_flag=as.factor(pcos_flag)) %>%   
+  mutate(depression_flag=as.factor(depression_flag)) %>%   
+  mutate(anxiety_flag=as.factor(anxiety_flag)) %>%   
+  mutate(eating_disorder_flag=as.factor(eating_disorder_flag)) %>%   
+  mutate(other_obesity_drugs_flag=as.factor(other_obesity_drugs_flag)) %>%   
+  mutate(metformin_flag=as.factor(metformin_flag)) %>%   
+  mutate(other_glucose_lowering_agents_flag=as.factor(other_glucose_lowering_agents_flag)) %>%   
+  mutate(antihypertensives_flag=as.factor(antihypertensives_flag)) %>%   
+  mutate(systemic_corticosteroids_flag=as.factor(systemic_corticosteroids_flag))   
+require(MatchIt)
+m.out_max<-matchit(data=cohort_pre_match_68, formula=match_formula_max, method="nearest", exact='t2d_flag', verbose=TRUE, ratio=1)
+s.out_max<-summary(m.out_max)
+cohort_matched_max<-cohort_pre_match_68
+cohort_matched_max$weights=m.out_max$weights
+cohort_matched_max<-cohort_matched_max %>% filter(weights>0)
+cohort_matched_max %>% mutate(batch=row_number()%%5) %>% output_tbl("cohort_matched_max", chunk.fields='batch')
+png('./results/matching_max.png', height=1200, width=1800, units='px')
+plot(s.out_max)
+dev.off()
+lm_formula_max<-as.formula('bmi_diff~cohort+entry_age+sex_cat+eth_cat+
+                         site+index_year_quarter+obesity_class+unscaled_concurrent_risk_quintile+
+                         ip_util+op_util+ed_util+t2d_flag+insurance_class+gi_util+nutrition_util+
+                             endocrinology_util+hypertension_flag+prediabetes_flag+ckd_flag+dyslipidemia_flag+
+                             nafld_flag+osa_flag+pcos_flag+depression_flag+anxiety_flag+
+                             eating_disorder_flag+other_obesity_drugs_flag+
+                             metformin_flag+other_glucose_lowering_agents_flag+antihypertensives_flag+systemic_corticosteroids_flag')
+cohort_max=results_tbl("cohort_matched_max") %>% collect %>% 
+  mutate(prediabetes_flag=as.integer(prediabetes_flag)) %>% prepare_model_data()
+lm_max<-cohort_matched_max %>% filter(weights!=0) %>% mutate(bmi_ep68wk_w12wk=as.numeric(bmi_ep68wk_w12wk), baseline_bmi=as.numeric(baseline_bmi)) %>%  mutate(bmi_diff=(bmi_ep68wk_w12wk-baseline_bmi)/baseline_bmi) %>% 
+  lm(formula=lm_formula_max)
+
+sensitivity_models<-list(lm_unadjusted, lm_unmatched_unadjusted, lm_max)
+model_cohort_df_sens<-data.frame(model=seq(1, 3, 1),
+                            cohort=c('Matched cohort, unadjusted', 
+                                     'Unmatched and unadjusted', 
+                                     'Matched on maximal set of covariates'))
+
+summary_table_treatment_sens <- purrr::imap_dfr(
+  sensitivity_models,
+  \(mod, model_number) {
+
+    ci_level <- 0.95
+    
+    broom::tidy(
+      mod,
+      conf.int = TRUE,
+      conf.level = ci_level
+    ) %>%
+      mutate(
+        model = model_number,
+        confidence_level = ci_level,
+        multiplicity_adjusted = 0L
+      ) %>%
+      select(
+        model,
+        term,
+        estimate,
+        std.error,
+        statistic,
+        p.value,
+        conf.low,
+        conf.high,
+        confidence_level,
+        multiplicity_adjusted
+      )
+  }
+) %>%
+  inner_join(
+    model_cohort_df_sens,
+    by = "model"
+  ) %>% filter(term=='cohort1')
+
+summary_table_sens<-summary_table_treatment_sens
+require(marginaleffects)
+get_marginal<-function(model, cohort_level, coef){
+  avg_predictions(
+    model,
+    variables = "cohort",
+    conf_level = 0.95
+  ) %>% filter(cohort==!!cohort_level) %>% pull(!!coef)
+}
+
+summary_table_sens$mean_cohort_0<-sapply(sensitivity_models, get_marginal, cohort_level=0, coef='estimate')
+summary_table_sens$CI_low_cohort_0<-sapply(sensitivity_models, get_marginal, cohort_level=0, coef='conf.low')
+summary_table_sens$CI_high_cohort_0<-sapply(sensitivity_models, get_marginal, cohort_level=0, coef='conf.high')
+summary_table_sens$mean_cohort_1<-sapply(sensitivity_models, get_marginal, cohort_level=1, coef='estimate')
+summary_table_sens$CI_low_cohort_1<-sapply(sensitivity_models, get_marginal, cohort_level=1, coef='conf.low')
+summary_table_sens$CI_high_cohort_1<-sapply(sensitivity_models, get_marginal, cohort_level=1, coef='conf.high')
+
+summary_table_sens %>% output_tbl('summary_table_treatment_sens')

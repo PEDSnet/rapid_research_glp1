@@ -1,0 +1,7800 @@
+---
+title: "Rapid Research Workgroup GLP-1 RA study: tables and figures v1 (7/30/2026)"
+output:
+  html_document:
+    df_print: paged
+    toc: yes
+    toc_collapsed: yes
+    toc_float: yes
+---
+
+```{r include=FALSE}
+# Default taken from R notebook behavior: when knitting, wd will always be location of notebook
+base_dir <- '..'
+Sys.setenv(PEDSNET_SKIP_REQUEST_EXECUTION=1)
+require(DBI)
+require(tidyverse)
+require(srcr)
+require(stringr)
+try(source('../setup.R')) # May not be able to make db connection
+options(scipen=999)
+
+
+require(tibble)
+require(knitr)
+require(kableExtra)
+require(readr)
+require(UpSetR)
+require(tableone)
+
+wrap_capitalize_3 <- function(x) {
+  sapply(x, function(txt) {
+    if (is.na(txt)) return(NA_character_)
+    
+    words <- strsplit(txt, "\\s+")[[1]]
+    if (length(words) == 0) return(txt)
+    
+    # Capitalize first word only
+    words[1] <- tools::toTitleCase(words[1])
+    
+    # Insert newline after every 3 words
+    groups <- split(words, ceiling(seq_along(words) / 3))
+    paste(sapply(groups, paste, collapse = " "), collapse = "\n")
+  }, USE.NAMES = FALSE)
+}
+
+
+prettify_kable <- function(data) {
+  data %>% kable(digits = 4, format.args = list(big.mark = ',')) %>%
+    kable_styling(bootstrap_options = c("striped", "hover")) #%>%
+    #column_spec(2, bold = T, border_right = T)
+}
+
+mround<-function(x, factor=100){
+  round(factor*x, 2)
+}
+cest<-function(estimate, conf.low, conf.high, factor=100){
+  if (factor==100){
+    return (paste0(mround(estimate, factor), "% ", "(", mround(conf.low, factor), "%, ", mround(conf.high, factor), "%)"))
+  }
+  if(factor==1L){
+    return (paste0(mround(estimate, factor), " (", mround(conf.low, factor), ", ", mround(conf.high, factor), ")"))
+  }
+  
+}
+
+
+
+wrap_capitalize_3 <- function(x) {
+  sapply(x, function(txt) {
+    if (is.na(txt)) return(NA_character_)
+    
+    words <- strsplit(txt, "\\s+")[[1]]
+    if (length(words) == 0) return(txt)
+    
+    # Capitalize first word only
+    words[1] <- tools::toTitleCase(words[1])
+    
+    # Insert newline after every 3 words
+    groups <- split(words, ceiling(seq_along(words) / 3))
+    paste(sapply(groups, paste, collapse = " "), collapse = "\n")
+  }, USE.NAMES = FALSE)
+}
+
+
+
+mask_site<-function(site){
+  site=tolower(as.character(site))
+  new_site=case_when(
+    site=="nationwide"~"A",
+    site=="cchmc"~"B",
+    site=="stanford"~"C",
+    site=="lurie"~"D",
+    site=="texas"~"E",
+    site=="seattle"~"F",
+    site=="chop"~"G",
+    site=="national"~"H",
+    site=="colorado"~"I",
+    site=="nemours"~"J"
+  )
+}
+
+```
+
+# Main tables and figures
+
+## Table 1: Cohort characteristics (primary analysis; matched)
+
+```{r echo=FALSE, warning=FALSE, message=FALSE}
+
+cohort_tbl<-results_tbl('cohort_matched_68') %>% collect %>% mutate(site=mask_site(site))
+flag_vars <- grep("_flag$", names(cohort_tbl), value = TRUE)
+cohort_tbl<- cohort_tbl %>% 
+  mutate(across(ends_with("_flag"), as.factor)) %>% 
+#    mutate(    across(      all_of(flag_vars),      ~ factor(.x, levels = c("0", "1"), labels = c("No", "Yes"))    )  ) %>% 
+  mutate(cohort=case_when(cohort==1~"Treated", TRUE~"Untreated"), age_years=as.integer(entry_age), 
+         baseline_bmi=as.numeric(baseline_bmi), baseline_bmi_percentile=as.numeric(baseline_bmi_percentile), baseline_bmi_z=as.numeric(baseline_bmi_z), index_year=as.character(index_year)) %>%
+  mutate(drug_type=case_when(is.na(drug_type)~'Untreated', TRUE~drug_type))  %>%
+  mutate(drug_type=str_to_title(drug_type)) %>%
+  mutate(insurance_class=str_to_title(insurance_class))
+
+
+
+var_label_list <- list(
+  age_years = "Age at cohort entrance",
+  sex_cat = "Sex",
+  eth_cat = "Race/ethnicity",
+  site = "Institution",
+  index_year="Year of cohort entry",
+  drug_type="GLP-1 at earliest prescription",
+  baseline_bmi="Baseline BMI",
+  baseline_bmi_percentile="Baseline BMI Percentile",
+  baseline_bmi_z="Baseline BMI z score",
+  obesity_class="Obesity class",
+  insurance_class="Insurance status",
+  op_util="Number of outpatient visits in year prior (categorical)",
+  op_count="Number of outpatient visits in year prior",
+  ip_util="Number of inpatient visits in year prior (categorical)",
+  ip_count="Number of inpatient visits in year prior",
+  ed_util="Number of ED visits in year prior (categorical)",
+  ed_count="Number of ed visits in year prior",
+  endocrinology_util="Number of endocrinology provider visits in year prior (categorical)",
+  gi_util="Number of GI provider visits in year prior (categorical)",
+  nutrition_util="Number of nutritionist provider visits in year prior (categorical)",
+  t2d_flag="History of T2D",
+  prediabetes_flag="History of prediabetes",
+  hypertension_flag="History of hypertension",
+  dyslipidemia_flag="History of dyslipidemia",
+  nafld_flag="History of NAFLD",
+  osa_flag="History of obstructive sleep apnea",
+  ckd_flag="History of chronic kidney disease",
+  pcos_flag="History of PCOS",
+  depression_flag="History of depression",
+  anxiety_flag="History of anxiety",
+  eating_disorder_flag="History of eating disorder",
+  unscaled_concurrent_risk_quintile="Unscaled concurrent risk quintile",
+  metformin_flag="Metformin prescription in year prior",
+  insulin_flag="Insulin prescription in year prior",
+  other_glucose_lowering_agents_flag="Other glucose lowering agents prescription in year prior",
+  other_obesity_drugs_flag="Other obesity drugs prescription in year prior",
+  antihypertensives_flag="Antihypertensives prescription in year prior",
+  systemic_corticosteroids_flag="Systemic corticosteroids prescription in year prior"
+  )
+labelled::var_label(cohort_tbl) <- var_label_list
+
+vars <- c(  names(var_label_list))
+tableone_input <- CreateTableOne(vars = vars, strata = "cohort", data = cohort_tbl, addOverall=TRUE, test = FALSE)
+
+
+print(tableone_input, nonnormal = c("index_year", 'baseline_bmi', 'baseline_bmi_percentile', 'baseline_z'), smd = TRUE, printToggle = FALSE, varLabels=TRUE, showAllLevels = FALSE, formatOptions = list(big.mark = ",", scientific=FALSE)) %>%
+  prettify_kable()
+```
+
+## Figure 1: Percent change in BMI from baseline
+
+```{r echo=FALSE, warning=FALSE, message=FALSE, fig.width=14, fig.height=6}
+
+library(dplyr)
+library(forestplot)
+library(grid)
+
+#df<-results_tbl('analysis_summary_table') %>% collect %>% 
+#  select(-model, -std.error, -statistic, -p.value) %>%
+#  mutate(term=case_when(is.na(term)~"", TRUE~term)) %>%
+#  mutate("Treatment effect"=case_when(
+#    is.na(estimate)~"",
+#    TRUE~cest(estimate, conf.low, conf.high))) %>%
+#  mutate("Adjusted mean untreated"=case_when(
+#           is.na(estimate)~"",
+#           TRUE~cest(mean_cohort_0, ci_low_cohort_0, ci_high_cohort_0))) %>% 
+#  mutate("Adjusted mean treated"=case_when(
+#          is.na(estimate)~"",
+#           TRUE~cest(mean_cohort_1, ci_low_cohort_1, ci_high_cohort_1))) %>% 
+#  filter(matching_results=="Successfully balanced") %>% 
+#  mutate(cohorts=wrap_capitalize_3(cohorts)) %>% 
+#  select("Cohort and outcome"=cohorts, "N treated"=n_treated, "Matching results"=matching_results,
+#         "Treatment effect", "Adjusted mean untreated", "Adjusted mean treated") 
+
+
+#------------------------------------------------------------
+# 1. Prepare the analysis data
+#------------------------------------------------------------
+
+plot_data <- results_tbl("analysis_summary_table") %>%
+  collect() %>%
+
+  # Filter before formatting the displayed values
+  filter(matching_results == "Successfully balanced") %>%
+
+  mutate(
+    term = coalesce(term, ""),
+    cohorts = wrap_capitalize_3(cohorts),
+
+    # Optional: combine cohort and outcome/term into one label.
+    # If term is blank, only the cohort is shown.
+    cohort_outcome = cohorts,
+
+    # Character columns displayed in the table
+    treatment_effect_text = if_else(
+      is.na(estimate),
+      "",
+      cest(estimate, conf.low, conf.high)
+    ),
+
+    adjusted_mean_untreated_text = if_else(
+      is.na(mean_cohort_0),
+      "",
+      cest(mean_cohort_0, ci_low_cohort_0, ci_high_cohort_0)
+    ),
+
+    adjusted_mean_treated_text = if_else(
+      is.na(mean_cohort_1),
+      "",
+      cest(mean_cohort_1, ci_low_cohort_1, ci_high_cohort_1)
+    ),
+
+    n_treated_text = if_else(
+      is.na(n_treated),
+      "",
+      format(n_treated, big.mark = ",", scientific = FALSE)
+    )
+  ) %>%
+
+  # Add your desired sorting here
+  arrange(cohorts)
+
+#------------------------------------------------------------
+# 2. Create the displayed label matrix
+#------------------------------------------------------------
+
+label_matrix <- plot_data %>%
+  select(
+    cohort_outcome,
+    treatment_effect_text,
+    n_treated_text,
+    adjusted_mean_untreated_text,
+    adjusted_mean_treated_text
+  ) %>%
+  as.matrix()
+
+colnames(label_matrix) <- NULL
+
+
+# Header row
+header_matrix <- matrix(
+  c(
+    "\nCohort and outcome",
+    "\nAdjusted untreated-minus-\ntreated difference in \nBMI change (%) \n(95% CI)",
+    "\nN treated",
+    "\nAdjusted mean BMI \nchange, untreated (%)\n(95% CI)",
+    "\nAdjusted mean BMI \nchange, \ntreated (%)\n(95% CI)"
+  ),
+  nrow = 1
+)
+
+final_label_matrix <- rbind(header_matrix, label_matrix)
+
+
+#------------------------------------------------------------
+# 3. Numeric vectors used by forestplot
+#------------------------------------------------------------
+
+final_mean <- c(NA_real_, plot_data$estimate*100)
+final_lower <- c(NA_real_, plot_data$conf.low*100)
+final_upper <- c(NA_real_, plot_data$conf.high*100)
+
+# Header is treated as a summary row so it is bold
+is_summary <- c(TRUE, TRUE, rep(FALSE, nrow(plot_data)-1))
+
+#------------------------------------------------------------
+# 4. Calculate x-axis range and ticks
+#------------------------------------------------------------
+
+effect_range <- range(
+  c(final_lower, final_upper),
+  na.rm = TRUE
+)
+
+x_ticks <- pretty(effect_range, n = 6)
+attr(x_ticks, "labels") <- paste0(x_ticks, "%")
+
+x_lower <- min(x_ticks)
+x_upper <- max(x_ticks)
+
+
+#------------------------------------------------------------
+# 5. Create the forest plot
+#------------------------------------------------------------
+
+forest_figure <- forestplot(
+  labeltext = final_label_matrix,
+
+  mean  = final_mean,
+  lower = final_lower,
+  upper = final_upper,
+  graphwidth = unit(70, "mm"),
+  is.summary = is_summary,
+
+  # Insert the graph after the second text column:
+  # 1 = cohort/outcome
+  # 2 = N treated
+  # graph
+  # 3 = treatment-effect text
+  # 4 = untreated mean
+  # 5 = treated mean
+  graph.pos = 2,
+
+  zero = 0,
+  xlog = FALSE,
+
+  clip = c(x_lower, x_upper),
+  xticks = x_ticks,
+
+  boxsize = 0.12,
+  lwd.ci = 2,
+  ci.vertices = TRUE,
+  ci.vertices.height = 0.12,
+
+  align = c("l", "r", "r", "r", "r"),
+
+  col = fpColors(
+    box = "black",
+    line = "black",
+    zero = "firebrick"
+  ),
+  mar = unit(c(3, 0, 0, 0), "mm"),
+  lwd.zero = 2,
+  txt_gp = fpTxtGp(
+    label   = gpar(cex = 1.05),                    # Table body text
+    summary = gpar(cex = 1.10, fontface = "bold"), # Header and bold rows
+    ticks   = gpar(cex = 1.00),                    # X-axis tick labels
+    xlab    = gpar(cex = 1.10),                    # X-axis title
+    title   = gpar(cex = 1.20, fontface = "bold")  # Plot title, if used
+  ),
+  colgap = unit(5, "mm"),
+  lineheight = unit(8, "mm"),
+
+  xlab = "Treatment effect (%)"
+) %>%
+  fp_decorate_graph(
+    grid = structure(
+      x_ticks,
+      gp = gpar(col = "grey85", lty = 2)
+    )
+  ) %>%
+  fp_set_zebra_style("#f7f7f7")
+
+
+forest_figure
+
+png(
+  filename = "figure1.png",
+  width = 14,
+  height = 6,
+  units = "in",
+  res = 300,
+  bg = "white"
+)
+
+print(forest_figure)
+
+dev.off()
+```
+
+## Figure 2: BMI response
+
+```{r echo=FALSE, warning=FALSE, message=FALSE, fig.width=14, fig.height=4}
+library(dplyr)
+library(forestplot)
+library(grid)
+
+plot_data_logistic <- results_tbl("analysis_summary_table_logistic") %>%
+  collect() %>%
+  mutate(
+    # Create readable outcome labels
+    outcome_label = case_when(
+      outcome %in% c("5", "5%", "bmi_5", "bmi_5pct")   ~ "\u22655% reduction in BMI",
+      outcome %in% c("10", "10%", "bmi_10", "bmi_10pct") ~ "\u226510% reduction in BMI",
+      outcome %in% c("15", "15%", "bmi_15", "bmi_15pct") ~ "\u226515% reduction in BMI",
+      outcome %in% c("20", "20%", "bmi_20", "bmi_20pct") ~ "\u226520% reduction in BMI",
+      TRUE ~ as.character(outcome)
+    ),
+
+    # Display adjusted proportions as percentages
+    untreated_text = if_else(
+      is.na(prop_cohort_0),
+      "",
+      sprintf(
+        "%.1f%% (%.1f%%, %.1f%%)",
+        100 * prop_cohort_0,
+        100 * prop0_lcl,
+        100 * prop0_ucl
+      )
+    ),
+
+    treated_text = if_else(
+      is.na(prop_cohort_1),
+      "",
+      sprintf(
+        "%.1f%% (%.1f%%, %.1f%%)",
+        100 * prop_cohort_1,
+        100 * prop1_lcl,
+        100 * prop1_ucl
+      )
+    ),
+
+    # Display risk difference in percentage points
+    risk_difference_text = if_else(
+      is.na(risk_difference),
+      "",
+      sprintf(
+        "%.1f%% (%.1f%%, %.1f%%)",
+        100 * risk_difference,
+        100 * rd_lcl,
+        100 * rd_ucl
+      )
+    ),
+
+    # Risk ratio remains on the ratio scale
+    risk_ratio_text = if_else(
+      is.na(risk_ratio),
+      "",
+      sprintf(
+        "%.2f (%.2f, %.2f)",
+        risk_ratio,
+        rr_lcl,
+        rr_ucl
+      )
+    ),
+
+    # Explicit order of outcomes
+    outcome_order = case_when(
+      grepl("5%", outcome_label, fixed = TRUE) &
+        !grepl("15%", outcome_label, fixed = TRUE) ~ 1L,
+      grepl("10%", outcome_label, fixed = TRUE) ~ 2L,
+      grepl("15%", outcome_label, fixed = TRUE) ~ 3L,
+      grepl("20%", outcome_label, fixed = TRUE) ~ 4L,
+      TRUE ~ 99L
+    )
+  ) %>%
+  arrange(outcome_order)
+
+
+label_matrix_logistic <- plot_data_logistic %>%
+  select(
+    outcome_label,
+    untreated_text,
+    treated_text,
+    risk_difference_text,
+    risk_ratio_text
+  ) %>%
+  as.matrix()
+
+colnames(label_matrix_logistic) <- NULL
+
+
+header_matrix_logistic <- matrix(
+  c(
+    "BMI reduction outcome",
+    "Adjusted percent\nuntreated (95% CI)",
+    "Adjusted percent\ntreated (95% CI)",
+    "Adjusted treated-minus-\nuntreated difference (%)\n(95% CI)",
+    "Adjusted proportion\nratio (95% CI)"
+  ),
+  nrow = 1
+)
+
+final_label_matrix_logistic <- rbind(
+  header_matrix_logistic,
+  label_matrix_logistic
+)
+
+final_mean_logistic <- c(
+  NA_real_,
+  100 * plot_data_logistic$risk_difference
+)
+
+final_lower_logistic <- c(
+  NA_real_,
+  100 * plot_data_logistic$rd_lcl
+)
+
+final_upper_logistic <- c(
+  NA_real_,
+  100 * plot_data_logistic$rd_ucl
+)
+
+effect_range_logistic <- range(
+  c(
+    final_lower_logistic,
+    final_upper_logistic,
+    0
+  ),
+  na.rm = TRUE
+)
+
+x_ticks_logistic <- pretty(
+  effect_range_logistic,
+  n = 6
+)
+
+attr(x_ticks_logistic, "labels") <- paste0(
+  x_ticks_logistic,
+  "%"
+)
+
+x_lower_logistic <- min(x_ticks_logistic)
+x_upper_logistic <- max(x_ticks_logistic)
+
+is_summary_logistic <- c(
+  TRUE,
+  rep(FALSE, nrow(plot_data_logistic))
+)
+
+
+forest_figure_logistic <- forestplot(
+  labeltext = final_label_matrix_logistic,
+
+  mean = final_mean_logistic,
+  lower = final_lower_logistic,
+  upper = final_upper_logistic,
+
+  is.summary = is_summary_logistic,
+
+  # Use regular square-and-CI markers for bold data rows
+  fn.ci_sum = fpDrawNormalCI,
+
+  # Insert forest graph after the outcome column
+  graph.pos = 2,
+
+  # Set width of forest-plot panel
+  graphwidth = unit(70, "mm"),
+
+  # Risk difference has a null value of zero
+  zero = 0,
+  xlog = FALSE,
+
+  clip = c(
+    x_lower_logistic,
+    x_upper_logistic
+  ),
+
+  xticks = x_ticks_logistic,
+
+  boxsize = 0.12,
+  lwd.ci = 2,
+  ci.vertices = TRUE,
+  ci.vertices.height = 0.12,
+
+  align = c(
+    "l",  # outcome
+    "r",  # untreated proportion
+    "r",  # treated proportion
+    "r",  # absolute difference
+    "r"   # ratio
+  ),
+
+  col = fpColors(
+    box = "black",
+    line = "black",
+    zero = "firebrick"
+  ),
+  mar = unit(c(1, 0, 3, 0), "mm"),
+
+  lwd.zero = 2,
+
+  txt_gp = fpTxtGp(
+    label   = gpar(cex = 1.05),                    # Table body text
+    summary = gpar(cex = 1.10, fontface = "bold"), # Header and bold rows
+    ticks   = gpar(cex = 1.00),                    # X-axis tick labels
+    xlab    = gpar(cex = 1.10),                    # X-axis title
+    title   = gpar(cex = 1.20, fontface = "bold")  # Plot title, if used
+  ),
+
+  colgap = unit(5, "mm"),
+  lineheight = unit(8, "mm"),
+
+  xlab = paste0(
+    "Adjusted difference in percent achieving outcome"
+  )
+) %>%
+  fp_decorate_graph(
+    grid = structure(
+      x_ticks_logistic,
+      gp = gpar(
+        col = "grey85",
+        lty = 2
+      )
+    )
+  ) %>%
+  fp_set_zebra_style("#f7f7f7")
+
+forest_figure_logistic
+
+png(
+  filename = "figure2.png",
+  width = 14,
+  height = 4.25,
+  units = "in",
+  res = 300,
+  bg = "white"
+)
+
+print(forest_figure_logistic)
+
+dev.off()
+```
+
+
+# Supplementary tables and figures
+
+## eTable 1: TTE specifications
+
+To be added directly to document
+
+## eTable 2: Cohort characteristics (primary analysis, prior to matching)
+
+```{r echo=FALSE, warning=FALSE, message=FALSE}
+
+cohort_tbl<-results_tbl('cohort_drug_history_68') %>% collect %>% mutate(site=mask_site(site))
+flag_vars <- grep("_flag$", names(cohort_tbl), value = TRUE)
+cohort_tbl<- cohort_tbl %>% 
+  mutate(across(ends_with("_flag"), as.factor)) %>% 
+#    mutate(    across(      all_of(flag_vars),      ~ factor(.x, levels = c("0", "1"), labels = c("No", "Yes"))    )  ) %>% 
+  mutate(cohort=case_when(cohort=='treated'~"Treated", TRUE~"Untreated"), age_years=as.integer(entry_age), 
+         baseline_bmi=as.numeric(baseline_bmi), baseline_bmi_percentile=as.numeric(baseline_bmi_percentile), baseline_bmi_z=as.numeric(baseline_bmi_z), index_year=as.character(index_year)) %>%
+  mutate(drug_type=case_when(is.na(drug_type)~'Untreated', TRUE~drug_type))  %>%
+  mutate(drug_type=str_to_title(drug_type)) %>%
+  mutate(insurance_class=str_to_title(insurance_class))
+
+
+
+var_label_list <- list(
+  age_years = "Age at cohort entrance",
+  sex_cat = "Sex",
+  eth_cat = "Race/ethnicity",
+  site = "Institution",
+  index_year="Year of cohort entry",
+  drug_type="GLP-1 at earliest prescription",
+  baseline_bmi="Baseline BMI",
+  baseline_bmi_percentile="Baseline BMI Percentile",
+  baseline_bmi_z="Baseline BMI z score",
+  obesity_class="Obesity class",
+  insurance_class="Insurance status",
+  op_util="Number of outpatient visits in year prior (categorical)",
+  op_count="Number of outpatient visits in year prior",
+  ip_util="Number of inpatient visits in year prior (categorical)",
+  ip_count="Number of inpatient visits in year prior",
+  ed_util="Number of ED visits in year prior (categorical)",
+  ed_count="Number of ed visits in year prior",
+  endocrinology_util="Number of endocrinology provider visits in year prior (categorical)",
+  gi_util="Number of GI provider visits in year prior (categorical)",
+  nutrition_util="Number of nutritionist provider visits in year prior (categorical)",
+  t2d_flag="History of T2D",
+  prediabetes_flag="History of prediabetes",
+  hypertension_flag="History of hypertension",
+  dyslipidemia_flag="History of dyslipidemia",
+  nafld_flag="History of NAFLD",
+  osa_flag="History of obstructive sleep apnea",
+  ckd_flag="History of chronic kidney disease",
+  pcos_flag="History of PCOS",
+  depression_flag="History of depression",
+  anxiety_flag="History of anxiety",
+  eating_disorder_flag="History of eating disorder",
+  unscaled_concurrent_risk_quintile="Unscaled concurrent risk quintile",
+  metformin_flag="Metformin prescription in year prior",
+  insulin_flag="Insulin prescription in year prior",
+  other_glucose_lowering_agents_flag="Other glucose lowering agents prescription in year prior",
+  other_obesity_drugs_flag="Other obesity drugs prescription in year prior",
+  antihypertensives_flag="Antihypertensives prescription in year prior",
+  systemic_corticosteroids_flag="Systemic corticosteroids prescription in year prior"
+  )
+labelled::var_label(cohort_tbl) <- var_label_list
+
+vars <- c(  names(var_label_list))
+tableone_input <- CreateTableOne(vars = vars, strata = "cohort", data = cohort_tbl, addOverall=TRUE, test = FALSE)
+
+
+print(tableone_input, nonnormal = c("index_year", 'baseline_bmi', 'baseline_bmi_percentile', 'baseline_z'), smd = TRUE, printToggle = FALSE, varLabels=TRUE, showAllLevels = FALSE, formatOptions = list(big.mark = ",", scientific=FALSE)) %>%
+  prettify_kable()
+```
+
+## eTable 3: Matched cohort characteristics (subgroup: non-T2D)
+
+```{r echo=FALSE, warning=FALSE, message=FALSE}
+
+cohort_tbl<-results_tbl('cohort_matched_non_t2d') %>% collect %>% mutate(site=mask_site(site))
+flag_vars <- grep("_flag$", names(cohort_tbl), value = TRUE)
+cohort_tbl<- cohort_tbl %>% 
+  mutate(across(ends_with("_flag"), as.factor)) %>% 
+#    mutate(    across(      all_of(flag_vars),      ~ factor(.x, levels = c("0", "1"), labels = c("No", "Yes"))    )  ) %>% 
+  mutate(cohort=case_when(cohort==1~"Treated", TRUE~"Untreated"), age_years=as.integer(entry_age), 
+         baseline_bmi=as.numeric(baseline_bmi), baseline_bmi_percentile=as.numeric(baseline_bmi_percentile), baseline_bmi_z=as.numeric(baseline_bmi_z), index_year=as.character(index_year)) %>%
+  mutate(drug_type=case_when(is.na(drug_type)~'Untreated', TRUE~drug_type))  %>%
+  mutate(drug_type=str_to_title(drug_type)) %>%
+  mutate(insurance_class=str_to_title(insurance_class))
+
+
+
+var_label_list <- list(
+  age_years = "Age at cohort entrance",
+  sex_cat = "Sex",
+  eth_cat = "Race/ethnicity",
+  site = "Institution",
+  index_year="Year of cohort entry",
+  drug_type="GLP-1 at earliest prescription",
+  baseline_bmi="Baseline BMI",
+  baseline_bmi_percentile="Baseline BMI Percentile",
+  baseline_bmi_z="Baseline BMI z score",
+  obesity_class="Obesity class",
+  insurance_class="Insurance status",
+  op_util="Number of outpatient visits in year prior (categorical)",
+  op_count="Number of outpatient visits in year prior",
+  ip_util="Number of inpatient visits in year prior (categorical)",
+  ip_count="Number of inpatient visits in year prior",
+  ed_util="Number of ED visits in year prior (categorical)",
+  ed_count="Number of ed visits in year prior",
+  endocrinology_util="Number of endocrinology provider visits in year prior (categorical)",
+  gi_util="Number of GI provider visits in year prior (categorical)",
+  nutrition_util="Number of nutritionist provider visits in year prior (categorical)",
+  prediabetes_flag="History of prediabetes",
+  hypertension_flag="History of hypertension",
+  dyslipidemia_flag="History of dyslipidemia",
+  nafld_flag="History of NAFLD",
+  osa_flag="History of obstructive sleep apnea",
+  ckd_flag="History of chronic kidney disease",
+  pcos_flag="History of PCOS",
+  depression_flag="History of depression",
+  anxiety_flag="History of anxiety",
+  eating_disorder_flag="History of eating disorder",
+  unscaled_concurrent_risk_quintile="Unscaled concurrent risk quintile",
+  metformin_flag="Metformin prescription in year prior",
+  insulin_flag="Insulin prescription in year prior",
+  other_glucose_lowering_agents_flag="Other glucose lowering agents prescription in year prior",
+  other_obesity_drugs_flag="Other obesity drugs prescription in year prior",
+  antihypertensives_flag="Antihypertensives prescription in year prior",
+  systemic_corticosteroids_flag="Systemic corticosteroids prescription in year prior"
+  )
+labelled::var_label(cohort_tbl) <- var_label_list
+
+vars <- c(  names(var_label_list))
+tableone_input <- CreateTableOne(vars = vars, strata = "cohort", data = cohort_tbl, addOverall=TRUE, test = FALSE)
+
+
+print(tableone_input, nonnormal = c("index_year", 'baseline_bmi', 'baseline_bmi_percentile', 'baseline_z'), smd = TRUE, printToggle = FALSE, varLabels=TRUE, showAllLevels = FALSE, formatOptions = list(big.mark = ",", scientific=FALSE)) %>%
+  prettify_kable()
+```
+
+## eTable 4: Matched cohort characteristics (subgroup: semaglutide)
+
+```{r echo=FALSE, warning=FALSE, message=FALSE}
+
+cohort_tbl<-results_tbl('cohort_matched_semaglutide') %>% collect %>% mutate(site=mask_site(site))
+flag_vars <- grep("_flag$", names(cohort_tbl), value = TRUE)
+cohort_tbl<- cohort_tbl %>% 
+  mutate(across(ends_with("_flag"), as.factor)) %>% 
+#    mutate(    across(      all_of(flag_vars),      ~ factor(.x, levels = c("0", "1"), labels = c("No", "Yes"))    )  ) %>% 
+  mutate(cohort=case_when(cohort==1~"Treated", TRUE~"Untreated"), age_years=as.integer(entry_age), 
+         baseline_bmi=as.numeric(baseline_bmi), baseline_bmi_percentile=as.numeric(baseline_bmi_percentile), baseline_bmi_z=as.numeric(baseline_bmi_z), index_year=as.character(index_year)) %>%
+  mutate(drug_type=case_when(is.na(drug_type)~'Untreated', TRUE~drug_type))  %>%
+  mutate(drug_type=str_to_title(drug_type)) %>%
+  mutate(insurance_class=str_to_title(insurance_class))
+
+
+
+var_label_list <- list(
+  age_years = "Age at cohort entrance",
+  sex_cat = "Sex",
+  eth_cat = "Race/ethnicity",
+  site = "Institution",
+  index_year="Year of cohort entry",
+  drug_type="GLP-1 at earliest prescription",
+  baseline_bmi="Baseline BMI",
+  baseline_bmi_percentile="Baseline BMI Percentile",
+  baseline_bmi_z="Baseline BMI z score",
+  obesity_class="Obesity class",
+  insurance_class="Insurance status",
+  op_util="Number of outpatient visits in year prior (categorical)",
+  op_count="Number of outpatient visits in year prior",
+  ip_util="Number of inpatient visits in year prior (categorical)",
+  ip_count="Number of inpatient visits in year prior",
+  ed_util="Number of ED visits in year prior (categorical)",
+  ed_count="Number of ed visits in year prior",
+  endocrinology_util="Number of endocrinology provider visits in year prior (categorical)",
+  gi_util="Number of GI provider visits in year prior (categorical)",
+  nutrition_util="Number of nutritionist provider visits in year prior (categorical)",
+  prediabetes_flag="History of prediabetes",
+  hypertension_flag="History of hypertension",
+  dyslipidemia_flag="History of dyslipidemia",
+  nafld_flag="History of NAFLD",
+  osa_flag="History of obstructive sleep apnea",
+  ckd_flag="History of chronic kidney disease",
+  pcos_flag="History of PCOS",
+  depression_flag="History of depression",
+  anxiety_flag="History of anxiety",
+  eating_disorder_flag="History of eating disorder",
+  unscaled_concurrent_risk_quintile="Unscaled concurrent risk quintile",
+  metformin_flag="Metformin prescription in year prior",
+  insulin_flag="Insulin prescription in year prior",
+  other_glucose_lowering_agents_flag="Other glucose lowering agents prescription in year prior",
+  other_obesity_drugs_flag="Other obesity drugs prescription in year prior",
+  antihypertensives_flag="Antihypertensives prescription in year prior",
+  systemic_corticosteroids_flag="Systemic corticosteroids prescription in year prior"
+  )
+labelled::var_label(cohort_tbl) <- var_label_list
+
+vars <- c(  names(var_label_list))
+tableone_input <- CreateTableOne(vars = vars, strata = "cohort", data = cohort_tbl, addOverall=TRUE, test = FALSE)
+
+
+print(tableone_input, nonnormal = c("index_year", 'baseline_bmi', 'baseline_bmi_percentile', 'baseline_z'), smd = TRUE, printToggle = FALSE, varLabels=TRUE, showAllLevels = FALSE, formatOptions = list(big.mark = ",", scientific=FALSE)) %>%
+  prettify_kable()
+```
+
+## eTable 5: Matched cohort characteristics (subgroup: multiple prescriptions)
+
+```{r echo=FALSE, warning=FALSE, message=FALSE}
+
+cohort_tbl<-results_tbl('cohort_matched_mult') %>% collect %>% mutate(site=mask_site(site))
+flag_vars <- grep("_flag$", names(cohort_tbl), value = TRUE)
+cohort_tbl<- cohort_tbl %>% 
+  mutate(across(ends_with("_flag"), as.factor)) %>% 
+#    mutate(    across(      all_of(flag_vars),      ~ factor(.x, levels = c("0", "1"), labels = c("No", "Yes"))    )  ) %>% 
+  mutate(cohort=case_when(cohort==1~"Treated", TRUE~"Untreated"), age_years=as.integer(entry_age), 
+         baseline_bmi=as.numeric(baseline_bmi), baseline_bmi_percentile=as.numeric(baseline_bmi_percentile), baseline_bmi_z=as.numeric(baseline_bmi_z), index_year=as.character(index_year)) %>%
+  mutate(drug_type=case_when(is.na(drug_type)~'Untreated', TRUE~drug_type))  %>%
+  mutate(drug_type=str_to_title(drug_type)) %>%
+  mutate(insurance_class=str_to_title(insurance_class))
+
+
+
+var_label_list <- list(
+  age_years = "Age at cohort entrance",
+  sex_cat = "Sex",
+  eth_cat = "Race/ethnicity",
+  site = "Institution",
+  index_year="Year of cohort entry",
+  drug_type="GLP-1 at earliest prescription",
+  baseline_bmi="Baseline BMI",
+  baseline_bmi_percentile="Baseline BMI Percentile",
+  baseline_bmi_z="Baseline BMI z score",
+  obesity_class="Obesity class",
+  insurance_class="Insurance status",
+  op_util="Number of outpatient visits in year prior (categorical)",
+  op_count="Number of outpatient visits in year prior",
+  ip_util="Number of inpatient visits in year prior (categorical)",
+  ip_count="Number of inpatient visits in year prior",
+  ed_util="Number of ED visits in year prior (categorical)",
+  ed_count="Number of ed visits in year prior",
+  endocrinology_util="Number of endocrinology provider visits in year prior (categorical)",
+  gi_util="Number of GI provider visits in year prior (categorical)",
+  nutrition_util="Number of nutritionist provider visits in year prior (categorical)",
+  prediabetes_flag="History of prediabetes",
+  hypertension_flag="History of hypertension",
+  dyslipidemia_flag="History of dyslipidemia",
+  nafld_flag="History of NAFLD",
+  osa_flag="History of obstructive sleep apnea",
+  ckd_flag="History of chronic kidney disease",
+  pcos_flag="History of PCOS",
+  depression_flag="History of depression",
+  anxiety_flag="History of anxiety",
+  eating_disorder_flag="History of eating disorder",
+  unscaled_concurrent_risk_quintile="Unscaled concurrent risk quintile",
+  metformin_flag="Metformin prescription in year prior",
+  insulin_flag="Insulin prescription in year prior",
+  other_glucose_lowering_agents_flag="Other glucose lowering agents prescription in year prior",
+  other_obesity_drugs_flag="Other obesity drugs prescription in year prior",
+  antihypertensives_flag="Antihypertensives prescription in year prior",
+  systemic_corticosteroids_flag="Systemic corticosteroids prescription in year prior"
+  )
+labelled::var_label(cohort_tbl) <- var_label_list
+
+vars <- c(  names(var_label_list))
+tableone_input <- CreateTableOne(vars = vars, strata = "cohort", data = cohort_tbl, addOverall=TRUE, test = FALSE)
+
+
+print(tableone_input, nonnormal = c("index_year", 'baseline_bmi', 'baseline_bmi_percentile', 'baseline_z'), smd = TRUE, printToggle = FALSE, varLabels=TRUE, showAllLevels = FALSE, formatOptions = list(big.mark = ",", scientific=FALSE)) %>%
+  prettify_kable()
+```
+
+## eTable 6: Matched cohort characteristics (secondary: 42 week endpoint)
+
+```{r echo=FALSE, warning=FALSE, message=FALSE}
+
+cohort_tbl<-results_tbl('cohort_matched_42') %>% collect %>% mutate(site=mask_site(site))
+flag_vars <- grep("_flag$", names(cohort_tbl), value = TRUE)
+cohort_tbl<- cohort_tbl %>% 
+  mutate(across(ends_with("_flag"), as.factor)) %>% 
+#    mutate(    across(      all_of(flag_vars),      ~ factor(.x, levels = c("0", "1"), labels = c("No", "Yes"))    )  ) %>% 
+  mutate(cohort=case_when(cohort==1~"Treated", TRUE~"Untreated"), age_years=as.integer(entry_age), 
+         baseline_bmi=as.numeric(baseline_bmi), baseline_bmi_percentile=as.numeric(baseline_bmi_percentile), baseline_bmi_z=as.numeric(baseline_bmi_z), index_year=as.character(index_year)) %>%
+  mutate(drug_type=case_when(is.na(drug_type)~'Untreated', TRUE~drug_type))  %>%
+  mutate(drug_type=str_to_title(drug_type)) %>%
+  mutate(insurance_class=str_to_title(insurance_class))
+
+
+
+var_label_list <- list(
+  age_years = "Age at cohort entrance",
+  sex_cat = "Sex",
+  eth_cat = "Race/ethnicity",
+  site = "Institution",
+  index_year="Year of cohort entry",
+  drug_type="GLP-1 at earliest prescription",
+  baseline_bmi="Baseline BMI",
+  baseline_bmi_percentile="Baseline BMI Percentile",
+  baseline_bmi_z="Baseline BMI z score",
+  obesity_class="Obesity class",
+  insurance_class="Insurance status",
+  op_util="Number of outpatient visits in year prior (categorical)",
+  op_count="Number of outpatient visits in year prior",
+  ip_util="Number of inpatient visits in year prior (categorical)",
+  ip_count="Number of inpatient visits in year prior",
+  ed_util="Number of ED visits in year prior (categorical)",
+  ed_count="Number of ed visits in year prior",
+  endocrinology_util="Number of endocrinology provider visits in year prior (categorical)",
+  gi_util="Number of GI provider visits in year prior (categorical)",
+  nutrition_util="Number of nutritionist provider visits in year prior (categorical)",
+  prediabetes_flag="History of prediabetes",
+  hypertension_flag="History of hypertension",
+  dyslipidemia_flag="History of dyslipidemia",
+  nafld_flag="History of NAFLD",
+  osa_flag="History of obstructive sleep apnea",
+  ckd_flag="History of chronic kidney disease",
+  pcos_flag="History of PCOS",
+  depression_flag="History of depression",
+  anxiety_flag="History of anxiety",
+  eating_disorder_flag="History of eating disorder",
+  unscaled_concurrent_risk_quintile="Unscaled concurrent risk quintile",
+  metformin_flag="Metformin prescription in year prior",
+  insulin_flag="Insulin prescription in year prior",
+  other_glucose_lowering_agents_flag="Other glucose lowering agents prescription in year prior",
+  other_obesity_drugs_flag="Other obesity drugs prescription in year prior",
+  antihypertensives_flag="Antihypertensives prescription in year prior",
+  systemic_corticosteroids_flag="Systemic corticosteroids prescription in year prior"
+  )
+labelled::var_label(cohort_tbl) <- var_label_list
+
+vars <- c(  names(var_label_list))
+tableone_input <- CreateTableOne(vars = vars, strata = "cohort", data = cohort_tbl, addOverall=TRUE, test = FALSE)
+
+
+print(tableone_input, nonnormal = c("index_year", 'baseline_bmi', 'baseline_bmi_percentile', 'baseline_z'), smd = TRUE, printToggle = FALSE, varLabels=TRUE, showAllLevels = FALSE, formatOptions = list(big.mark = ",", scientific=FALSE)) %>%
+  prettify_kable()
+```
+
+## eTable 7: Matched cohort characteristics (secondary: 104 week endpoint)
+
+```{r echo=FALSE, warning=FALSE, message=FALSE}
+
+cohort_tbl<-results_tbl('cohort_matched_104') %>% collect %>% mutate(site=mask_site(site))
+flag_vars <- grep("_flag$", names(cohort_tbl), value = TRUE)
+cohort_tbl<- cohort_tbl %>% 
+  mutate(across(ends_with("_flag"), as.factor)) %>% 
+#    mutate(    across(      all_of(flag_vars),      ~ factor(.x, levels = c("0", "1"), labels = c("No", "Yes"))    )  ) %>% 
+  mutate(cohort=case_when(cohort==1~"Treated", TRUE~"Untreated"), age_years=as.integer(entry_age), 
+         baseline_bmi=as.numeric(baseline_bmi), baseline_bmi_percentile=as.numeric(baseline_bmi_percentile), baseline_bmi_z=as.numeric(baseline_bmi_z), index_year=as.character(index_year)) %>%
+  mutate(drug_type=case_when(is.na(drug_type)~'Untreated', TRUE~drug_type))  %>%
+  mutate(drug_type=str_to_title(drug_type)) %>%
+  mutate(insurance_class=str_to_title(insurance_class))
+
+
+
+var_label_list <- list(
+  age_years = "Age at cohort entrance",
+  sex_cat = "Sex",
+  eth_cat = "Race/ethnicity",
+  site = "Institution",
+  index_year="Year of cohort entry",
+  drug_type="GLP-1 at earliest prescription",
+  baseline_bmi="Baseline BMI",
+  baseline_bmi_percentile="Baseline BMI Percentile",
+  baseline_bmi_z="Baseline BMI z score",
+  obesity_class="Obesity class",
+  insurance_class="Insurance status",
+  op_util="Number of outpatient visits in year prior (categorical)",
+  op_count="Number of outpatient visits in year prior",
+  ip_util="Number of inpatient visits in year prior (categorical)",
+  ip_count="Number of inpatient visits in year prior",
+  ed_util="Number of ED visits in year prior (categorical)",
+  ed_count="Number of ed visits in year prior",
+  endocrinology_util="Number of endocrinology provider visits in year prior (categorical)",
+  gi_util="Number of GI provider visits in year prior (categorical)",
+  nutrition_util="Number of nutritionist provider visits in year prior (categorical)",
+  prediabetes_flag="History of prediabetes",
+  hypertension_flag="History of hypertension",
+  dyslipidemia_flag="History of dyslipidemia",
+  nafld_flag="History of NAFLD",
+  osa_flag="History of obstructive sleep apnea",
+  ckd_flag="History of chronic kidney disease",
+  pcos_flag="History of PCOS",
+  depression_flag="History of depression",
+  anxiety_flag="History of anxiety",
+  eating_disorder_flag="History of eating disorder",
+  unscaled_concurrent_risk_quintile="Unscaled concurrent risk quintile",
+  metformin_flag="Metformin prescription in year prior",
+  insulin_flag="Insulin prescription in year prior",
+  other_glucose_lowering_agents_flag="Other glucose lowering agents prescription in year prior",
+  other_obesity_drugs_flag="Other obesity drugs prescription in year prior",
+  antihypertensives_flag="Antihypertensives prescription in year prior",
+  systemic_corticosteroids_flag="Systemic corticosteroids prescription in year prior"
+  )
+labelled::var_label(cohort_tbl) <- var_label_list
+
+vars <- c(  names(var_label_list))
+tableone_input <- CreateTableOne(vars = vars, strata = "cohort", data = cohort_tbl, addOverall=TRUE, test = FALSE)
+
+
+print(tableone_input, nonnormal = c("index_year", 'baseline_bmi', 'baseline_bmi_percentile', 'baseline_z'), smd = TRUE, printToggle = FALSE, varLabels=TRUE, showAllLevels = FALSE, formatOptions = list(big.mark = ",", scientific=FALSE)) %>%
+  prettify_kable()
+```
+
+## eTable 8: Sensitivity analyses: unadjusted model, model matched on everything (report lack of balance for metformin), unmatched and unadjusted
+
+```{r echo=FALSE, warning=FALSE, message=FALSE}
+results_tbl("summary_table_treatment_sens") %>% collect %>%
+  mutate(
+    treatment_effect_text = if_else(
+      is.na(estimate),
+      "",
+      cest(estimate, conf.low, conf.high)
+    ),
+
+    adjusted_mean_untreated_text = if_else(
+      is.na(mean_cohort_0),
+      "",
+      cest(mean_cohort_0, ci_low_cohort_0, ci_high_cohort_0)
+    ),
+
+    adjusted_mean_treated_text = if_else(
+      is.na(mean_cohort_1),
+      "",
+      cest(mean_cohort_1, ci_low_cohort_1, ci_high_cohort_1)
+    )) %>%
+  select(cohort, treatment_effect_text, adjusted_mean_untreated_text, adjusted_mean_treated_text) %>% 
+  rename("Model and cohort"=cohort, "Untreated minus treated difference in BMI change (%) (95% CI)"=treatment_effect_text,
+         "Mean BMI change, untreated (%) (95% CI)"=adjusted_mean_untreated_text,
+         "Mean BMI change, treated (%) (95% CI)"=adjusted_mean_treated_text
+         ) %>%
+  prettify_kable()
+
+
+```
+
+## eFigure 1: STROBE flow diagram: BMI outcomes
+
+
+```{r echo=FALSE, warning=FALSE, message=FALSE}
+
+
+#  arrange(-row_number()) %>%
+#  prettify_kable()
+
+library(tidyverse)
+library(DiagrammeR)
+library(glue)
+
+#=========================================================
+# Read attrition table
+#=========================================================
+
+attrition <- results_tbl('unmatched_cohort_attrition') %>%
+  select(cohort, persons) %>%
+  collect
+
+
+
+
+
+attrition <- attrition %>%
+  mutate(
+    code = str_extract(cohort, "(?<=\\().*?(?=\\))"),
+    description = str_remove(cohort, "^\\([^\\)]+\\)\\s*")
+  )
+
+# =====================================================
+# Helper
+# =====================================================
+
+N <- function(code) {
+  attrition$persons[attrition$code == code]
+}
+
+# =====================================================
+# Display labels
+# =====================================================
+
+label_map <- c(
+
+  A   = "≥1 In-Person Visit",
+  B   = "Valid Birth Date and Sex",
+
+  T1  = "Any GLP-1RA",
+  T2  = "Rx After 12/1/2022",
+  T3  = "Age 12-20 Years",
+  T4  = "Prior Physician Visit",
+  T5  = "Baseline BMI Available",
+  T6  = "BMI ≥95th Percentile",
+  T7  = "No Prior GLP-1",
+  T8  = "No Other Obesity Rx",
+  T9  = "No Obesity Surgery",
+
+  T15 = "Eligible Treated Cohort",
+  T16 = "68-Week BMI Available",
+
+  U1  = "No GLP-1RA",
+  U2  = "Visit After 12/1/2022",
+  U3  = "Age 12-20 Years",
+  U4  = "Prior Physician Visit",
+  U5  = "Baseline BMI Available",
+  U6  = "BMI ≥95th Percentile",
+  U7  = "No Prior GLP-1",
+  U8  = "No Other Obesity Rx",
+  U9  = "No Obesity Surgery",
+
+  U15 = "Eligible Untreated Cohort",
+  U16 = "68-Week BMI Available"
+)
+
+# =====================================================
+# HTML labels with attrition
+# =====================================================
+
+make_html_label <- function(title, n, loss = NULL) {
+
+  lbl <- paste0(
+    '<<B>', title, '</B><BR/>',
+    'N=', format(n, big.mark = ",")
+  )
+
+  if (!is.null(loss)) {
+    lbl <- paste0(
+      lbl,
+      '<BR/>(-',
+      format(loss, big.mark = ","),
+      ')'
+    )
+  }
+
+  paste0(lbl, ">")
+}
+
+get_html_label <- function(code) {
+
+  current_n <- N(code)
+
+  loss <- NULL
+
+  if (code == "B") {
+
+    loss <- N("A") - current_n
+
+  } else if (code %in% c(
+    "T2","T3","T4","T5","T6",
+    "T7","T8","T9"
+  )) {
+
+    prev <- paste0(
+      "T",
+      as.numeric(sub("T", "", code)) - 1
+    )
+
+    loss <- N(prev) - current_n
+
+  } else if (code == "T15") {
+
+    loss <- N("T9") - current_n
+
+  } else if (code == "T16") {
+
+    loss <- N("T15") - current_n
+
+  } else if (code %in% c(
+    "U2","U3","U4","U5","U6",
+    "U7","U8","U9"
+  )) {
+
+    prev <- paste0(
+      "U",
+      as.numeric(sub("U", "", code)) - 1
+    )
+
+    loss <- N(prev) - current_n
+
+  } else if (code == "U15") {
+
+    loss <- N("U9") - current_n
+
+  } else if (code == "U16") {
+
+    loss <- N("U15") - current_n
+
+  }
+
+  make_html_label(
+    label_map[[code]],
+    current_n,
+    loss
+  )
+}
+
+# =====================================================
+# Comorbidity summary labels
+# =====================================================
+
+treated_comorbidity <- paste0(
+  '<<B>Comorbidity Exclusions</B><BR/>',
+  'T1D (-', format(N("T9") - N("T10"), big.mark=","), ')<BR/>',
+  'Pancreatitis (-', format(N("T10") - N("T11"), big.mark=","), ')<BR/>',
+  'MTC/MEN2 (-', format(N("T11") - N("T12"), big.mark=","), ')<BR/>',
+  'Hypothalamic (-', format(N("T12") - N("T13"), big.mark=","), ')<BR/>',
+  'Thyroid Disease (-', format(N("T13") - N("T14"), big.mark=","), ')<BR/>',
+  'Syndromic Obesity (-', format(N("T14") - N("T15"), big.mark=","), ')>'
+)
+
+untreated_comorbidity <- paste0(
+  '<<B>Comorbidity Exclusions</B><BR/>',
+  'T1D (-', format(N("U9") - N("U10"), big.mark=","), ')<BR/>',
+  'Pancreatitis (-', format(N("U10") - N("U11"), big.mark=","), ')<BR/>',
+  'MTC/MEN2 (-', format(N("U11") - N("U12"), big.mark=","), ')<BR/>',
+  'Hypothalamic (-', format(N("U12") - N("U13"), big.mark=","), ')<BR/>',
+  'Thyroid Disease (-', format(N("U13") - N("U14"), big.mark=","), ')<BR/>',
+  'Syndromic Obesity (-', format(N("U14") - N("U15"), big.mark=","), ')>'
+)
+
+# =====================================================
+# Nodes
+# =====================================================
+
+nodes <- c(
+  "A","B",
+  paste0("T", 1:9),
+  "TC",
+  "T15",
+  "T16",
+  paste0("U", 1:9),
+  "UC",
+  "U15",
+  "U16"
+)
+
+node_text <- sapply(nodes, function(x) {
+
+  if (x == "TC") {
+    return(
+      sprintf(
+        'TC [
+           label=%s
+           fontsize=9
+         ]',
+        treated_comorbidity
+      )
+    )
+  }
+
+  if (x == "UC") {
+    return(
+      sprintf(
+        'UC [
+           label=%s
+           fontsize=9
+         ]',
+        untreated_comorbidity
+      )
+    )
+  }
+
+  lbl <- get_html_label(x)
+
+  if (x %in% c("T16", "U16")) {
+
+    return(
+      sprintf(
+        '%s [
+           label=%s
+           penwidth=3
+         ]',
+        x,
+        lbl
+      )
+    )
+  }
+
+  if (x %in% c("T15", "U15")) {
+
+    return(
+      sprintf(
+        '%s [
+           label=%s
+           penwidth=2
+         ]',
+        x,
+        lbl
+      )
+    )
+  }
+
+  sprintf(
+    '%s [label=%s]',
+    x,
+    lbl
+  )
+})
+
+# =====================================================
+# Edges
+# =====================================================
+
+edges <- c(
+
+  "A -> B",
+
+  "B -> T1",
+  "B -> U1",
+
+  sprintf(
+    "T%d -> T%d",
+    1:8,
+    2:9
+  ),
+
+  "T9 -> TC",
+  "TC -> T15",
+  "T15 -> T16",
+
+  sprintf(
+    "U%d -> U%d",
+    1:8,
+    2:9
+  ),
+
+  "U9 -> UC",
+  "UC -> U15",
+  "U15 -> U16"
+)
+
+# =====================================================
+# DOT
+# =====================================================
+
+dot <- paste(
+'
+digraph attrition {
+
+graph [
+  layout=dot
+  rankdir=TB
+  nodesep=0.35
+  ranksep=0.50
+]
+
+node [
+  shape=box
+  style=rounded
+  fontname="Helvetica"
+  fontsize=10
+  width=2
+]
+
+edge [
+  arrowsize=0.7
+]
+
+',
+paste(node_text, collapse = "\n"),
+'
+',
+paste(edges, collapse = "\n"),
+'
+
+{
+  rank=same;
+  T1;
+  U1;
+}
+
+}
+'
+)
+
+# =====================================================
+# Render
+# =====================================================
+
+grViz(dot)
+library(DiagrammeR)
+library(DiagrammeRsvg)
+library(rsvg)
+
+g <- grViz(dot)
+
+svg <- export_svg(g)
+
+rsvg_png(
+  charToRaw(svg),
+  file = "eFigure1.png",
+  width = 1800,
+  height = 3000
+)
+
+
+
+```
+
+
+## eFigure 2: Forest plot of all model coefficients, primary analysis
+
+```{r echo=FALSE, warning=FALSE, message=FALSE, fig.width=12, fig.height=20}
+library(dplyr)
+library(stringr)
+library(tibble)
+library(forestplot)
+library(grid)
+
+
+
+
+model_output <- results_tbl(
+  "analysis_summary_table_expanded"
+) %>%
+  collect() %>%
+  filter(model == 1)
+
+
+
+# model_output <- model_output %>%
+
+
+# 3. Define reference levels displayed in the figure
+
+reference_labels <- tibble::tribble(
+  ~variable_group,                     ~reference_level,
+  "Intercept",                         "",
+  "Treatment group",                   "Untreated",
+  "Age at cohort entry",               "16 years",
+  "Sex",                               "Female",
+  "Race/ethnicity",                    "Non-Hispanic White",
+  "Site",                              "Site A",
+  "Quarter of cohort entry",           "2022-Q4",
+  "Obesity class",                     "<120% of 95th percentile",
+  "Concurrent risk quintile",          "Q1",
+  "Inpatient utilization",             "0 visits",
+  "Outpatient utilization",            "<=2 visits",
+  "ED utilization",                    "0 visits",
+  "Insurance class",                   "Public",
+  "GI utilization",                    "0 visits",
+  "Nutrition utilization",             "0 visits",
+  "Endocrinology utilization",         "0 visits",
+  "Medical history",                   "No history",
+  "Medications",                       "Not prescribed in year prior",
+  "Other covariates",                  ""
+)
+
+
+
+plot_data <- model_output %>%
+  mutate(
+    original_order = row_number(),
+
+    term_raw = gsub("\\\\", "", term),
+
+
+    variable_group = case_when(
+      term_raw == "(Intercept)" ~
+        "Intercept",
+
+      term_raw == "cohort1" ~
+        "Treatment group",
+
+      grepl("^entry_age", term_raw) ~
+        "Age at cohort entry",
+
+      grepl("^sex_cat", term_raw) ~
+        "Sex",
+
+      grepl("^eth_cat", term_raw) ~
+        "Race/ethnicity",
+
+      grepl("^site", term_raw) ~
+        "Site",
+
+      grepl("^index_year_quarter", term_raw) ~
+        "Quarter of cohort entry",
+
+      grepl("^obesity_class", term_raw) ~
+        "Obesity class",
+
+      grepl(
+        "^unscaled_concurrent_risk_quintile",
+        term_raw
+      ) ~
+        "Concurrent risk quintile",
+
+      grepl("^ip_util", term_raw) ~
+        "Inpatient utilization",
+
+      grepl("^op_util", term_raw) ~
+        "Outpatient utilization",
+
+      grepl("^ed_util", term_raw) ~
+        "ED utilization",
+
+      grepl("^insurance_class", term_raw) ~
+        "Insurance class",
+
+      grepl("^gi_util", term_raw) ~
+        "GI utilization",
+
+      grepl("^nutrition_util", term_raw) ~
+        "Nutrition utilization",
+
+      grepl("^endocrinology_util", term_raw) ~
+        "Endocrinology utilization",
+
+      grepl(
+        paste0(
+          "^(t2d|hypertension|prediabetes|ckd|",
+          "dyslipidemia|nafld|osa|pcos|depression|",
+          "anxiety|eating_disorder)_flag"
+        ),
+        term_raw
+      ) ~
+        "Medical history",
+
+      grepl(
+        paste0(
+          "^(other_obesity_drugs|metformin|",
+          "other_glucose_lowering_agents|",
+          "antihypertensives|",
+          "systemic_corticosteroids)_flag"
+        ),
+        term_raw
+      ) ~
+        "Medications",
+
+      TRUE ~
+        "Other covariates"
+    ),
+
+
+    site_name = if_else(
+      grepl("^site", term_raw),
+      sub("^site", "", term_raw),
+      NA_character_
+    ),
+
+    site_code = mask_site(site_name),
+
+
+    coefficient_label = case_when(
+      term_raw == "(Intercept)" ~
+        "Intercept",
+
+      term_raw == "cohort1" ~
+        "Treated",
+
+      grepl("^entry_age", term_raw) ~
+        paste0(
+          sub("^entry_age", "", term_raw),
+          " years"
+        ),
+
+      grepl("^sex_cat", term_raw) ~
+        sub("^sex_cat", "", term_raw),
+
+      grepl("^eth_cat", term_raw) ~
+        sub("^eth_cat", "", term_raw),
+
+      grepl("^site", term_raw) &
+        !is.na(site_code) ~
+        paste("Site", site_code),
+
+      grepl("^site", term_raw) ~
+        "Site [unmapped]",
+
+      grepl("^index_year_quarter", term_raw) ~
+        sub(
+          "^index_year_quarter",
+          "",
+          term_raw
+        ),
+
+      grepl("^obesity_class", term_raw) ~
+        sub(
+          "^obesity_class",
+          "",
+          term_raw
+        ),
+
+      grepl(
+        "^unscaled_concurrent_risk_quintile",
+        term_raw
+      ) ~
+        sub(
+          "^unscaled_concurrent_risk_quintile",
+          "",
+          term_raw
+        ),
+
+      grepl("^insurance_class", term_raw) ~
+        tools::toTitleCase(
+          sub(
+            "^insurance_class",
+            "",
+            term_raw
+          )
+        ),
+
+      term_raw == "op_util3-5" ~
+        "3 to 5 outpatient visits in year prior",
+
+      term_raw == "op_util6+" ~
+        "6 or more outpatient visits in year prior",
+
+      term_raw == "ip_util1+" ~
+        "1 or more inpatient visits in year prior",
+
+      term_raw == "ed_util1+" ~
+        "1 or more ED visits in year prior",
+
+      term_raw == "gi_util1+" ~
+        "1 or more GI visits in year prior",
+
+      term_raw == "nutrition_util1+" ~
+        "1 or more nutrition visits in year prior",
+
+      term_raw == "endocrinology_util1+" ~
+        "1 or more endocrinology visits in year prior",
+
+      term_raw == "anxiety_flag1" ~
+        "History of anxiety",
+
+      term_raw == "ckd_flag1" ~
+        "History of CKD",
+
+      term_raw == "depression_flag1" ~
+        "History of depression",
+
+      term_raw == "dyslipidemia_flag1" ~
+        "History of dyslipidemia",
+
+      term_raw == "eating_disorder_flag1" ~
+        "History of eating disorder",
+
+      term_raw == "hypertension_flag1" ~
+        "History of hypertension",
+
+      term_raw == "nafld_flag1" ~
+        "History of NAFLD",
+
+      term_raw == "osa_flag1" ~
+        "History of OSA",
+
+      term_raw == "pcos_flag1" ~
+        "History of PCOS",
+
+      term_raw == "t2d_flag1" ~
+        "History of T2D",
+
+      grepl("^prediabetes_flag", term_raw) ~
+        "History of prediabetes",
+
+      term_raw == "antihypertensives_flag1" ~
+        "Antihypertensives prescribed in year prior",
+
+      term_raw == "metformin_flag1" ~
+        "Metformin prescribed in year prior",
+
+      term_raw ==
+        "other_glucose_lowering_agents_flag1" ~
+        paste0(
+          "Other glucose-lowering agents ",
+          "prescribed in year prior"
+        ),
+
+      term_raw == "other_obesity_drugs_flag1" ~
+        "Other obesity drugs prescribed in year prior",
+
+      term_raw ==
+        "systemic_corticosteroids_flag1" ~
+        paste0(
+          "Systemic corticosteroids ",
+          "prescribed in year prior"
+        ),
+
+      TRUE ~
+        term_raw
+    )
+  )
+
+
+
+group_order <- c(
+  "Intercept",
+  "Treatment group",
+  "Age at cohort entry",
+  "Sex",
+  "Race/ethnicity",
+  "Site",
+  "Quarter of cohort entry",
+  "Obesity class",
+  "Concurrent risk quintile",
+  "Inpatient utilization",
+  "Outpatient utilization",
+  "ED utilization",
+  "Insurance class",
+  "GI utilization",
+  "Nutrition utilization",
+  "Endocrinology utilization",
+  "Medical history",
+  "Medications",
+  "Other covariates"
+)
+
+plot_data <- plot_data %>%
+  mutate(
+    variable_group = factor(
+      variable_group,
+      levels = group_order
+    )
+  ) %>%
+  arrange(
+    variable_group,
+    original_order
+  )
+
+
+
+plot_data <- plot_data %>%
+  mutate(
+    variable_group = as.character(variable_group)
+  ) %>%
+  left_join(
+    reference_labels,
+    by = "variable_group"
+  ) %>%
+  group_by(variable_group) %>%
+  mutate(
+    variable_group_display = if_else(
+      row_number() == 1L,
+      variable_group,
+      ""
+    ),
+
+    reference_display = if_else(
+      row_number() == 1L &
+        !is.na(reference_level),
+      reference_level,
+      ""
+    )
+  ) %>%
+  ungroup()
+
+
+
+plot_data <- plot_data %>%
+  mutate(
+    estimate_percent = 100 * estimate,
+    lower_percent = 100 * conf.low,
+    upper_percent = 100 * conf.high,
+
+    estimate_text = sprintf(
+      "%.1f%% (%.1f%%, %.1f%%)",
+      estimate_percent,
+      lower_percent,
+      upper_percent
+    ),
+
+    variable_group_display =
+      as.character(variable_group_display),
+
+    reference_display =
+      as.character(reference_display),
+
+    coefficient_label = stringr::str_wrap(
+      coefficient_label,
+      width = 44
+    )
+  )
+
+
+
+label_matrix <- plot_data %>%
+  select(
+    variable_group_display,
+    reference_display,
+    coefficient_label,
+    estimate_text
+  ) %>%
+  as.matrix()
+
+colnames(label_matrix) <- NULL
+
+header_matrix <- matrix(
+  c(
+    "Variable group",
+    "Reference level",
+    "Coefficient or category",
+    "Adjusted coefficient,\npercentage points (95% CI)"
+  ),
+  nrow = 1
+)
+
+final_label_matrix <- rbind(
+  header_matrix,
+  label_matrix
+)
+
+
+
+final_mean <- c(
+  NA_real_,
+  plot_data$estimate_percent
+)
+
+final_lower <- c(
+  NA_real_,
+  plot_data$lower_percent
+)
+
+final_upper <- c(
+  NA_real_,
+  plot_data$upper_percent
+)
+
+is_summary <- c(
+  TRUE,
+  rep(FALSE, nrow(plot_data))
+)
+
+
+
+effect_range <- range(
+  c(
+    final_lower,
+    final_upper,
+    0
+  ),
+  na.rm = TRUE
+)
+
+x_ticks <- pretty(
+  effect_range,
+  n = 7
+)
+
+attr(x_ticks, "labels") <- paste0(
+  x_ticks,
+  "%"
+)
+
+x_lower <- min(x_ticks)
+x_upper <- max(x_ticks)
+
+
+
+forest_coefficients <- forestplot(
+  labeltext = final_label_matrix,
+
+  mean = final_mean,
+  lower = final_lower,
+  upper = final_upper,
+
+  is.summary = is_summary,
+
+  graph.pos = 4,
+
+  graphwidth = unit(
+    75,
+    "mm"
+  ),
+
+  zero = 0,
+  xlog = FALSE,
+
+  clip = c(
+    x_lower,
+    x_upper
+  ),
+
+  xticks = x_ticks,
+
+  boxsize = 0.12,
+  lwd.ci = 2,
+  ci.vertices = TRUE,
+  ci.vertices.height = 0.12,
+
+  align = c(
+    "l",  # Variable group
+    "l",  # Reference level
+    "l",  # Coefficient/category
+    "c"   # Printed estimate and CI
+  ),
+
+  col = fpColors(
+    box = "black",
+    line = "black",
+    zero = "firebrick"
+  ),
+
+  lwd.zero = 2,
+
+  mar = unit(
+    c(4, 1, 1, 1),
+    "mm"
+  ),
+
+  txt_gp = fpTxtGp(
+    label = gpar(
+      cex = 0.90
+    ),
+    summary = gpar(
+      cex = 0.95,
+      fontface = "bold"
+    ),
+    ticks = gpar(
+      cex = 0.90
+    ),
+    xlab = gpar(
+      cex = 1.00
+    )
+  ),
+
+  colgap = unit(
+    4,
+    "mm"
+  ),
+
+  lineheight = unit(
+    8,
+    "mm"
+  ),
+
+  xlab = paste0(
+    "Adjusted difference in BMI change ",
+    "(percentage points)"
+  )
+) %>%
+  fp_decorate_graph(
+    grid = structure(
+      x_ticks,
+      gp = gpar(
+        col = "grey85",
+        lty = 2
+      )
+    )
+  ) %>%
+  fp_set_zebra_style(
+    "#f7f7f7"
+  )
+
+
+forest_coefficients
+
+
+
+png_height <- max(
+  8,
+  2 + 0.28 * nrow(plot_data)
+)
+
+ragg::agg_png(
+  filename = "eFigure2.png",
+  width = 18,
+  height = png_height,
+  units = "in",
+  res = 300,
+  background = "white"
+)
+
+print(forest_coefficients)
+
+dev.off()
+```
+
+## eFigure3: Forest plot of all logistic model coefficients, secondary BMI response  >=5% reduction in BMI
+
+```{r echo=FALSE, warning=FALSE, message=FALSE, fig.width=12, fig.height=20}
+library(dplyr)
+library(stringr)
+library(tibble)
+library(forestplot)
+library(grid)
+library(ragg)
+
+#============================================================
+# 1. Select the logistic outcome
+#============================================================
+
+# Use the exact value found in the outcome column
+selected_outcome <- "5%"
+
+# Other examples:
+# selected_outcome <- "10%"
+# selected_outcome <- "15%"
+# selected_outcome <- "20%"
+
+
+#============================================================
+# 2. Helper function to mask site names
+#============================================================
+
+mask_site <- function(site) {
+
+  site_lower <- tolower(as.character(site))
+
+  case_when(
+    site_lower == "nationwide" ~ "A",
+    site_lower == "cchmc"      ~ "B",
+    site_lower == "stanford"   ~ "C",
+    site_lower == "lurie"      ~ "D",
+    site_lower == "texas"      ~ "E",
+    site_lower == "seattle"    ~ "F",
+    site_lower == "chop"       ~ "G",
+    site_lower == "national"   ~ "H",
+    site_lower == "colorado"   ~ "I",
+    site_lower == "nemours"    ~ "J",
+    TRUE                       ~ NA_character_
+  )
+}
+
+
+#============================================================
+# 3. Retrieve and filter the logistic-model output
+#============================================================
+
+model_output <- results_tbl(
+  "analysis_summary_table_expanded_logistic"
+) %>%
+  collect() %>%
+  filter(outcome == selected_outcome) %>%
+  filter(term != "(Intercept)")
+
+
+#============================================================
+# 4. Define reference levels displayed in the figure
+#============================================================
+
+reference_labels <- tibble::tribble(
+  ~variable_group,                     ~reference_level,
+  "Treatment group",                   "Untreated",
+  "Age at cohort entry",               "16 years",
+  "Sex",                               "Female",
+  "Race/ethnicity",                    "Non-Hispanic White",
+  "Site",                              "Site A",
+  "Quarter of cohort entry",           "2022-Q4",
+  "Obesity class",                     "<120% of 95th percentile",
+  "Concurrent risk quintile",          "Q1",
+  "Inpatient utilization",             "0 visits",
+  "Outpatient utilization",            "<=2 visits",
+  "ED utilization",                    "0 visits",
+  "Insurance class",                   "Public",
+  "GI utilization",                    "0 visits",
+  "Nutrition utilization",             "0 visits",
+  "Endocrinology utilization",         "0 visits",
+  "Medical history",                   "No history",
+  "Medications",                       "Not prescribed in year prior",
+  "Other covariates",                  ""
+)
+
+
+#============================================================
+# 5. Assign variable groups and create readable labels
+#============================================================
+
+plot_data <- model_output %>%
+  mutate(
+    original_order = row_number(),
+
+    # Remove backslashes introduced during CSV/table export
+    term_raw = gsub("\\\\", "", term),
+
+    #--------------------------------------------------------
+    # Assign each coefficient to a variable group
+    #--------------------------------------------------------
+
+    variable_group = case_when(
+      term_raw == "cohort1" ~
+        "Treatment group",
+
+      grepl("^entry_age", term_raw) ~
+        "Age at cohort entry",
+
+      grepl("^sex_cat", term_raw) ~
+        "Sex",
+
+      grepl("^eth_cat", term_raw) ~
+        "Race/ethnicity",
+
+      grepl("^site", term_raw) ~
+        "Site",
+
+      grepl("^index_year_quarter", term_raw) ~
+        "Quarter of cohort entry",
+
+      grepl("^obesity_class", term_raw) ~
+        "Obesity class",
+
+      grepl(
+        "^unscaled_concurrent_risk_quintile",
+        term_raw
+      ) ~
+        "Concurrent risk quintile",
+
+      grepl("^ip_util", term_raw) ~
+        "Inpatient utilization",
+
+      grepl("^op_util", term_raw) ~
+        "Outpatient utilization",
+
+      grepl("^ed_util", term_raw) ~
+        "ED utilization",
+
+      grepl("^insurance_class", term_raw) ~
+        "Insurance class",
+
+      grepl("^gi_util", term_raw) ~
+        "GI utilization",
+
+      grepl("^nutrition_util", term_raw) ~
+        "Nutrition utilization",
+
+      grepl("^endocrinology_util", term_raw) ~
+        "Endocrinology utilization",
+
+      grepl(
+        paste0(
+          "^(t2d|hypertension|prediabetes|ckd|",
+          "dyslipidemia|nafld|osa|pcos|depression|",
+          "anxiety|eating_disorder)_flag"
+        ),
+        term_raw
+      ) ~
+        "Medical history",
+
+      grepl(
+        paste0(
+          "^(other_obesity_drugs|metformin|",
+          "other_glucose_lowering_agents|",
+          "antihypertensives|",
+          "systemic_corticosteroids)_flag"
+        ),
+        term_raw
+      ) ~
+        "Medications",
+
+      TRUE ~
+        "Other covariates"
+    ),
+
+    #--------------------------------------------------------
+    # Extract and mask site names
+    #--------------------------------------------------------
+
+    site_name = if_else(
+      grepl("^site", term_raw),
+      sub("^site", "", term_raw),
+      NA_character_
+    ),
+
+    site_code = mask_site(site_name),
+
+    #--------------------------------------------------------
+    # Create readable coefficient/category labels
+    #--------------------------------------------------------
+
+    coefficient_label = case_when(
+      term_raw == "cohort1" ~
+        "Treated",
+
+      # Age
+      grepl("^entry_age", term_raw) ~
+        paste0(
+          sub("^entry_age", "", term_raw),
+          " years"
+        ),
+
+      # Sex
+      grepl("^sex_cat", term_raw) ~
+        sub("^sex_cat", "", term_raw),
+
+      # Race/ethnicity
+      grepl("^eth_cat", term_raw) ~
+        sub("^eth_cat", "", term_raw),
+
+      # Masked sites
+      grepl("^site", term_raw) &
+        !is.na(site_code) ~
+        paste("Site", site_code),
+
+      # Flag unexpected sites
+      grepl("^site", term_raw) ~
+        "Site [unmapped]",
+
+      # Quarter of cohort entry
+      grepl("^index_year_quarter", term_raw) ~
+        sub(
+          "^index_year_quarter",
+          "",
+          term_raw
+        ),
+
+      # Obesity class
+      grepl("^obesity_class", term_raw) ~
+        sub(
+          "^obesity_class",
+          "",
+          term_raw
+        ),
+
+      # Concurrent-risk quintile
+      grepl(
+        "^unscaled_concurrent_risk_quintile",
+        term_raw
+      ) ~
+        sub(
+          "^unscaled_concurrent_risk_quintile",
+          "",
+          term_raw
+        ),
+
+      # Insurance
+      grepl("^insurance_class", term_raw) ~
+        tools::toTitleCase(
+          sub(
+            "^insurance_class",
+            "",
+            term_raw
+          )
+        ),
+
+      # Outpatient utilization
+      term_raw == "op_util3-5" ~
+        "3 to 5 outpatient visits in year prior",
+
+      term_raw == "op_util6+" ~
+        "6 or more outpatient visits in year prior",
+
+      # Other healthcare utilization
+      term_raw == "ip_util1+" ~
+        "1 or more inpatient visits in year prior",
+
+      term_raw == "ed_util1+" ~
+        "1 or more ED visits in year prior",
+
+      term_raw == "gi_util1+" ~
+        "1 or more GI visits in year prior",
+
+      term_raw == "nutrition_util1+" ~
+        "1 or more nutrition visits in year prior",
+
+      term_raw == "endocrinology_util1+" ~
+        "1 or more endocrinology visits in year prior",
+
+      # Medical history
+      term_raw == "anxiety_flag1" ~
+        "History of anxiety",
+
+      term_raw == "ckd_flag1" ~
+        "History of CKD",
+
+      term_raw == "depression_flag1" ~
+        "History of depression",
+
+      term_raw == "dyslipidemia_flag1" ~
+        "History of dyslipidemia",
+
+      term_raw == "eating_disorder_flag1" ~
+        "History of eating disorder",
+
+      term_raw == "hypertension_flag1" ~
+        "History of hypertension",
+
+      term_raw == "nafld_flag1" ~
+        "History of NAFLD",
+
+      term_raw == "osa_flag1" ~
+        "History of OSA",
+
+      term_raw == "pcos_flag1" ~
+        "History of PCOS",
+
+      term_raw == "t2d_flag1" ~
+        "History of T2D",
+
+      grepl("^prediabetes_flag", term_raw) ~
+        "History of prediabetes",
+
+      # Medications
+      term_raw == "antihypertensives_flag1" ~
+        "Antihypertensives prescribed in year prior",
+
+      term_raw == "metformin_flag1" ~
+        "Metformin prescribed in year prior",
+
+      term_raw ==
+        "other_glucose_lowering_agents_flag1" ~
+        paste0(
+          "Other glucose-lowering agents ",
+          "prescribed in year prior"
+        ),
+
+      term_raw == "other_obesity_drugs_flag1" ~
+        "Other obesity drugs prescribed in year prior",
+
+      term_raw ==
+        "systemic_corticosteroids_flag1" ~
+        paste0(
+          "Systemic corticosteroids ",
+          "prescribed in year prior"
+        ),
+
+      # Generic fallback
+      TRUE ~
+        term_raw
+    )
+  )
+
+
+#============================================================
+# 6. Define and apply the variable-group order
+#============================================================
+
+group_order <- c(
+  "Treatment group",
+  "Age at cohort entry",
+  "Sex",
+  "Race/ethnicity",
+  "Site",
+  "Quarter of cohort entry",
+  "Obesity class",
+  "Concurrent risk quintile",
+  "Inpatient utilization",
+  "Outpatient utilization",
+  "ED utilization",
+  "Insurance class",
+  "GI utilization",
+  "Nutrition utilization",
+  "Endocrinology utilization",
+  "Medical history",
+  "Medications",
+  "Other covariates"
+)
+
+plot_data <- plot_data %>%
+  mutate(
+    variable_group = factor(
+      variable_group,
+      levels = group_order
+    )
+  ) %>%
+  arrange(
+    variable_group,
+    original_order
+  )
+
+
+#============================================================
+# 7. Add variable groups and references as separate columns
+#============================================================
+
+plot_data <- plot_data %>%
+  mutate(
+    variable_group = as.character(variable_group)
+  ) %>%
+  left_join(
+    reference_labels,
+    by = "variable_group"
+  ) %>%
+  group_by(variable_group) %>%
+  mutate(
+    variable_group_display = if_else(
+      row_number() == 1L,
+      variable_group,
+      ""
+    ),
+
+    reference_display = if_else(
+      row_number() == 1L &
+        !is.na(reference_level),
+      reference_level,
+      ""
+    )
+  ) %>%
+  ungroup()
+
+
+#============================================================
+# 8. Prepare log-odds coordinates and displayed odds ratios
+#============================================================
+
+plot_data <- plot_data %>%
+  mutate(
+    # The model output is on the log-odds scale.
+    # These exponentiated values are used only for display.
+    odds_ratio = exp(estimate),
+    odds_ratio_low = exp(conf.low),
+    odds_ratio_high = exp(conf.high),
+
+    odds_ratio_text = sprintf(
+      "%.2f (%.2f, %.2f)",
+      odds_ratio,
+      odds_ratio_low,
+      odds_ratio_high
+    ),
+
+    variable_group_display =
+      as.character(variable_group_display),
+
+    reference_display =
+      as.character(reference_display),
+
+    coefficient_label = stringr::str_wrap(
+      coefficient_label,
+      width = 44
+    )
+  )
+
+
+#============================================================
+# 9. Create the displayed label matrix
+#============================================================
+
+label_matrix <- plot_data %>%
+  select(
+    variable_group_display,
+    reference_display,
+    coefficient_label,
+    odds_ratio_text
+  ) %>%
+  as.matrix()
+
+colnames(label_matrix) <- NULL
+
+header_matrix <- matrix(
+  c(
+    "Variable group",
+    "Reference level",
+    "Coefficient or category",
+    "Adjusted odds ratio\n(95% CI)"
+  ),
+  nrow = 1
+)
+
+final_label_matrix <- rbind(
+  header_matrix,
+  label_matrix
+)
+
+
+#============================================================
+# 10. Create numeric vectors on the log-odds scale
+#============================================================
+
+# The raw model coefficients are log odds ratios.
+# Plotting them directly ensures one consistent coordinate
+# system for estimates, intervals, ticks, and grid lines.
+
+final_mean <- c(
+  NA_real_,
+  plot_data$estimate
+)
+
+final_lower <- c(
+  NA_real_,
+  plot_data$conf.low
+)
+
+final_upper <- c(
+  NA_real_,
+  plot_data$conf.high
+)
+
+# Only the header is treated as a summary row
+is_summary <- c(
+  TRUE,
+  rep(FALSE, nrow(plot_data))
+)
+
+
+#============================================================
+# 11. Define OR labels and log-scale plotting positions
+#============================================================
+
+# Odds-ratio values shown on the x-axis
+odds_ratio_ticks <- c(
+  0.1,
+  0.2,
+  0.25,
+  0.5,
+  0.75,
+  1,
+  1.5,
+  2,
+  3
+)
+
+# Observed CI range on the OR scale
+observed_or_lower <- min(
+  plot_data$odds_ratio_low,
+  na.rm = TRUE
+)
+
+observed_or_upper <- max(
+  plot_data$odds_ratio_high,
+  na.rm = TRUE
+)
+
+# Select the nearest available lower tick that encloses all CIs
+lower_candidates <- odds_ratio_ticks[
+  odds_ratio_ticks <= observed_or_lower
+]
+
+or_x_lower <- if (length(lower_candidates) > 0L) {
+  max(lower_candidates)
+} else {
+  min(odds_ratio_ticks)
+}
+
+# Select the nearest available upper tick that encloses all CIs
+upper_candidates <- odds_ratio_ticks[
+  odds_ratio_ticks >= observed_or_upper
+]
+
+or_x_upper <- if (length(upper_candidates) > 0L) {
+  min(upper_candidates)
+} else {
+  max(odds_ratio_ticks)
+}
+
+# Keep only ticks within the selected range
+odds_ratio_ticks <- odds_ratio_ticks[
+  odds_ratio_ticks >= or_x_lower &
+    odds_ratio_ticks <= or_x_upper
+]
+
+# Always include OR = 1
+odds_ratio_ticks <- sort(
+  unique(
+    c(odds_ratio_ticks, 1)
+  )
+)
+
+# Convert tick positions to the log-odds coordinate system
+log_ticks <- log(odds_ratio_ticks)
+
+# Display the corresponding odds-ratio values
+attr(log_ticks, "labels") <- format(
+  odds_ratio_ticks,
+  trim = TRUE,
+  scientific = FALSE
+)
+
+# Convert plotting limits to the log-odds coordinate system
+log_x_lower <- log(or_x_lower)
+log_x_upper <- log(or_x_upper)
+
+
+#============================================================
+# 12. Create the forest plot
+#============================================================
+
+forest_logistic_coefficients <- forestplot(
+  labeltext = final_label_matrix,
+
+  # Estimates and confidence intervals are already on the
+  # log-odds scale
+  mean = final_mean,
+  lower = final_lower,
+  upper = final_upper,
+
+  is.summary = is_summary,
+
+  # Three text columns precede the graph
+  graph.pos = 4,
+
+  graphwidth = unit(
+    75,
+    "mm"
+  ),
+
+  # OR = 1 corresponds to log(1) = 0
+  zero = 0,
+
+  # No internal transformation because all graph coordinates
+  # have already been placed on the log-odds scale
+  xlog = FALSE,
+
+  # Limits on the log-odds scale
+  clip = c(
+    log_x_lower,
+    log_x_upper
+  ),
+
+  # Positions are log-transformed; labels display OR values
+  xticks = log_ticks,
+
+  # Grid lines use the same log-coordinate system
+  grid = structure(
+    log_ticks,
+    gp = gpar(
+      col = "grey85",
+      lty = 2
+    )
+  ),
+
+  boxsize = 0.12,
+  lwd.ci = 2,
+  ci.vertices = TRUE,
+  ci.vertices.height = 0.12,
+
+  align = c(
+    "l",  # Variable group
+    "l",  # Reference level
+    "l",  # Coefficient/category
+    "c"   # Adjusted odds ratio and CI
+  ),
+
+  col = fpColors(
+    box = "black",
+    line = "black",
+    zero = "firebrick"
+  ),
+
+  lwd.zero = 2,
+
+  mar = unit(
+    c(4, 1, 1, 1),
+    "mm"
+  ),
+
+  txt_gp = fpTxtGp(
+    label = gpar(
+      cex = 0.90
+    ),
+    summary = gpar(
+      cex = 0.95,
+      fontface = "bold"
+    ),
+    ticks = gpar(
+      cex = 0.90
+    ),
+    xlab = gpar(
+      cex = 1.00
+    )
+  ),
+
+  colgap = unit(
+    4,
+    "mm"
+  ),
+
+  lineheight = unit(
+    8,
+    "mm"
+  ),
+
+  xlab = paste0(
+    "Adjusted odds ratio for achieving ",
+    selected_outcome,
+    " BMI reduction"
+  )
+) %>%
+  fp_set_zebra_style(
+    "#f7f7f7"
+  )
+
+
+# Display the plot
+forest_logistic_coefficients
+
+
+#============================================================
+# 13. Export to PNG
+#============================================================
+
+png_height <- max(
+  8,
+  2 + 0.28 * nrow(plot_data)
+)
+
+ragg::agg_png(
+  filename = "eFigure3.png",
+  width = 18,
+  height = png_height,
+  units = "in",
+  res = 300,
+  background = "white"
+)
+
+print(forest_logistic_coefficients)
+
+dev.off()
+```
+
+## eFigure4: Forest plot of all logistic model coefficients, secondary BMI response  >=10% reduction in BMI
+
+```{r echo=FALSE, warning=FALSE, message=FALSE, fig.width=12, fig.height=20}
+library(dplyr)
+library(stringr)
+library(tibble)
+library(forestplot)
+library(grid)
+library(ragg)
+
+#============================================================
+# 1. Select the logistic outcome
+#============================================================
+
+# Use the exact value found in the outcome column
+selected_outcome <- "10%"
+
+# Other examples:
+# selected_outcome <- "10%"
+# selected_outcome <- "15%"
+# selected_outcome <- "20%"
+
+
+#============================================================
+# 2. Helper function to mask site names
+#============================================================
+
+mask_site <- function(site) {
+
+  site_lower <- tolower(as.character(site))
+
+  case_when(
+    site_lower == "nationwide" ~ "A",
+    site_lower == "cchmc"      ~ "B",
+    site_lower == "stanford"   ~ "C",
+    site_lower == "lurie"      ~ "D",
+    site_lower == "texas"      ~ "E",
+    site_lower == "seattle"    ~ "F",
+    site_lower == "chop"       ~ "G",
+    site_lower == "national"   ~ "H",
+    site_lower == "colorado"   ~ "I",
+    site_lower == "nemours"    ~ "J",
+    TRUE                       ~ NA_character_
+  )
+}
+
+
+#============================================================
+# 3. Retrieve and filter the logistic-model output
+#============================================================
+
+model_output <- results_tbl(
+  "analysis_summary_table_expanded_logistic"
+) %>%
+  collect() %>%
+  filter(outcome == selected_outcome) %>%
+  filter(term != "(Intercept)")
+
+
+#============================================================
+# 4. Define reference levels displayed in the figure
+#============================================================
+
+reference_labels <- tibble::tribble(
+  ~variable_group,                     ~reference_level,
+  "Treatment group",                   "Untreated",
+  "Age at cohort entry",               "16 years",
+  "Sex",                               "Female",
+  "Race/ethnicity",                    "Non-Hispanic White",
+  "Site",                              "Site A",
+  "Quarter of cohort entry",           "2022-Q4",
+  "Obesity class",                     "<120% of 95th percentile",
+  "Concurrent risk quintile",          "Q1",
+  "Inpatient utilization",             "0 visits",
+  "Outpatient utilization",            "<=2 visits",
+  "ED utilization",                    "0 visits",
+  "Insurance class",                   "Public",
+  "GI utilization",                    "0 visits",
+  "Nutrition utilization",             "0 visits",
+  "Endocrinology utilization",         "0 visits",
+  "Medical history",                   "No history",
+  "Medications",                       "Not prescribed in year prior",
+  "Other covariates",                  ""
+)
+
+
+#============================================================
+# 5. Assign variable groups and create readable labels
+#============================================================
+
+plot_data <- model_output %>%
+  mutate(
+    original_order = row_number(),
+
+    # Remove backslashes introduced during CSV/table export
+    term_raw = gsub("\\\\", "", term),
+
+    #--------------------------------------------------------
+    # Assign each coefficient to a variable group
+    #--------------------------------------------------------
+
+    variable_group = case_when(
+      term_raw == "cohort1" ~
+        "Treatment group",
+
+      grepl("^entry_age", term_raw) ~
+        "Age at cohort entry",
+
+      grepl("^sex_cat", term_raw) ~
+        "Sex",
+
+      grepl("^eth_cat", term_raw) ~
+        "Race/ethnicity",
+
+      grepl("^site", term_raw) ~
+        "Site",
+
+      grepl("^index_year_quarter", term_raw) ~
+        "Quarter of cohort entry",
+
+      grepl("^obesity_class", term_raw) ~
+        "Obesity class",
+
+      grepl(
+        "^unscaled_concurrent_risk_quintile",
+        term_raw
+      ) ~
+        "Concurrent risk quintile",
+
+      grepl("^ip_util", term_raw) ~
+        "Inpatient utilization",
+
+      grepl("^op_util", term_raw) ~
+        "Outpatient utilization",
+
+      grepl("^ed_util", term_raw) ~
+        "ED utilization",
+
+      grepl("^insurance_class", term_raw) ~
+        "Insurance class",
+
+      grepl("^gi_util", term_raw) ~
+        "GI utilization",
+
+      grepl("^nutrition_util", term_raw) ~
+        "Nutrition utilization",
+
+      grepl("^endocrinology_util", term_raw) ~
+        "Endocrinology utilization",
+
+      grepl(
+        paste0(
+          "^(t2d|hypertension|prediabetes|ckd|",
+          "dyslipidemia|nafld|osa|pcos|depression|",
+          "anxiety|eating_disorder)_flag"
+        ),
+        term_raw
+      ) ~
+        "Medical history",
+
+      grepl(
+        paste0(
+          "^(other_obesity_drugs|metformin|",
+          "other_glucose_lowering_agents|",
+          "antihypertensives|",
+          "systemic_corticosteroids)_flag"
+        ),
+        term_raw
+      ) ~
+        "Medications",
+
+      TRUE ~
+        "Other covariates"
+    ),
+
+    #--------------------------------------------------------
+    # Extract and mask site names
+    #--------------------------------------------------------
+
+    site_name = if_else(
+      grepl("^site", term_raw),
+      sub("^site", "", term_raw),
+      NA_character_
+    ),
+
+    site_code = mask_site(site_name),
+
+    #--------------------------------------------------------
+    # Create readable coefficient/category labels
+    #--------------------------------------------------------
+
+    coefficient_label = case_when(
+      term_raw == "cohort1" ~
+        "Treated",
+
+      # Age
+      grepl("^entry_age", term_raw) ~
+        paste0(
+          sub("^entry_age", "", term_raw),
+          " years"
+        ),
+
+      # Sex
+      grepl("^sex_cat", term_raw) ~
+        sub("^sex_cat", "", term_raw),
+
+      # Race/ethnicity
+      grepl("^eth_cat", term_raw) ~
+        sub("^eth_cat", "", term_raw),
+
+      # Masked sites
+      grepl("^site", term_raw) &
+        !is.na(site_code) ~
+        paste("Site", site_code),
+
+      # Flag unexpected sites
+      grepl("^site", term_raw) ~
+        "Site [unmapped]",
+
+      # Quarter of cohort entry
+      grepl("^index_year_quarter", term_raw) ~
+        sub(
+          "^index_year_quarter",
+          "",
+          term_raw
+        ),
+
+      # Obesity class
+      grepl("^obesity_class", term_raw) ~
+        sub(
+          "^obesity_class",
+          "",
+          term_raw
+        ),
+
+      # Concurrent-risk quintile
+      grepl(
+        "^unscaled_concurrent_risk_quintile",
+        term_raw
+      ) ~
+        sub(
+          "^unscaled_concurrent_risk_quintile",
+          "",
+          term_raw
+        ),
+
+      # Insurance
+      grepl("^insurance_class", term_raw) ~
+        tools::toTitleCase(
+          sub(
+            "^insurance_class",
+            "",
+            term_raw
+          )
+        ),
+
+      # Outpatient utilization
+      term_raw == "op_util3-5" ~
+        "3 to 5 outpatient visits in year prior",
+
+      term_raw == "op_util6+" ~
+        "6 or more outpatient visits in year prior",
+
+      # Other healthcare utilization
+      term_raw == "ip_util1+" ~
+        "1 or more inpatient visits in year prior",
+
+      term_raw == "ed_util1+" ~
+        "1 or more ED visits in year prior",
+
+      term_raw == "gi_util1+" ~
+        "1 or more GI visits in year prior",
+
+      term_raw == "nutrition_util1+" ~
+        "1 or more nutrition visits in year prior",
+
+      term_raw == "endocrinology_util1+" ~
+        "1 or more endocrinology visits in year prior",
+
+      # Medical history
+      term_raw == "anxiety_flag1" ~
+        "History of anxiety",
+
+      term_raw == "ckd_flag1" ~
+        "History of CKD",
+
+      term_raw == "depression_flag1" ~
+        "History of depression",
+
+      term_raw == "dyslipidemia_flag1" ~
+        "History of dyslipidemia",
+
+      term_raw == "eating_disorder_flag1" ~
+        "History of eating disorder",
+
+      term_raw == "hypertension_flag1" ~
+        "History of hypertension",
+
+      term_raw == "nafld_flag1" ~
+        "History of NAFLD",
+
+      term_raw == "osa_flag1" ~
+        "History of OSA",
+
+      term_raw == "pcos_flag1" ~
+        "History of PCOS",
+
+      term_raw == "t2d_flag1" ~
+        "History of T2D",
+
+      grepl("^prediabetes_flag", term_raw) ~
+        "History of prediabetes",
+
+      # Medications
+      term_raw == "antihypertensives_flag1" ~
+        "Antihypertensives prescribed in year prior",
+
+      term_raw == "metformin_flag1" ~
+        "Metformin prescribed in year prior",
+
+      term_raw ==
+        "other_glucose_lowering_agents_flag1" ~
+        paste0(
+          "Other glucose-lowering agents ",
+          "prescribed in year prior"
+        ),
+
+      term_raw == "other_obesity_drugs_flag1" ~
+        "Other obesity drugs prescribed in year prior",
+
+      term_raw ==
+        "systemic_corticosteroids_flag1" ~
+        paste0(
+          "Systemic corticosteroids ",
+          "prescribed in year prior"
+        ),
+
+      # Generic fallback
+      TRUE ~
+        term_raw
+    )
+  )
+
+
+#============================================================
+# 6. Define and apply the variable-group order
+#============================================================
+
+group_order <- c(
+  "Treatment group",
+  "Age at cohort entry",
+  "Sex",
+  "Race/ethnicity",
+  "Site",
+  "Quarter of cohort entry",
+  "Obesity class",
+  "Concurrent risk quintile",
+  "Inpatient utilization",
+  "Outpatient utilization",
+  "ED utilization",
+  "Insurance class",
+  "GI utilization",
+  "Nutrition utilization",
+  "Endocrinology utilization",
+  "Medical history",
+  "Medications",
+  "Other covariates"
+)
+
+plot_data <- plot_data %>%
+  mutate(
+    variable_group = factor(
+      variable_group,
+      levels = group_order
+    )
+  ) %>%
+  arrange(
+    variable_group,
+    original_order
+  )
+
+
+#============================================================
+# 7. Add variable groups and references as separate columns
+#============================================================
+
+plot_data <- plot_data %>%
+  mutate(
+    variable_group = as.character(variable_group)
+  ) %>%
+  left_join(
+    reference_labels,
+    by = "variable_group"
+  ) %>%
+  group_by(variable_group) %>%
+  mutate(
+    variable_group_display = if_else(
+      row_number() == 1L,
+      variable_group,
+      ""
+    ),
+
+    reference_display = if_else(
+      row_number() == 1L &
+        !is.na(reference_level),
+      reference_level,
+      ""
+    )
+  ) %>%
+  ungroup()
+
+
+#============================================================
+# 8. Prepare log-odds coordinates and displayed odds ratios
+#============================================================
+
+plot_data <- plot_data %>%
+  mutate(
+    # The model output is on the log-odds scale.
+    # These exponentiated values are used only for display.
+    odds_ratio = exp(estimate),
+    odds_ratio_low = exp(conf.low),
+    odds_ratio_high = exp(conf.high),
+
+    odds_ratio_text = sprintf(
+      "%.2f (%.2f, %.2f)",
+      odds_ratio,
+      odds_ratio_low,
+      odds_ratio_high
+    ),
+
+    variable_group_display =
+      as.character(variable_group_display),
+
+    reference_display =
+      as.character(reference_display),
+
+    coefficient_label = stringr::str_wrap(
+      coefficient_label,
+      width = 44
+    )
+  )
+
+
+#============================================================
+# 9. Create the displayed label matrix
+#============================================================
+
+label_matrix <- plot_data %>%
+  select(
+    variable_group_display,
+    reference_display,
+    coefficient_label,
+    odds_ratio_text
+  ) %>%
+  as.matrix()
+
+colnames(label_matrix) <- NULL
+
+header_matrix <- matrix(
+  c(
+    "Variable group",
+    "Reference level",
+    "Coefficient or category",
+    "Adjusted odds ratio\n(95% CI)"
+  ),
+  nrow = 1
+)
+
+final_label_matrix <- rbind(
+  header_matrix,
+  label_matrix
+)
+
+
+#============================================================
+# 10. Create numeric vectors on the log-odds scale
+#============================================================
+
+# The raw model coefficients are log odds ratios.
+# Plotting them directly ensures one consistent coordinate
+# system for estimates, intervals, ticks, and grid lines.
+
+final_mean <- c(
+  NA_real_,
+  plot_data$estimate
+)
+
+final_lower <- c(
+  NA_real_,
+  plot_data$conf.low
+)
+
+final_upper <- c(
+  NA_real_,
+  plot_data$conf.high
+)
+
+# Only the header is treated as a summary row
+is_summary <- c(
+  TRUE,
+  rep(FALSE, nrow(plot_data))
+)
+
+
+#============================================================
+# 11. Define OR labels and log-scale plotting positions
+#============================================================
+
+# Odds-ratio values shown on the x-axis
+odds_ratio_ticks <- c(
+  0.1,
+  0.2,
+  0.25,
+  0.5,
+  0.75,
+  1,
+  1.5,
+  2,
+  3
+)
+
+# Observed CI range on the OR scale
+observed_or_lower <- min(
+  plot_data$odds_ratio_low,
+  na.rm = TRUE
+)
+
+observed_or_upper <- max(
+  plot_data$odds_ratio_high,
+  na.rm = TRUE
+)
+
+# Select the nearest available lower tick that encloses all CIs
+lower_candidates <- odds_ratio_ticks[
+  odds_ratio_ticks <= observed_or_lower
+]
+
+or_x_lower <- if (length(lower_candidates) > 0L) {
+  max(lower_candidates)
+} else {
+  min(odds_ratio_ticks)
+}
+
+# Select the nearest available upper tick that encloses all CIs
+upper_candidates <- odds_ratio_ticks[
+  odds_ratio_ticks >= observed_or_upper
+]
+
+or_x_upper <- if (length(upper_candidates) > 0L) {
+  min(upper_candidates)
+} else {
+  max(odds_ratio_ticks)
+}
+
+# Keep only ticks within the selected range
+odds_ratio_ticks <- odds_ratio_ticks[
+  odds_ratio_ticks >= or_x_lower &
+    odds_ratio_ticks <= or_x_upper
+]
+
+# Always include OR = 1
+odds_ratio_ticks <- sort(
+  unique(
+    c(odds_ratio_ticks, 1)
+  )
+)
+
+# Convert tick positions to the log-odds coordinate system
+log_ticks <- log(odds_ratio_ticks)
+
+# Display the corresponding odds-ratio values
+attr(log_ticks, "labels") <- format(
+  odds_ratio_ticks,
+  trim = TRUE,
+  scientific = FALSE
+)
+
+# Convert plotting limits to the log-odds coordinate system
+log_x_lower <- log(or_x_lower)
+log_x_upper <- log(or_x_upper)
+
+
+#============================================================
+# 12. Create the forest plot
+#============================================================
+
+forest_logistic_coefficients <- forestplot(
+  labeltext = final_label_matrix,
+
+  # Estimates and confidence intervals are already on the
+  # log-odds scale
+  mean = final_mean,
+  lower = final_lower,
+  upper = final_upper,
+
+  is.summary = is_summary,
+
+  # Three text columns precede the graph
+  graph.pos = 4,
+
+  graphwidth = unit(
+    75,
+    "mm"
+  ),
+
+  # OR = 1 corresponds to log(1) = 0
+  zero = 0,
+
+  # No internal transformation because all graph coordinates
+  # have already been placed on the log-odds scale
+  xlog = FALSE,
+
+  # Limits on the log-odds scale
+  clip = c(
+    log_x_lower,
+    log_x_upper
+  ),
+
+  # Positions are log-transformed; labels display OR values
+  xticks = log_ticks,
+
+  # Grid lines use the same log-coordinate system
+  grid = structure(
+    log_ticks,
+    gp = gpar(
+      col = "grey85",
+      lty = 2
+    )
+  ),
+
+  boxsize = 0.12,
+  lwd.ci = 2,
+  ci.vertices = TRUE,
+  ci.vertices.height = 0.12,
+
+  align = c(
+    "l",  # Variable group
+    "l",  # Reference level
+    "l",  # Coefficient/category
+    "c"   # Adjusted odds ratio and CI
+  ),
+
+  col = fpColors(
+    box = "black",
+    line = "black",
+    zero = "firebrick"
+  ),
+
+  lwd.zero = 2,
+
+  mar = unit(
+    c(4, 1, 1, 1),
+    "mm"
+  ),
+
+  txt_gp = fpTxtGp(
+    label = gpar(
+      cex = 0.90
+    ),
+    summary = gpar(
+      cex = 0.95,
+      fontface = "bold"
+    ),
+    ticks = gpar(
+      cex = 0.90
+    ),
+    xlab = gpar(
+      cex = 1.00
+    )
+  ),
+
+  colgap = unit(
+    4,
+    "mm"
+  ),
+
+  lineheight = unit(
+    8,
+    "mm"
+  ),
+
+  xlab = paste0(
+    "Adjusted odds ratio for achieving ",
+    selected_outcome,
+    " BMI reduction"
+  )
+) %>%
+  fp_set_zebra_style(
+    "#f7f7f7"
+  )
+
+
+# Display the plot
+forest_logistic_coefficients
+
+
+#============================================================
+# 13. Export to PNG
+#============================================================
+
+png_height <- max(
+  8,
+  2 + 0.28 * nrow(plot_data)
+)
+
+ragg::agg_png(
+  filename = "eFigure4.png",
+  width = 18,
+  height = png_height,
+  units = "in",
+  res = 300,
+  background = "white"
+)
+
+print(forest_logistic_coefficients)
+
+dev.off()
+```
+
+
+## eFigure5: Forest plot of all logistic model coefficients, secondary BMI response  >=15% reduction in BMI
+
+```{r echo=FALSE, warning=FALSE, message=FALSE, fig.width=12, fig.height=20}
+library(dplyr)
+library(stringr)
+library(tibble)
+library(forestplot)
+library(grid)
+library(ragg)
+
+#============================================================
+# 1. Select the logistic outcome
+#============================================================
+
+# Use the exact value found in the outcome column
+selected_outcome <- "15%"
+
+# Other examples:
+# selected_outcome <- "10%"
+# selected_outcome <- "15%"
+# selected_outcome <- "20%"
+
+
+#============================================================
+# 2. Helper function to mask site names
+#============================================================
+
+mask_site <- function(site) {
+
+  site_lower <- tolower(as.character(site))
+
+  case_when(
+    site_lower == "nationwide" ~ "A",
+    site_lower == "cchmc"      ~ "B",
+    site_lower == "stanford"   ~ "C",
+    site_lower == "lurie"      ~ "D",
+    site_lower == "texas"      ~ "E",
+    site_lower == "seattle"    ~ "F",
+    site_lower == "chop"       ~ "G",
+    site_lower == "national"   ~ "H",
+    site_lower == "colorado"   ~ "I",
+    site_lower == "nemours"    ~ "J",
+    TRUE                       ~ NA_character_
+  )
+}
+
+
+#============================================================
+# 3. Retrieve and filter the logistic-model output
+#============================================================
+
+model_output <- results_tbl(
+  "analysis_summary_table_expanded_logistic"
+) %>%
+  collect() %>%
+  filter(outcome == selected_outcome) %>%
+  filter(term != "(Intercept)")
+
+
+#============================================================
+# 4. Define reference levels displayed in the figure
+#============================================================
+
+reference_labels <- tibble::tribble(
+  ~variable_group,                     ~reference_level,
+  "Treatment group",                   "Untreated",
+  "Age at cohort entry",               "16 years",
+  "Sex",                               "Female",
+  "Race/ethnicity",                    "Non-Hispanic White",
+  "Site",                              "Site A",
+  "Quarter of cohort entry",           "2022-Q4",
+  "Obesity class",                     "<120% of 95th percentile",
+  "Concurrent risk quintile",          "Q1",
+  "Inpatient utilization",             "0 visits",
+  "Outpatient utilization",            "<=2 visits",
+  "ED utilization",                    "0 visits",
+  "Insurance class",                   "Public",
+  "GI utilization",                    "0 visits",
+  "Nutrition utilization",             "0 visits",
+  "Endocrinology utilization",         "0 visits",
+  "Medical history",                   "No history",
+  "Medications",                       "Not prescribed in year prior",
+  "Other covariates",                  ""
+)
+
+
+#============================================================
+# 5. Assign variable groups and create readable labels
+#============================================================
+
+plot_data <- model_output %>%
+  mutate(
+    original_order = row_number(),
+
+    # Remove backslashes introduced during CSV/table export
+    term_raw = gsub("\\\\", "", term),
+
+    #--------------------------------------------------------
+    # Assign each coefficient to a variable group
+    #--------------------------------------------------------
+
+    variable_group = case_when(
+      term_raw == "cohort1" ~
+        "Treatment group",
+
+      grepl("^entry_age", term_raw) ~
+        "Age at cohort entry",
+
+      grepl("^sex_cat", term_raw) ~
+        "Sex",
+
+      grepl("^eth_cat", term_raw) ~
+        "Race/ethnicity",
+
+      grepl("^site", term_raw) ~
+        "Site",
+
+      grepl("^index_year_quarter", term_raw) ~
+        "Quarter of cohort entry",
+
+      grepl("^obesity_class", term_raw) ~
+        "Obesity class",
+
+      grepl(
+        "^unscaled_concurrent_risk_quintile",
+        term_raw
+      ) ~
+        "Concurrent risk quintile",
+
+      grepl("^ip_util", term_raw) ~
+        "Inpatient utilization",
+
+      grepl("^op_util", term_raw) ~
+        "Outpatient utilization",
+
+      grepl("^ed_util", term_raw) ~
+        "ED utilization",
+
+      grepl("^insurance_class", term_raw) ~
+        "Insurance class",
+
+      grepl("^gi_util", term_raw) ~
+        "GI utilization",
+
+      grepl("^nutrition_util", term_raw) ~
+        "Nutrition utilization",
+
+      grepl("^endocrinology_util", term_raw) ~
+        "Endocrinology utilization",
+
+      grepl(
+        paste0(
+          "^(t2d|hypertension|prediabetes|ckd|",
+          "dyslipidemia|nafld|osa|pcos|depression|",
+          "anxiety|eating_disorder)_flag"
+        ),
+        term_raw
+      ) ~
+        "Medical history",
+
+      grepl(
+        paste0(
+          "^(other_obesity_drugs|metformin|",
+          "other_glucose_lowering_agents|",
+          "antihypertensives|",
+          "systemic_corticosteroids)_flag"
+        ),
+        term_raw
+      ) ~
+        "Medications",
+
+      TRUE ~
+        "Other covariates"
+    ),
+
+    #--------------------------------------------------------
+    # Extract and mask site names
+    #--------------------------------------------------------
+
+    site_name = if_else(
+      grepl("^site", term_raw),
+      sub("^site", "", term_raw),
+      NA_character_
+    ),
+
+    site_code = mask_site(site_name),
+
+    #--------------------------------------------------------
+    # Create readable coefficient/category labels
+    #--------------------------------------------------------
+
+    coefficient_label = case_when(
+      term_raw == "cohort1" ~
+        "Treated",
+
+      # Age
+      grepl("^entry_age", term_raw) ~
+        paste0(
+          sub("^entry_age", "", term_raw),
+          " years"
+        ),
+
+      # Sex
+      grepl("^sex_cat", term_raw) ~
+        sub("^sex_cat", "", term_raw),
+
+      # Race/ethnicity
+      grepl("^eth_cat", term_raw) ~
+        sub("^eth_cat", "", term_raw),
+
+      # Masked sites
+      grepl("^site", term_raw) &
+        !is.na(site_code) ~
+        paste("Site", site_code),
+
+      # Flag unexpected sites
+      grepl("^site", term_raw) ~
+        "Site [unmapped]",
+
+      # Quarter of cohort entry
+      grepl("^index_year_quarter", term_raw) ~
+        sub(
+          "^index_year_quarter",
+          "",
+          term_raw
+        ),
+
+      # Obesity class
+      grepl("^obesity_class", term_raw) ~
+        sub(
+          "^obesity_class",
+          "",
+          term_raw
+        ),
+
+      # Concurrent-risk quintile
+      grepl(
+        "^unscaled_concurrent_risk_quintile",
+        term_raw
+      ) ~
+        sub(
+          "^unscaled_concurrent_risk_quintile",
+          "",
+          term_raw
+        ),
+
+      # Insurance
+      grepl("^insurance_class", term_raw) ~
+        tools::toTitleCase(
+          sub(
+            "^insurance_class",
+            "",
+            term_raw
+          )
+        ),
+
+      # Outpatient utilization
+      term_raw == "op_util3-5" ~
+        "3 to 5 outpatient visits in year prior",
+
+      term_raw == "op_util6+" ~
+        "6 or more outpatient visits in year prior",
+
+      # Other healthcare utilization
+      term_raw == "ip_util1+" ~
+        "1 or more inpatient visits in year prior",
+
+      term_raw == "ed_util1+" ~
+        "1 or more ED visits in year prior",
+
+      term_raw == "gi_util1+" ~
+        "1 or more GI visits in year prior",
+
+      term_raw == "nutrition_util1+" ~
+        "1 or more nutrition visits in year prior",
+
+      term_raw == "endocrinology_util1+" ~
+        "1 or more endocrinology visits in year prior",
+
+      # Medical history
+      term_raw == "anxiety_flag1" ~
+        "History of anxiety",
+
+      term_raw == "ckd_flag1" ~
+        "History of CKD",
+
+      term_raw == "depression_flag1" ~
+        "History of depression",
+
+      term_raw == "dyslipidemia_flag1" ~
+        "History of dyslipidemia",
+
+      term_raw == "eating_disorder_flag1" ~
+        "History of eating disorder",
+
+      term_raw == "hypertension_flag1" ~
+        "History of hypertension",
+
+      term_raw == "nafld_flag1" ~
+        "History of NAFLD",
+
+      term_raw == "osa_flag1" ~
+        "History of OSA",
+
+      term_raw == "pcos_flag1" ~
+        "History of PCOS",
+
+      term_raw == "t2d_flag1" ~
+        "History of T2D",
+
+      grepl("^prediabetes_flag", term_raw) ~
+        "History of prediabetes",
+
+      # Medications
+      term_raw == "antihypertensives_flag1" ~
+        "Antihypertensives prescribed in year prior",
+
+      term_raw == "metformin_flag1" ~
+        "Metformin prescribed in year prior",
+
+      term_raw ==
+        "other_glucose_lowering_agents_flag1" ~
+        paste0(
+          "Other glucose-lowering agents ",
+          "prescribed in year prior"
+        ),
+
+      term_raw == "other_obesity_drugs_flag1" ~
+        "Other obesity drugs prescribed in year prior",
+
+      term_raw ==
+        "systemic_corticosteroids_flag1" ~
+        paste0(
+          "Systemic corticosteroids ",
+          "prescribed in year prior"
+        ),
+
+      # Generic fallback
+      TRUE ~
+        term_raw
+    )
+  )
+
+
+#============================================================
+# 6. Define and apply the variable-group order
+#============================================================
+
+group_order <- c(
+  "Treatment group",
+  "Age at cohort entry",
+  "Sex",
+  "Race/ethnicity",
+  "Site",
+  "Quarter of cohort entry",
+  "Obesity class",
+  "Concurrent risk quintile",
+  "Inpatient utilization",
+  "Outpatient utilization",
+  "ED utilization",
+  "Insurance class",
+  "GI utilization",
+  "Nutrition utilization",
+  "Endocrinology utilization",
+  "Medical history",
+  "Medications",
+  "Other covariates"
+)
+
+plot_data <- plot_data %>%
+  mutate(
+    variable_group = factor(
+      variable_group,
+      levels = group_order
+    )
+  ) %>%
+  arrange(
+    variable_group,
+    original_order
+  )
+
+
+#============================================================
+# 7. Add variable groups and references as separate columns
+#============================================================
+
+plot_data <- plot_data %>%
+  mutate(
+    variable_group = as.character(variable_group)
+  ) %>%
+  left_join(
+    reference_labels,
+    by = "variable_group"
+  ) %>%
+  group_by(variable_group) %>%
+  mutate(
+    variable_group_display = if_else(
+      row_number() == 1L,
+      variable_group,
+      ""
+    ),
+
+    reference_display = if_else(
+      row_number() == 1L &
+        !is.na(reference_level),
+      reference_level,
+      ""
+    )
+  ) %>%
+  ungroup()
+
+
+#============================================================
+# 8. Prepare log-odds coordinates and displayed odds ratios
+#============================================================
+
+plot_data <- plot_data %>%
+  mutate(
+    # The model output is on the log-odds scale.
+    # These exponentiated values are used only for display.
+    odds_ratio = exp(estimate),
+    odds_ratio_low = exp(conf.low),
+    odds_ratio_high = exp(conf.high),
+
+    odds_ratio_text = sprintf(
+      "%.2f (%.2f, %.2f)",
+      odds_ratio,
+      odds_ratio_low,
+      odds_ratio_high
+    ),
+
+    variable_group_display =
+      as.character(variable_group_display),
+
+    reference_display =
+      as.character(reference_display),
+
+    coefficient_label = stringr::str_wrap(
+      coefficient_label,
+      width = 44
+    )
+  )
+
+
+#============================================================
+# 9. Create the displayed label matrix
+#============================================================
+
+label_matrix <- plot_data %>%
+  select(
+    variable_group_display,
+    reference_display,
+    coefficient_label,
+    odds_ratio_text
+  ) %>%
+  as.matrix()
+
+colnames(label_matrix) <- NULL
+
+header_matrix <- matrix(
+  c(
+    "Variable group",
+    "Reference level",
+    "Coefficient or category",
+    "Adjusted odds ratio\n(95% CI)"
+  ),
+  nrow = 1
+)
+
+final_label_matrix <- rbind(
+  header_matrix,
+  label_matrix
+)
+
+
+#============================================================
+# 10. Create numeric vectors on the log-odds scale
+#============================================================
+
+# The raw model coefficients are log odds ratios.
+# Plotting them directly ensures one consistent coordinate
+# system for estimates, intervals, ticks, and grid lines.
+
+final_mean <- c(
+  NA_real_,
+  plot_data$estimate
+)
+
+final_lower <- c(
+  NA_real_,
+  plot_data$conf.low
+)
+
+final_upper <- c(
+  NA_real_,
+  plot_data$conf.high
+)
+
+# Only the header is treated as a summary row
+is_summary <- c(
+  TRUE,
+  rep(FALSE, nrow(plot_data))
+)
+
+
+#============================================================
+# 11. Define OR labels and log-scale plotting positions
+#============================================================
+
+# Odds-ratio values shown on the x-axis
+odds_ratio_ticks <- c(
+  0.1,
+  0.2,
+  0.25,
+  0.5,
+  0.75,
+  1,
+  1.5,
+  2,
+  3
+)
+
+# Observed CI range on the OR scale
+observed_or_lower <- min(
+  plot_data$odds_ratio_low,
+  na.rm = TRUE
+)
+
+observed_or_upper <- max(
+  plot_data$odds_ratio_high,
+  na.rm = TRUE
+)
+
+# Select the nearest available lower tick that encloses all CIs
+lower_candidates <- odds_ratio_ticks[
+  odds_ratio_ticks <= observed_or_lower
+]
+
+or_x_lower <- if (length(lower_candidates) > 0L) {
+  max(lower_candidates)
+} else {
+  min(odds_ratio_ticks)
+}
+
+# Select the nearest available upper tick that encloses all CIs
+upper_candidates <- odds_ratio_ticks[
+  odds_ratio_ticks >= observed_or_upper
+]
+
+or_x_upper <- if (length(upper_candidates) > 0L) {
+  min(upper_candidates)
+} else {
+  max(odds_ratio_ticks)
+}
+
+# Keep only ticks within the selected range
+odds_ratio_ticks <- odds_ratio_ticks[
+  odds_ratio_ticks >= or_x_lower &
+    odds_ratio_ticks <= or_x_upper
+]
+
+# Always include OR = 1
+odds_ratio_ticks <- sort(
+  unique(
+    c(odds_ratio_ticks, 1)
+  )
+)
+
+# Convert tick positions to the log-odds coordinate system
+log_ticks <- log(odds_ratio_ticks)
+
+# Display the corresponding odds-ratio values
+attr(log_ticks, "labels") <- format(
+  odds_ratio_ticks,
+  trim = TRUE,
+  scientific = FALSE
+)
+
+# Convert plotting limits to the log-odds coordinate system
+log_x_lower <- log(or_x_lower)
+log_x_upper <- log(or_x_upper)
+
+
+#============================================================
+# 12. Create the forest plot
+#============================================================
+
+forest_logistic_coefficients <- forestplot(
+  labeltext = final_label_matrix,
+
+  # Estimates and confidence intervals are already on the
+  # log-odds scale
+  mean = final_mean,
+  lower = final_lower,
+  upper = final_upper,
+
+  is.summary = is_summary,
+
+  # Three text columns precede the graph
+  graph.pos = 4,
+
+  graphwidth = unit(
+    75,
+    "mm"
+  ),
+
+  # OR = 1 corresponds to log(1) = 0
+  zero = 0,
+
+  # No internal transformation because all graph coordinates
+  # have already been placed on the log-odds scale
+  xlog = FALSE,
+
+  # Limits on the log-odds scale
+  clip = c(
+    log_x_lower,
+    log_x_upper
+  ),
+
+  # Positions are log-transformed; labels display OR values
+  xticks = log_ticks,
+
+  # Grid lines use the same log-coordinate system
+  grid = structure(
+    log_ticks,
+    gp = gpar(
+      col = "grey85",
+      lty = 2
+    )
+  ),
+
+  boxsize = 0.12,
+  lwd.ci = 2,
+  ci.vertices = TRUE,
+  ci.vertices.height = 0.12,
+
+  align = c(
+    "l",  # Variable group
+    "l",  # Reference level
+    "l",  # Coefficient/category
+    "c"   # Adjusted odds ratio and CI
+  ),
+
+  col = fpColors(
+    box = "black",
+    line = "black",
+    zero = "firebrick"
+  ),
+
+  lwd.zero = 2,
+
+  mar = unit(
+    c(4, 1, 1, 1),
+    "mm"
+  ),
+
+  txt_gp = fpTxtGp(
+    label = gpar(
+      cex = 0.90
+    ),
+    summary = gpar(
+      cex = 0.95,
+      fontface = "bold"
+    ),
+    ticks = gpar(
+      cex = 0.90
+    ),
+    xlab = gpar(
+      cex = 1.00
+    )
+  ),
+
+  colgap = unit(
+    4,
+    "mm"
+  ),
+
+  lineheight = unit(
+    8,
+    "mm"
+  ),
+
+  xlab = paste0(
+    "Adjusted odds ratio for achieving ",
+    selected_outcome,
+    " BMI reduction"
+  )
+) %>%
+  fp_set_zebra_style(
+    "#f7f7f7"
+  )
+
+
+# Display the plot
+forest_logistic_coefficients
+
+
+#============================================================
+# 13. Export to PNG
+#============================================================
+
+png_height <- max(
+  8,
+  2 + 0.28 * nrow(plot_data)
+)
+
+ragg::agg_png(
+  filename = "eFigure5.png",
+  width = 18,
+  height = png_height,
+  units = "in",
+  res = 300,
+  background = "white"
+)
+
+print(forest_logistic_coefficients)
+
+dev.off()
+```
+
+## eFigure6: Forest plot of all logistic model coefficients, secondary BMI response  >=20% reduction in BMI
+
+```{r echo=FALSE, warning=FALSE, message=FALSE, fig.width=12, fig.height=20}
+library(dplyr)
+library(stringr)
+library(tibble)
+library(forestplot)
+library(grid)
+library(ragg)
+
+#============================================================
+# 1. Select the logistic outcome
+#============================================================
+
+# Use the exact value found in the outcome column
+selected_outcome <- "20%"
+
+# Other examples:
+# selected_outcome <- "10%"
+# selected_outcome <- "15%"
+# selected_outcome <- "20%"
+
+
+#============================================================
+# 2. Helper function to mask site names
+#============================================================
+
+mask_site <- function(site) {
+
+  site_lower <- tolower(as.character(site))
+
+  case_when(
+    site_lower == "nationwide" ~ "A",
+    site_lower == "cchmc"      ~ "B",
+    site_lower == "stanford"   ~ "C",
+    site_lower == "lurie"      ~ "D",
+    site_lower == "texas"      ~ "E",
+    site_lower == "seattle"    ~ "F",
+    site_lower == "chop"       ~ "G",
+    site_lower == "national"   ~ "H",
+    site_lower == "colorado"   ~ "I",
+    site_lower == "nemours"    ~ "J",
+    TRUE                       ~ NA_character_
+  )
+}
+
+
+#============================================================
+# 3. Retrieve and filter the logistic-model output
+#============================================================
+
+model_output <- results_tbl(
+  "analysis_summary_table_expanded_logistic"
+) %>%
+  collect() %>%
+  filter(outcome == selected_outcome) %>%
+  filter(term != "(Intercept)")
+
+
+#============================================================
+# 4. Define reference levels displayed in the figure
+#============================================================
+
+reference_labels <- tibble::tribble(
+  ~variable_group,                     ~reference_level,
+  "Treatment group",                   "Untreated",
+  "Age at cohort entry",               "16 years",
+  "Sex",                               "Female",
+  "Race/ethnicity",                    "Non-Hispanic White",
+  "Site",                              "Site A",
+  "Quarter of cohort entry",           "2022-Q4",
+  "Obesity class",                     "<120% of 95th percentile",
+  "Concurrent risk quintile",          "Q1",
+  "Inpatient utilization",             "0 visits",
+  "Outpatient utilization",            "<=2 visits",
+  "ED utilization",                    "0 visits",
+  "Insurance class",                   "Public",
+  "GI utilization",                    "0 visits",
+  "Nutrition utilization",             "0 visits",
+  "Endocrinology utilization",         "0 visits",
+  "Medical history",                   "No history",
+  "Medications",                       "Not prescribed in year prior",
+  "Other covariates",                  ""
+)
+
+
+#============================================================
+# 5. Assign variable groups and create readable labels
+#============================================================
+
+plot_data <- model_output %>%
+  mutate(
+    original_order = row_number(),
+
+    # Remove backslashes introduced during CSV/table export
+    term_raw = gsub("\\\\", "", term),
+
+    #--------------------------------------------------------
+    # Assign each coefficient to a variable group
+    #--------------------------------------------------------
+
+    variable_group = case_when(
+      term_raw == "cohort1" ~
+        "Treatment group",
+
+      grepl("^entry_age", term_raw) ~
+        "Age at cohort entry",
+
+      grepl("^sex_cat", term_raw) ~
+        "Sex",
+
+      grepl("^eth_cat", term_raw) ~
+        "Race/ethnicity",
+
+      grepl("^site", term_raw) ~
+        "Site",
+
+      grepl("^index_year_quarter", term_raw) ~
+        "Quarter of cohort entry",
+
+      grepl("^obesity_class", term_raw) ~
+        "Obesity class",
+
+      grepl(
+        "^unscaled_concurrent_risk_quintile",
+        term_raw
+      ) ~
+        "Concurrent risk quintile",
+
+      grepl("^ip_util", term_raw) ~
+        "Inpatient utilization",
+
+      grepl("^op_util", term_raw) ~
+        "Outpatient utilization",
+
+      grepl("^ed_util", term_raw) ~
+        "ED utilization",
+
+      grepl("^insurance_class", term_raw) ~
+        "Insurance class",
+
+      grepl("^gi_util", term_raw) ~
+        "GI utilization",
+
+      grepl("^nutrition_util", term_raw) ~
+        "Nutrition utilization",
+
+      grepl("^endocrinology_util", term_raw) ~
+        "Endocrinology utilization",
+
+      grepl(
+        paste0(
+          "^(t2d|hypertension|prediabetes|ckd|",
+          "dyslipidemia|nafld|osa|pcos|depression|",
+          "anxiety|eating_disorder)_flag"
+        ),
+        term_raw
+      ) ~
+        "Medical history",
+
+      grepl(
+        paste0(
+          "^(other_obesity_drugs|metformin|",
+          "other_glucose_lowering_agents|",
+          "antihypertensives|",
+          "systemic_corticosteroids)_flag"
+        ),
+        term_raw
+      ) ~
+        "Medications",
+
+      TRUE ~
+        "Other covariates"
+    ),
+
+    #--------------------------------------------------------
+    # Extract and mask site names
+    #--------------------------------------------------------
+
+    site_name = if_else(
+      grepl("^site", term_raw),
+      sub("^site", "", term_raw),
+      NA_character_
+    ),
+
+    site_code = mask_site(site_name),
+
+    #--------------------------------------------------------
+    # Create readable coefficient/category labels
+    #--------------------------------------------------------
+
+    coefficient_label = case_when(
+      term_raw == "cohort1" ~
+        "Treated",
+
+      # Age
+      grepl("^entry_age", term_raw) ~
+        paste0(
+          sub("^entry_age", "", term_raw),
+          " years"
+        ),
+
+      # Sex
+      grepl("^sex_cat", term_raw) ~
+        sub("^sex_cat", "", term_raw),
+
+      # Race/ethnicity
+      grepl("^eth_cat", term_raw) ~
+        sub("^eth_cat", "", term_raw),
+
+      # Masked sites
+      grepl("^site", term_raw) &
+        !is.na(site_code) ~
+        paste("Site", site_code),
+
+      # Flag unexpected sites
+      grepl("^site", term_raw) ~
+        "Site [unmapped]",
+
+      # Quarter of cohort entry
+      grepl("^index_year_quarter", term_raw) ~
+        sub(
+          "^index_year_quarter",
+          "",
+          term_raw
+        ),
+
+      # Obesity class
+      grepl("^obesity_class", term_raw) ~
+        sub(
+          "^obesity_class",
+          "",
+          term_raw
+        ),
+
+      # Concurrent-risk quintile
+      grepl(
+        "^unscaled_concurrent_risk_quintile",
+        term_raw
+      ) ~
+        sub(
+          "^unscaled_concurrent_risk_quintile",
+          "",
+          term_raw
+        ),
+
+      # Insurance
+      grepl("^insurance_class", term_raw) ~
+        tools::toTitleCase(
+          sub(
+            "^insurance_class",
+            "",
+            term_raw
+          )
+        ),
+
+      # Outpatient utilization
+      term_raw == "op_util3-5" ~
+        "3 to 5 outpatient visits in year prior",
+
+      term_raw == "op_util6+" ~
+        "6 or more outpatient visits in year prior",
+
+      # Other healthcare utilization
+      term_raw == "ip_util1+" ~
+        "1 or more inpatient visits in year prior",
+
+      term_raw == "ed_util1+" ~
+        "1 or more ED visits in year prior",
+
+      term_raw == "gi_util1+" ~
+        "1 or more GI visits in year prior",
+
+      term_raw == "nutrition_util1+" ~
+        "1 or more nutrition visits in year prior",
+
+      term_raw == "endocrinology_util1+" ~
+        "1 or more endocrinology visits in year prior",
+
+      # Medical history
+      term_raw == "anxiety_flag1" ~
+        "History of anxiety",
+
+      term_raw == "ckd_flag1" ~
+        "History of CKD",
+
+      term_raw == "depression_flag1" ~
+        "History of depression",
+
+      term_raw == "dyslipidemia_flag1" ~
+        "History of dyslipidemia",
+
+      term_raw == "eating_disorder_flag1" ~
+        "History of eating disorder",
+
+      term_raw == "hypertension_flag1" ~
+        "History of hypertension",
+
+      term_raw == "nafld_flag1" ~
+        "History of NAFLD",
+
+      term_raw == "osa_flag1" ~
+        "History of OSA",
+
+      term_raw == "pcos_flag1" ~
+        "History of PCOS",
+
+      term_raw == "t2d_flag1" ~
+        "History of T2D",
+
+      grepl("^prediabetes_flag", term_raw) ~
+        "History of prediabetes",
+
+      # Medications
+      term_raw == "antihypertensives_flag1" ~
+        "Antihypertensives prescribed in year prior",
+
+      term_raw == "metformin_flag1" ~
+        "Metformin prescribed in year prior",
+
+      term_raw ==
+        "other_glucose_lowering_agents_flag1" ~
+        paste0(
+          "Other glucose-lowering agents ",
+          "prescribed in year prior"
+        ),
+
+      term_raw == "other_obesity_drugs_flag1" ~
+        "Other obesity drugs prescribed in year prior",
+
+      term_raw ==
+        "systemic_corticosteroids_flag1" ~
+        paste0(
+          "Systemic corticosteroids ",
+          "prescribed in year prior"
+        ),
+
+      # Generic fallback
+      TRUE ~
+        term_raw
+    )
+  )
+
+
+#============================================================
+# 6. Define and apply the variable-group order
+#============================================================
+
+group_order <- c(
+  "Treatment group",
+  "Age at cohort entry",
+  "Sex",
+  "Race/ethnicity",
+  "Site",
+  "Quarter of cohort entry",
+  "Obesity class",
+  "Concurrent risk quintile",
+  "Inpatient utilization",
+  "Outpatient utilization",
+  "ED utilization",
+  "Insurance class",
+  "GI utilization",
+  "Nutrition utilization",
+  "Endocrinology utilization",
+  "Medical history",
+  "Medications",
+  "Other covariates"
+)
+
+plot_data <- plot_data %>%
+  mutate(
+    variable_group = factor(
+      variable_group,
+      levels = group_order
+    )
+  ) %>%
+  arrange(
+    variable_group,
+    original_order
+  )
+
+
+#============================================================
+# 7. Add variable groups and references as separate columns
+#============================================================
+
+plot_data <- plot_data %>%
+  mutate(
+    variable_group = as.character(variable_group)
+  ) %>%
+  left_join(
+    reference_labels,
+    by = "variable_group"
+  ) %>%
+  group_by(variable_group) %>%
+  mutate(
+    variable_group_display = if_else(
+      row_number() == 1L,
+      variable_group,
+      ""
+    ),
+
+    reference_display = if_else(
+      row_number() == 1L &
+        !is.na(reference_level),
+      reference_level,
+      ""
+    )
+  ) %>%
+  ungroup()
+
+
+#============================================================
+# 8. Prepare log-odds coordinates and displayed odds ratios
+#============================================================
+
+plot_data <- plot_data %>%
+  mutate(
+    # The model output is on the log-odds scale.
+    # These exponentiated values are used only for display.
+    odds_ratio = exp(estimate),
+    odds_ratio_low = exp(conf.low),
+    odds_ratio_high = exp(conf.high),
+
+    odds_ratio_text = sprintf(
+      "%.2f (%.2f, %.2f)",
+      odds_ratio,
+      odds_ratio_low,
+      odds_ratio_high
+    ),
+
+    variable_group_display =
+      as.character(variable_group_display),
+
+    reference_display =
+      as.character(reference_display),
+
+    coefficient_label = stringr::str_wrap(
+      coefficient_label,
+      width = 44
+    )
+  )
+
+
+#============================================================
+# 9. Create the displayed label matrix
+#============================================================
+
+label_matrix <- plot_data %>%
+  select(
+    variable_group_display,
+    reference_display,
+    coefficient_label,
+    odds_ratio_text
+  ) %>%
+  as.matrix()
+
+colnames(label_matrix) <- NULL
+
+header_matrix <- matrix(
+  c(
+    "Variable group",
+    "Reference level",
+    "Coefficient or category",
+    "Adjusted odds ratio\n(95% CI)"
+  ),
+  nrow = 1
+)
+
+final_label_matrix <- rbind(
+  header_matrix,
+  label_matrix
+)
+
+
+#============================================================
+# 10. Create numeric vectors on the log-odds scale
+#============================================================
+
+# The raw model coefficients are log odds ratios.
+# Plotting them directly ensures one consistent coordinate
+# system for estimates, intervals, ticks, and grid lines.
+
+final_mean <- c(
+  NA_real_,
+  plot_data$estimate
+)
+
+final_lower <- c(
+  NA_real_,
+  plot_data$conf.low
+)
+
+final_upper <- c(
+  NA_real_,
+  plot_data$conf.high
+)
+
+# Only the header is treated as a summary row
+is_summary <- c(
+  TRUE,
+  rep(FALSE, nrow(plot_data))
+)
+
+
+#============================================================
+# 11. Define OR labels and log-scale plotting positions
+#============================================================
+
+# Odds-ratio values shown on the x-axis
+odds_ratio_ticks <- c(
+  0.1,
+  0.2,
+  0.25,
+  0.5,
+  0.75,
+  1,
+  1.5,
+  2,
+  3
+)
+
+# Observed CI range on the OR scale
+observed_or_lower <- min(
+  plot_data$odds_ratio_low,
+  na.rm = TRUE
+)
+
+observed_or_upper <- max(
+  plot_data$odds_ratio_high,
+  na.rm = TRUE
+)
+
+# Select the nearest available lower tick that encloses all CIs
+lower_candidates <- odds_ratio_ticks[
+  odds_ratio_ticks <= observed_or_lower
+]
+
+or_x_lower <- if (length(lower_candidates) > 0L) {
+  max(lower_candidates)
+} else {
+  min(odds_ratio_ticks)
+}
+
+# Select the nearest available upper tick that encloses all CIs
+upper_candidates <- odds_ratio_ticks[
+  odds_ratio_ticks >= observed_or_upper
+]
+
+or_x_upper <- if (length(upper_candidates) > 0L) {
+  min(upper_candidates)
+} else {
+  max(odds_ratio_ticks)
+}
+
+# Keep only ticks within the selected range
+odds_ratio_ticks <- odds_ratio_ticks[
+  odds_ratio_ticks >= or_x_lower &
+    odds_ratio_ticks <= or_x_upper
+]
+
+# Always include OR = 1
+odds_ratio_ticks <- sort(
+  unique(
+    c(odds_ratio_ticks, 1)
+  )
+)
+
+# Convert tick positions to the log-odds coordinate system
+log_ticks <- log(odds_ratio_ticks)
+
+# Display the corresponding odds-ratio values
+attr(log_ticks, "labels") <- format(
+  odds_ratio_ticks,
+  trim = TRUE,
+  scientific = FALSE
+)
+
+# Convert plotting limits to the log-odds coordinate system
+log_x_lower <- log(or_x_lower)
+log_x_upper <- log(or_x_upper)
+
+
+#============================================================
+# 12. Create the forest plot
+#============================================================
+
+forest_logistic_coefficients <- forestplot(
+  labeltext = final_label_matrix,
+
+  # Estimates and confidence intervals are already on the
+  # log-odds scale
+  mean = final_mean,
+  lower = final_lower,
+  upper = final_upper,
+
+  is.summary = is_summary,
+
+  # Three text columns precede the graph
+  graph.pos = 4,
+
+  graphwidth = unit(
+    75,
+    "mm"
+  ),
+
+  # OR = 1 corresponds to log(1) = 0
+  zero = 0,
+
+  # No internal transformation because all graph coordinates
+  # have already been placed on the log-odds scale
+  xlog = FALSE,
+
+  # Limits on the log-odds scale
+  clip = c(
+    log_x_lower,
+    log_x_upper
+  ),
+
+  # Positions are log-transformed; labels display OR values
+  xticks = log_ticks,
+
+  # Grid lines use the same log-coordinate system
+  grid = structure(
+    log_ticks,
+    gp = gpar(
+      col = "grey85",
+      lty = 2
+    )
+  ),
+
+  boxsize = 0.12,
+  lwd.ci = 2,
+  ci.vertices = TRUE,
+  ci.vertices.height = 0.12,
+
+  align = c(
+    "l",  # Variable group
+    "l",  # Reference level
+    "l",  # Coefficient/category
+    "c"   # Adjusted odds ratio and CI
+  ),
+
+  col = fpColors(
+    box = "black",
+    line = "black",
+    zero = "firebrick"
+  ),
+
+  lwd.zero = 2,
+
+  mar = unit(
+    c(4, 1, 1, 1),
+    "mm"
+  ),
+
+  txt_gp = fpTxtGp(
+    label = gpar(
+      cex = 0.90
+    ),
+    summary = gpar(
+      cex = 0.95,
+      fontface = "bold"
+    ),
+    ticks = gpar(
+      cex = 0.90
+    ),
+    xlab = gpar(
+      cex = 1.00
+    )
+  ),
+
+  colgap = unit(
+    4,
+    "mm"
+  ),
+
+  lineheight = unit(
+    8,
+    "mm"
+  ),
+
+  xlab = paste0(
+    "Adjusted odds ratio for achieving ",
+    selected_outcome,
+    " BMI reduction"
+  )
+) %>%
+  fp_set_zebra_style(
+    "#f7f7f7"
+  )
+
+
+# Display the plot
+forest_logistic_coefficients
+
+
+#============================================================
+# 13. Export to PNG
+#============================================================
+
+png_height <- max(
+  8,
+  2 + 0.28 * nrow(plot_data)
+)
+
+ragg::agg_png(
+  filename = "eFigure6.png",
+  width = 18,
+  height = png_height,
+  units = "in",
+  res = 300,
+  background = "white"
+)
+
+print(forest_logistic_coefficients)
+
+dev.off()
+```
+
+
+## eFigure7: Forest plot of all model coefficients, subgroup non-T2D
+
+```{r echo=FALSE, warning=FALSE, message=FALSE, fig.width=12, fig.height=20}
+library(dplyr)
+library(stringr)
+library(tibble)
+library(forestplot)
+library(grid)
+
+
+
+
+model_output <- results_tbl(
+  "analysis_summary_table_expanded"
+) %>%
+  collect() %>%
+  filter(model == 2)
+
+
+
+# model_output <- model_output %>%
+
+
+# 3. Define reference levels displayed in the figure
+
+reference_labels <- tibble::tribble(
+  ~variable_group,                     ~reference_level,
+  "Intercept",                         "",
+  "Treatment group",                   "Untreated",
+  "Age at cohort entry",               "16 years",
+  "Sex",                               "Female",
+  "Race/ethnicity",                    "Non-Hispanic White",
+  "Site",                              "Site A",
+  "Quarter of cohort entry",           "2022-Q4",
+  "Obesity class",                     "<120% of 95th percentile",
+  "Concurrent risk quintile",          "Q1",
+  "Inpatient utilization",             "0 visits",
+  "Outpatient utilization",            "<=2 visits",
+  "ED utilization",                    "0 visits",
+  "Insurance class",                   "Public",
+  "GI utilization",                    "0 visits",
+  "Nutrition utilization",             "0 visits",
+  "Endocrinology utilization",         "0 visits",
+  "Medical history",                   "No history",
+  "Medications",                       "Not prescribed in year prior",
+  "Other covariates",                  ""
+)
+
+
+
+plot_data <- model_output %>%
+  mutate(
+    original_order = row_number(),
+
+    term_raw = gsub("\\\\", "", term),
+
+
+    variable_group = case_when(
+      term_raw == "(Intercept)" ~
+        "Intercept",
+
+      term_raw == "cohort1" ~
+        "Treatment group",
+
+      grepl("^entry_age", term_raw) ~
+        "Age at cohort entry",
+
+      grepl("^sex_cat", term_raw) ~
+        "Sex",
+
+      grepl("^eth_cat", term_raw) ~
+        "Race/ethnicity",
+
+      grepl("^site", term_raw) ~
+        "Site",
+
+      grepl("^index_year_quarter", term_raw) ~
+        "Quarter of cohort entry",
+
+      grepl("^obesity_class", term_raw) ~
+        "Obesity class",
+
+      grepl(
+        "^unscaled_concurrent_risk_quintile",
+        term_raw
+      ) ~
+        "Concurrent risk quintile",
+
+      grepl("^ip_util", term_raw) ~
+        "Inpatient utilization",
+
+      grepl("^op_util", term_raw) ~
+        "Outpatient utilization",
+
+      grepl("^ed_util", term_raw) ~
+        "ED utilization",
+
+      grepl("^insurance_class", term_raw) ~
+        "Insurance class",
+
+      grepl("^gi_util", term_raw) ~
+        "GI utilization",
+
+      grepl("^nutrition_util", term_raw) ~
+        "Nutrition utilization",
+
+      grepl("^endocrinology_util", term_raw) ~
+        "Endocrinology utilization",
+
+      grepl(
+        paste0(
+          "^(hypertension|ckd|",
+          "dyslipidemia|nafld|osa|pcos|depression|",
+          "anxiety|eating_disorder)_flag"
+        ),
+        term_raw
+      ) ~
+        "Medical history",
+
+      grepl(
+        paste0(
+          "^(other_obesity_drugs|metformin|",
+          "other_glucose_lowering_agents|",
+          "antihypertensives|",
+          "systemic_corticosteroids)_flag"
+        ),
+        term_raw
+      ) ~
+        "Medications",
+
+      TRUE ~
+        "Other covariates"
+    ),
+
+
+    site_name = if_else(
+      grepl("^site", term_raw),
+      sub("^site", "", term_raw),
+      NA_character_
+    ),
+
+    site_code = mask_site(site_name),
+
+
+    coefficient_label = case_when(
+      term_raw == "(Intercept)" ~
+        "Intercept",
+
+      term_raw == "cohort1" ~
+        "Treated",
+
+      grepl("^entry_age", term_raw) ~
+        paste0(
+          sub("^entry_age", "", term_raw),
+          " years"
+        ),
+
+      grepl("^sex_cat", term_raw) ~
+        sub("^sex_cat", "", term_raw),
+
+      grepl("^eth_cat", term_raw) ~
+        sub("^eth_cat", "", term_raw),
+
+      grepl("^site", term_raw) &
+        !is.na(site_code) ~
+        paste("Site", site_code),
+
+      grepl("^site", term_raw) ~
+        "Site [unmapped]",
+
+      grepl("^index_year_quarter", term_raw) ~
+        sub(
+          "^index_year_quarter",
+          "",
+          term_raw
+        ),
+
+      grepl("^obesity_class", term_raw) ~
+        sub(
+          "^obesity_class",
+          "",
+          term_raw
+        ),
+
+      grepl(
+        "^unscaled_concurrent_risk_quintile",
+        term_raw
+      ) ~
+        sub(
+          "^unscaled_concurrent_risk_quintile",
+          "",
+          term_raw
+        ),
+
+      grepl("^insurance_class", term_raw) ~
+        tools::toTitleCase(
+          sub(
+            "^insurance_class",
+            "",
+            term_raw
+          )
+        ),
+
+      term_raw == "op_util3-5" ~
+        "3 to 5 outpatient visits in year prior",
+
+      term_raw == "op_util6+" ~
+        "6 or more outpatient visits in year prior",
+
+      term_raw == "ip_util1+" ~
+        "1 or more inpatient visits in year prior",
+
+      term_raw == "ed_util1+" ~
+        "1 or more ED visits in year prior",
+
+      term_raw == "gi_util1+" ~
+        "1 or more GI visits in year prior",
+
+      term_raw == "nutrition_util1+" ~
+        "1 or more nutrition visits in year prior",
+
+      term_raw == "endocrinology_util1+" ~
+        "1 or more endocrinology visits in year prior",
+
+      term_raw == "anxiety_flag1" ~
+        "History of anxiety",
+
+      term_raw == "ckd_flag1" ~
+        "History of CKD",
+
+      term_raw == "depression_flag1" ~
+        "History of depression",
+
+      term_raw == "dyslipidemia_flag1" ~
+        "History of dyslipidemia",
+
+      term_raw == "eating_disorder_flag1" ~
+        "History of eating disorder",
+
+      term_raw == "hypertension_flag1" ~
+        "History of hypertension",
+
+      term_raw == "nafld_flag1" ~
+        "History of NAFLD",
+
+      term_raw == "osa_flag1" ~
+        "History of OSA",
+
+      term_raw == "pcos_flag1" ~
+        "History of PCOS",
+
+      
+
+      term_raw == "antihypertensives_flag1" ~
+        "Antihypertensives prescribed in year prior",
+
+      term_raw == "metformin_flag1" ~
+        "Metformin prescribed in year prior",
+
+      term_raw ==
+        "other_glucose_lowering_agents_flag1" ~
+        paste0(
+          "Other glucose-lowering agents ",
+          "prescribed in year prior"
+        ),
+
+      term_raw == "other_obesity_drugs_flag1" ~
+        "Other obesity drugs prescribed in year prior",
+
+      term_raw ==
+        "systemic_corticosteroids_flag1" ~
+        paste0(
+          "Systemic corticosteroids ",
+          "prescribed in year prior"
+        ),
+
+      TRUE ~
+        term_raw
+    )
+  )
+
+
+
+group_order <- c(
+  "Intercept",
+  "Treatment group",
+  "Age at cohort entry",
+  "Sex",
+  "Race/ethnicity",
+  "Site",
+  "Quarter of cohort entry",
+  "Obesity class",
+  "Concurrent risk quintile",
+  "Inpatient utilization",
+  "Outpatient utilization",
+  "ED utilization",
+  "Insurance class",
+  "GI utilization",
+  "Nutrition utilization",
+  "Endocrinology utilization",
+  "Medical history",
+  "Medications",
+  "Other covariates"
+)
+
+plot_data <- plot_data %>%
+  mutate(
+    variable_group = factor(
+      variable_group,
+      levels = group_order
+    )
+  ) %>%
+  arrange(
+    variable_group,
+    original_order
+  )
+
+
+
+plot_data <- plot_data %>%
+  mutate(
+    variable_group = as.character(variable_group)
+  ) %>%
+  left_join(
+    reference_labels,
+    by = "variable_group"
+  ) %>%
+  group_by(variable_group) %>%
+  mutate(
+    variable_group_display = if_else(
+      row_number() == 1L,
+      variable_group,
+      ""
+    ),
+
+    reference_display = if_else(
+      row_number() == 1L &
+        !is.na(reference_level),
+      reference_level,
+      ""
+    )
+  ) %>%
+  ungroup()
+
+
+
+plot_data <- plot_data %>%
+  mutate(
+    estimate_percent = 100 * estimate,
+    lower_percent = 100 * conf.low,
+    upper_percent = 100 * conf.high,
+
+    estimate_text = sprintf(
+      "%.1f%% (%.1f%%, %.1f%%)",
+      estimate_percent,
+      lower_percent,
+      upper_percent
+    ),
+
+    variable_group_display =
+      as.character(variable_group_display),
+
+    reference_display =
+      as.character(reference_display),
+
+    coefficient_label = stringr::str_wrap(
+      coefficient_label,
+      width = 44
+    )
+  )
+
+
+
+label_matrix <- plot_data %>%
+  select(
+    variable_group_display,
+    reference_display,
+    coefficient_label,
+    estimate_text
+  ) %>%
+  as.matrix()
+
+colnames(label_matrix) <- NULL
+
+header_matrix <- matrix(
+  c(
+    "Variable group",
+    "Reference level",
+    "Coefficient or category",
+    "Adjusted coefficient,\npercentage points (95% CI)"
+  ),
+  nrow = 1
+)
+
+final_label_matrix <- rbind(
+  header_matrix,
+  label_matrix
+)
+
+
+
+final_mean <- c(
+  NA_real_,
+  plot_data$estimate_percent
+)
+
+final_lower <- c(
+  NA_real_,
+  plot_data$lower_percent
+)
+
+final_upper <- c(
+  NA_real_,
+  plot_data$upper_percent
+)
+
+is_summary <- c(
+  TRUE,
+  rep(FALSE, nrow(plot_data))
+)
+
+
+
+effect_range <- range(
+  c(
+    final_lower,
+    final_upper,
+    0
+  ),
+  na.rm = TRUE
+)
+
+x_ticks <- pretty(
+  effect_range,
+  n = 7
+)
+
+attr(x_ticks, "labels") <- paste0(
+  x_ticks,
+  "%"
+)
+
+x_lower <- min(x_ticks)
+x_upper <- max(x_ticks)
+
+
+
+forest_coefficients <- forestplot(
+  labeltext = final_label_matrix,
+
+  mean = final_mean,
+  lower = final_lower,
+  upper = final_upper,
+
+  is.summary = is_summary,
+
+  graph.pos = 4,
+
+  graphwidth = unit(
+    75,
+    "mm"
+  ),
+
+  zero = 0,
+  xlog = FALSE,
+
+  clip = c(
+    x_lower,
+    x_upper
+  ),
+
+  xticks = x_ticks,
+
+  boxsize = 0.12,
+  lwd.ci = 2,
+  ci.vertices = TRUE,
+  ci.vertices.height = 0.12,
+
+  align = c(
+    "l",  # Variable group
+    "l",  # Reference level
+    "l",  # Coefficient/category
+    "c"   # Printed estimate and CI
+  ),
+
+  col = fpColors(
+    box = "black",
+    line = "black",
+    zero = "firebrick"
+  ),
+
+  lwd.zero = 2,
+
+  mar = unit(
+    c(4, 1, 1, 1),
+    "mm"
+  ),
+
+  txt_gp = fpTxtGp(
+    label = gpar(
+      cex = 0.90
+    ),
+    summary = gpar(
+      cex = 0.95,
+      fontface = "bold"
+    ),
+    ticks = gpar(
+      cex = 0.90
+    ),
+    xlab = gpar(
+      cex = 1.00
+    )
+  ),
+
+  colgap = unit(
+    4,
+    "mm"
+  ),
+
+  lineheight = unit(
+    8,
+    "mm"
+  ),
+
+  xlab = paste0(
+    "Adjusted difference in BMI change ",
+    "(percentage points)"
+  )
+) %>%
+  fp_decorate_graph(
+    grid = structure(
+      x_ticks,
+      gp = gpar(
+        col = "grey85",
+        lty = 2
+      )
+    )
+  ) %>%
+  fp_set_zebra_style(
+    "#f7f7f7"
+  )
+
+
+forest_coefficients
+
+
+
+png_height <- max(
+  8,
+  2 + 0.28 * nrow(plot_data)
+)
+
+ragg::agg_png(
+  filename = "eFigure7.png",
+  width = 18,
+  height = png_height,
+  units = "in",
+  res = 300,
+  background = "white"
+)
+
+print(forest_coefficients)
+
+dev.off()
+```
+
+
+## eFigure8: Forest plot of all model coefficients, subgroup: semaglutide
+
+```{r echo=FALSE, warning=FALSE, message=FALSE, fig.width=12, fig.height=20}
+library(dplyr)
+library(stringr)
+library(tibble)
+library(forestplot)
+library(grid)
+
+
+
+
+model_output <- results_tbl(
+  "analysis_summary_table_expanded"
+) %>%
+  collect() %>%
+  filter(model == 3)
+
+
+
+# model_output <- model_output %>%
+
+
+# 3. Define reference levels displayed in the figure
+
+reference_labels <- tibble::tribble(
+  ~variable_group,                     ~reference_level,
+  "Intercept",                         "",
+  "Treatment group",                   "Untreated",
+  "Age at cohort entry",               "16 years",
+  "Sex",                               "Female",
+  "Race/ethnicity",                    "Non-Hispanic White",
+  "Site",                              "Site A",
+  "Quarter of cohort entry",           "2022-Q4",
+  "Obesity class",                     "<120% of 95th percentile",
+  "Concurrent risk quintile",          "Q1",
+  "Inpatient utilization",             "0 visits",
+  "Outpatient utilization",            "<=2 visits",
+  "ED utilization",                    "0 visits",
+  "Insurance class",                   "Public",
+  "GI utilization",                    "0 visits",
+  "Nutrition utilization",             "0 visits",
+  "Endocrinology utilization",         "0 visits",
+  "Medical history",                   "No history",
+  "Medications",                       "Not prescribed in year prior",
+  "Other covariates",                  ""
+)
+
+
+
+plot_data <- model_output %>%
+  mutate(
+    original_order = row_number(),
+
+    term_raw = gsub("\\\\", "", term),
+
+
+    variable_group = case_when(
+      term_raw == "(Intercept)" ~
+        "Intercept",
+
+      term_raw == "cohort1" ~
+        "Treatment group",
+
+      grepl("^entry_age", term_raw) ~
+        "Age at cohort entry",
+
+      grepl("^sex_cat", term_raw) ~
+        "Sex",
+
+      grepl("^eth_cat", term_raw) ~
+        "Race/ethnicity",
+
+      grepl("^site", term_raw) ~
+        "Site",
+
+      grepl("^index_year_quarter", term_raw) ~
+        "Quarter of cohort entry",
+
+      grepl("^obesity_class", term_raw) ~
+        "Obesity class",
+
+      grepl(
+        "^unscaled_concurrent_risk_quintile",
+        term_raw
+      ) ~
+        "Concurrent risk quintile",
+
+      grepl("^ip_util", term_raw) ~
+        "Inpatient utilization",
+
+      grepl("^op_util", term_raw) ~
+        "Outpatient utilization",
+
+      grepl("^ed_util", term_raw) ~
+        "ED utilization",
+
+      grepl("^insurance_class", term_raw) ~
+        "Insurance class",
+
+      grepl("^gi_util", term_raw) ~
+        "GI utilization",
+
+      grepl("^nutrition_util", term_raw) ~
+        "Nutrition utilization",
+
+      grepl("^endocrinology_util", term_raw) ~
+        "Endocrinology utilization",
+
+      grepl(
+        paste0(
+          "^(t2d|hypertension|prediabetes|ckd|",
+          "dyslipidemia|nafld|osa|pcos|depression|",
+          "anxiety|eating_disorder)_flag"
+        ),
+        term_raw
+      ) ~
+        "Medical history",
+
+      grepl(
+        paste0(
+          "^(other_obesity_drugs|metformin|",
+          "other_glucose_lowering_agents|",
+          "antihypertensives|",
+          "systemic_corticosteroids)_flag"
+        ),
+        term_raw
+      ) ~
+        "Medications",
+
+      TRUE ~
+        "Other covariates"
+    ),
+
+
+    site_name = if_else(
+      grepl("^site", term_raw),
+      sub("^site", "", term_raw),
+      NA_character_
+    ),
+
+    site_code = mask_site(site_name),
+
+
+    coefficient_label = case_when(
+      term_raw == "(Intercept)" ~
+        "Intercept",
+
+      term_raw == "cohort1" ~
+        "Treated",
+
+      grepl("^entry_age", term_raw) ~
+        paste0(
+          sub("^entry_age", "", term_raw),
+          " years"
+        ),
+
+      grepl("^sex_cat", term_raw) ~
+        sub("^sex_cat", "", term_raw),
+
+      grepl("^eth_cat", term_raw) ~
+        sub("^eth_cat", "", term_raw),
+
+      grepl("^site", term_raw) &
+        !is.na(site_code) ~
+        paste("Site", site_code),
+
+      grepl("^site", term_raw) ~
+        "Site [unmapped]",
+
+      grepl("^index_year_quarter", term_raw) ~
+        sub(
+          "^index_year_quarter",
+          "",
+          term_raw
+        ),
+
+      grepl("^obesity_class", term_raw) ~
+        sub(
+          "^obesity_class",
+          "",
+          term_raw
+        ),
+
+      grepl(
+        "^unscaled_concurrent_risk_quintile",
+        term_raw
+      ) ~
+        sub(
+          "^unscaled_concurrent_risk_quintile",
+          "",
+          term_raw
+        ),
+
+      grepl("^insurance_class", term_raw) ~
+        tools::toTitleCase(
+          sub(
+            "^insurance_class",
+            "",
+            term_raw
+          )
+        ),
+
+      term_raw == "op_util3-5" ~
+        "3 to 5 outpatient visits in year prior",
+
+      term_raw == "op_util6+" ~
+        "6 or more outpatient visits in year prior",
+
+      term_raw == "ip_util1+" ~
+        "1 or more inpatient visits in year prior",
+
+      term_raw == "ed_util1+" ~
+        "1 or more ED visits in year prior",
+
+      term_raw == "gi_util1+" ~
+        "1 or more GI visits in year prior",
+
+      term_raw == "nutrition_util1+" ~
+        "1 or more nutrition visits in year prior",
+
+      term_raw == "endocrinology_util1+" ~
+        "1 or more endocrinology visits in year prior",
+
+      term_raw == "anxiety_flag1" ~
+        "History of anxiety",
+
+      term_raw == "ckd_flag1" ~
+        "History of CKD",
+
+      term_raw == "depression_flag1" ~
+        "History of depression",
+
+      term_raw == "dyslipidemia_flag1" ~
+        "History of dyslipidemia",
+
+      term_raw == "eating_disorder_flag1" ~
+        "History of eating disorder",
+
+      term_raw == "hypertension_flag1" ~
+        "History of hypertension",
+
+      term_raw == "nafld_flag1" ~
+        "History of NAFLD",
+
+      term_raw == "osa_flag1" ~
+        "History of OSA",
+
+      term_raw == "pcos_flag1" ~
+        "History of PCOS",
+
+      term_raw == "t2d_flag1" ~
+        "History of T2D",
+
+      grepl("^prediabetes_flag", term_raw) ~
+        "History of prediabetes",
+
+      term_raw == "antihypertensives_flag1" ~
+        "Antihypertensives prescribed in year prior",
+
+      term_raw == "metformin_flag1" ~
+        "Metformin prescribed in year prior",
+
+      term_raw ==
+        "other_glucose_lowering_agents_flag1" ~
+        paste0(
+          "Other glucose-lowering agents ",
+          "prescribed in year prior"
+        ),
+
+      term_raw == "other_obesity_drugs_flag1" ~
+        "Other obesity drugs prescribed in year prior",
+
+      term_raw ==
+        "systemic_corticosteroids_flag1" ~
+        paste0(
+          "Systemic corticosteroids ",
+          "prescribed in year prior"
+        ),
+
+      TRUE ~
+        term_raw
+    )
+  )
+
+
+
+group_order <- c(
+  "Intercept",
+  "Treatment group",
+  "Age at cohort entry",
+  "Sex",
+  "Race/ethnicity",
+  "Site",
+  "Quarter of cohort entry",
+  "Obesity class",
+  "Concurrent risk quintile",
+  "Inpatient utilization",
+  "Outpatient utilization",
+  "ED utilization",
+  "Insurance class",
+  "GI utilization",
+  "Nutrition utilization",
+  "Endocrinology utilization",
+  "Medical history",
+  "Medications",
+  "Other covariates"
+)
+
+plot_data <- plot_data %>%
+  mutate(
+    variable_group = factor(
+      variable_group,
+      levels = group_order
+    )
+  ) %>%
+  arrange(
+    variable_group,
+    original_order
+  )
+
+
+
+plot_data <- plot_data %>%
+  mutate(
+    variable_group = as.character(variable_group)
+  ) %>%
+  left_join(
+    reference_labels,
+    by = "variable_group"
+  ) %>%
+  group_by(variable_group) %>%
+  mutate(
+    variable_group_display = if_else(
+      row_number() == 1L,
+      variable_group,
+      ""
+    ),
+
+    reference_display = if_else(
+      row_number() == 1L &
+        !is.na(reference_level),
+      reference_level,
+      ""
+    )
+  ) %>%
+  ungroup()
+
+
+
+plot_data <- plot_data %>%
+  mutate(
+    estimate_percent = 100 * estimate,
+    lower_percent = 100 * conf.low,
+    upper_percent = 100 * conf.high,
+
+    estimate_text = sprintf(
+      "%.1f%% (%.1f%%, %.1f%%)",
+      estimate_percent,
+      lower_percent,
+      upper_percent
+    ),
+
+    variable_group_display =
+      as.character(variable_group_display),
+
+    reference_display =
+      as.character(reference_display),
+
+    coefficient_label = stringr::str_wrap(
+      coefficient_label,
+      width = 44
+    )
+  )
+
+
+
+label_matrix <- plot_data %>%
+  select(
+    variable_group_display,
+    reference_display,
+    coefficient_label,
+    estimate_text
+  ) %>%
+  as.matrix()
+
+colnames(label_matrix) <- NULL
+
+header_matrix <- matrix(
+  c(
+    "Variable group",
+    "Reference level",
+    "Coefficient or category",
+    "Adjusted coefficient,\npercentage points (95% CI)"
+  ),
+  nrow = 1
+)
+
+final_label_matrix <- rbind(
+  header_matrix,
+  label_matrix
+)
+
+
+
+final_mean <- c(
+  NA_real_,
+  plot_data$estimate_percent
+)
+
+final_lower <- c(
+  NA_real_,
+  plot_data$lower_percent
+)
+
+final_upper <- c(
+  NA_real_,
+  plot_data$upper_percent
+)
+
+is_summary <- c(
+  TRUE,
+  rep(FALSE, nrow(plot_data))
+)
+
+
+
+effect_range <- range(
+  c(
+    final_lower,
+    final_upper,
+    0
+  ),
+  na.rm = TRUE
+)
+
+x_ticks <- pretty(
+  effect_range,
+  n = 7
+)
+
+attr(x_ticks, "labels") <- paste0(
+  x_ticks,
+  "%"
+)
+
+x_lower <- min(x_ticks)
+x_upper <- max(x_ticks)
+
+
+
+forest_coefficients <- forestplot(
+  labeltext = final_label_matrix,
+
+  mean = final_mean,
+  lower = final_lower,
+  upper = final_upper,
+
+  is.summary = is_summary,
+
+  graph.pos = 4,
+
+  graphwidth = unit(
+    75,
+    "mm"
+  ),
+
+  zero = 0,
+  xlog = FALSE,
+
+  clip = c(
+    x_lower,
+    x_upper
+  ),
+
+  xticks = x_ticks,
+
+  boxsize = 0.12,
+  lwd.ci = 2,
+  ci.vertices = TRUE,
+  ci.vertices.height = 0.12,
+
+  align = c(
+    "l",  # Variable group
+    "l",  # Reference level
+    "l",  # Coefficient/category
+    "c"   # Printed estimate and CI
+  ),
+
+  col = fpColors(
+    box = "black",
+    line = "black",
+    zero = "firebrick"
+  ),
+
+  lwd.zero = 2,
+
+  mar = unit(
+    c(4, 1, 1, 1),
+    "mm"
+  ),
+
+  txt_gp = fpTxtGp(
+    label = gpar(
+      cex = 0.90
+    ),
+    summary = gpar(
+      cex = 0.95,
+      fontface = "bold"
+    ),
+    ticks = gpar(
+      cex = 0.90
+    ),
+    xlab = gpar(
+      cex = 1.00
+    )
+  ),
+
+  colgap = unit(
+    4,
+    "mm"
+  ),
+
+  lineheight = unit(
+    8,
+    "mm"
+  ),
+
+  xlab = paste0(
+    "Adjusted difference in BMI change ",
+    "(percentage points)"
+  )
+) %>%
+  fp_decorate_graph(
+    grid = structure(
+      x_ticks,
+      gp = gpar(
+        col = "grey85",
+        lty = 2
+      )
+    )
+  ) %>%
+  fp_set_zebra_style(
+    "#f7f7f7"
+  )
+
+
+forest_coefficients
+
+
+
+png_height <- max(
+  8,
+  2 + 0.28 * nrow(plot_data)
+)
+
+ragg::agg_png(
+  filename = "eFigure8.png",
+  width = 18,
+  height = png_height,
+  units = "in",
+  res = 300,
+  background = "white"
+)
+
+print(forest_coefficients)
+
+dev.off()
+```
+
+
+
+## eFigure9: Forest plot of all model coefficients, subgroup: multiple prescriptions
+
+
+```{r echo=FALSE, warning=FALSE, message=FALSE, fig.width=12, fig.height=20}
+library(dplyr)
+library(stringr)
+library(tibble)
+library(forestplot)
+library(grid)
+
+
+
+
+model_output <- results_tbl(
+  "analysis_summary_table_expanded"
+) %>%
+  collect() %>%
+  filter(model == 4)
+
+
+
+# model_output <- model_output %>%
+
+
+# 3. Define reference levels displayed in the figure
+
+reference_labels <- tibble::tribble(
+  ~variable_group,                     ~reference_level,
+  "Intercept",                         "",
+  "Treatment group",                   "Untreated",
+  "Age at cohort entry",               "16 years",
+  "Sex",                               "Female",
+  "Race/ethnicity",                    "Non-Hispanic White",
+  "Site",                              "Site A",
+  "Quarter of cohort entry",           "2022-Q4",
+  "Obesity class",                     "<120% of 95th percentile",
+  "Concurrent risk quintile",          "Q1",
+  "Inpatient utilization",             "0 visits",
+  "Outpatient utilization",            "<=2 visits",
+  "ED utilization",                    "0 visits",
+  "Insurance class",                   "Public",
+  "GI utilization",                    "0 visits",
+  "Nutrition utilization",             "0 visits",
+  "Endocrinology utilization",         "0 visits",
+  "Medical history",                   "No history",
+  "Medications",                       "Not prescribed in year prior",
+  "Other covariates",                  ""
+)
+
+
+
+plot_data <- model_output %>%
+  mutate(
+    original_order = row_number(),
+
+    term_raw = gsub("\\\\", "", term),
+
+
+    variable_group = case_when(
+      term_raw == "(Intercept)" ~
+        "Intercept",
+
+      term_raw == "cohort1" ~
+        "Treatment group",
+
+      grepl("^entry_age", term_raw) ~
+        "Age at cohort entry",
+
+      grepl("^sex_cat", term_raw) ~
+        "Sex",
+
+      grepl("^eth_cat", term_raw) ~
+        "Race/ethnicity",
+
+      grepl("^site", term_raw) ~
+        "Site",
+
+      grepl("^index_year_quarter", term_raw) ~
+        "Quarter of cohort entry",
+
+      grepl("^obesity_class", term_raw) ~
+        "Obesity class",
+
+      grepl(
+        "^unscaled_concurrent_risk_quintile",
+        term_raw
+      ) ~
+        "Concurrent risk quintile",
+
+      grepl("^ip_util", term_raw) ~
+        "Inpatient utilization",
+
+      grepl("^op_util", term_raw) ~
+        "Outpatient utilization",
+
+      grepl("^ed_util", term_raw) ~
+        "ED utilization",
+
+      grepl("^insurance_class", term_raw) ~
+        "Insurance class",
+
+      grepl("^gi_util", term_raw) ~
+        "GI utilization",
+
+      grepl("^nutrition_util", term_raw) ~
+        "Nutrition utilization",
+
+      grepl("^endocrinology_util", term_raw) ~
+        "Endocrinology utilization",
+
+      grepl(
+        paste0(
+          "^(t2d|hypertension|prediabetes|ckd|",
+          "dyslipidemia|nafld|osa|pcos|depression|",
+          "anxiety|eating_disorder)_flag"
+        ),
+        term_raw
+      ) ~
+        "Medical history",
+
+      grepl(
+        paste0(
+          "^(other_obesity_drugs|metformin|",
+          "other_glucose_lowering_agents|",
+          "antihypertensives|",
+          "systemic_corticosteroids)_flag"
+        ),
+        term_raw
+      ) ~
+        "Medications",
+
+      TRUE ~
+        "Other covariates"
+    ),
+
+
+    site_name = if_else(
+      grepl("^site", term_raw),
+      sub("^site", "", term_raw),
+      NA_character_
+    ),
+
+    site_code = mask_site(site_name),
+
+
+    coefficient_label = case_when(
+      term_raw == "(Intercept)" ~
+        "Intercept",
+
+      term_raw == "cohort1" ~
+        "Treated",
+
+      grepl("^entry_age", term_raw) ~
+        paste0(
+          sub("^entry_age", "", term_raw),
+          " years"
+        ),
+
+      grepl("^sex_cat", term_raw) ~
+        sub("^sex_cat", "", term_raw),
+
+      grepl("^eth_cat", term_raw) ~
+        sub("^eth_cat", "", term_raw),
+
+      grepl("^site", term_raw) &
+        !is.na(site_code) ~
+        paste("Site", site_code),
+
+      grepl("^site", term_raw) ~
+        "Site [unmapped]",
+
+      grepl("^index_year_quarter", term_raw) ~
+        sub(
+          "^index_year_quarter",
+          "",
+          term_raw
+        ),
+
+      grepl("^obesity_class", term_raw) ~
+        sub(
+          "^obesity_class",
+          "",
+          term_raw
+        ),
+
+      grepl(
+        "^unscaled_concurrent_risk_quintile",
+        term_raw
+      ) ~
+        sub(
+          "^unscaled_concurrent_risk_quintile",
+          "",
+          term_raw
+        ),
+
+      grepl("^insurance_class", term_raw) ~
+        tools::toTitleCase(
+          sub(
+            "^insurance_class",
+            "",
+            term_raw
+          )
+        ),
+
+      term_raw == "op_util3-5" ~
+        "3 to 5 outpatient visits in year prior",
+
+      term_raw == "op_util6+" ~
+        "6 or more outpatient visits in year prior",
+
+      term_raw == "ip_util1+" ~
+        "1 or more inpatient visits in year prior",
+
+      term_raw == "ed_util1+" ~
+        "1 or more ED visits in year prior",
+
+      term_raw == "gi_util1+" ~
+        "1 or more GI visits in year prior",
+
+      term_raw == "nutrition_util1+" ~
+        "1 or more nutrition visits in year prior",
+
+      term_raw == "endocrinology_util1+" ~
+        "1 or more endocrinology visits in year prior",
+
+      term_raw == "anxiety_flag1" ~
+        "History of anxiety",
+
+      term_raw == "ckd_flag1" ~
+        "History of CKD",
+
+      term_raw == "depression_flag1" ~
+        "History of depression",
+
+      term_raw == "dyslipidemia_flag1" ~
+        "History of dyslipidemia",
+
+      term_raw == "eating_disorder_flag1" ~
+        "History of eating disorder",
+
+      term_raw == "hypertension_flag1" ~
+        "History of hypertension",
+
+      term_raw == "nafld_flag1" ~
+        "History of NAFLD",
+
+      term_raw == "osa_flag1" ~
+        "History of OSA",
+
+      term_raw == "pcos_flag1" ~
+        "History of PCOS",
+
+      term_raw == "t2d_flag1" ~
+        "History of T2D",
+
+      grepl("^prediabetes_flag", term_raw) ~
+        "History of prediabetes",
+
+      term_raw == "antihypertensives_flag1" ~
+        "Antihypertensives prescribed in year prior",
+
+      term_raw == "metformin_flag1" ~
+        "Metformin prescribed in year prior",
+
+      term_raw ==
+        "other_glucose_lowering_agents_flag1" ~
+        paste0(
+          "Other glucose-lowering agents ",
+          "prescribed in year prior"
+        ),
+
+      term_raw == "other_obesity_drugs_flag1" ~
+        "Other obesity drugs prescribed in year prior",
+
+      term_raw ==
+        "systemic_corticosteroids_flag1" ~
+        paste0(
+          "Systemic corticosteroids ",
+          "prescribed in year prior"
+        ),
+
+      TRUE ~
+        term_raw
+    )
+  )
+
+
+
+group_order <- c(
+  "Intercept",
+  "Treatment group",
+  "Age at cohort entry",
+  "Sex",
+  "Race/ethnicity",
+  "Site",
+  "Quarter of cohort entry",
+  "Obesity class",
+  "Concurrent risk quintile",
+  "Inpatient utilization",
+  "Outpatient utilization",
+  "ED utilization",
+  "Insurance class",
+  "GI utilization",
+  "Nutrition utilization",
+  "Endocrinology utilization",
+  "Medical history",
+  "Medications",
+  "Other covariates"
+)
+
+plot_data <- plot_data %>%
+  mutate(
+    variable_group = factor(
+      variable_group,
+      levels = group_order
+    )
+  ) %>%
+  arrange(
+    variable_group,
+    original_order
+  )
+
+
+
+plot_data <- plot_data %>%
+  mutate(
+    variable_group = as.character(variable_group)
+  ) %>%
+  left_join(
+    reference_labels,
+    by = "variable_group"
+  ) %>%
+  group_by(variable_group) %>%
+  mutate(
+    variable_group_display = if_else(
+      row_number() == 1L,
+      variable_group,
+      ""
+    ),
+
+    reference_display = if_else(
+      row_number() == 1L &
+        !is.na(reference_level),
+      reference_level,
+      ""
+    )
+  ) %>%
+  ungroup()
+
+
+
+plot_data <- plot_data %>%
+  mutate(
+    estimate_percent = 100 * estimate,
+    lower_percent = 100 * conf.low,
+    upper_percent = 100 * conf.high,
+
+    estimate_text = sprintf(
+      "%.1f%% (%.1f%%, %.1f%%)",
+      estimate_percent,
+      lower_percent,
+      upper_percent
+    ),
+
+    variable_group_display =
+      as.character(variable_group_display),
+
+    reference_display =
+      as.character(reference_display),
+
+    coefficient_label = stringr::str_wrap(
+      coefficient_label,
+      width = 44
+    )
+  )
+
+
+
+label_matrix <- plot_data %>%
+  select(
+    variable_group_display,
+    reference_display,
+    coefficient_label,
+    estimate_text
+  ) %>%
+  as.matrix()
+
+colnames(label_matrix) <- NULL
+
+header_matrix <- matrix(
+  c(
+    "Variable group",
+    "Reference level",
+    "Coefficient or category",
+    "Adjusted coefficient,\npercentage points (95% CI)"
+  ),
+  nrow = 1
+)
+
+final_label_matrix <- rbind(
+  header_matrix,
+  label_matrix
+)
+
+
+
+final_mean <- c(
+  NA_real_,
+  plot_data$estimate_percent
+)
+
+final_lower <- c(
+  NA_real_,
+  plot_data$lower_percent
+)
+
+final_upper <- c(
+  NA_real_,
+  plot_data$upper_percent
+)
+
+is_summary <- c(
+  TRUE,
+  rep(FALSE, nrow(plot_data))
+)
+
+
+
+effect_range <- range(
+  c(
+    final_lower,
+    final_upper,
+    0
+  ),
+  na.rm = TRUE
+)
+
+x_ticks <- pretty(
+  effect_range,
+  n = 7
+)
+
+attr(x_ticks, "labels") <- paste0(
+  x_ticks,
+  "%"
+)
+
+x_lower <- min(x_ticks)
+x_upper <- max(x_ticks)
+
+
+
+forest_coefficients <- forestplot(
+  labeltext = final_label_matrix,
+
+  mean = final_mean,
+  lower = final_lower,
+  upper = final_upper,
+
+  is.summary = is_summary,
+
+  graph.pos = 4,
+
+  graphwidth = unit(
+    75,
+    "mm"
+  ),
+
+  zero = 0,
+  xlog = FALSE,
+
+  clip = c(
+    x_lower,
+    x_upper
+  ),
+
+  xticks = x_ticks,
+
+  boxsize = 0.12,
+  lwd.ci = 2,
+  ci.vertices = TRUE,
+  ci.vertices.height = 0.12,
+
+  align = c(
+    "l",  # Variable group
+    "l",  # Reference level
+    "l",  # Coefficient/category
+    "c"   # Printed estimate and CI
+  ),
+
+  col = fpColors(
+    box = "black",
+    line = "black",
+    zero = "firebrick"
+  ),
+
+  lwd.zero = 2,
+
+  mar = unit(
+    c(4, 1, 1, 1),
+    "mm"
+  ),
+
+  txt_gp = fpTxtGp(
+    label = gpar(
+      cex = 0.90
+    ),
+    summary = gpar(
+      cex = 0.95,
+      fontface = "bold"
+    ),
+    ticks = gpar(
+      cex = 0.90
+    ),
+    xlab = gpar(
+      cex = 1.00
+    )
+  ),
+
+  colgap = unit(
+    4,
+    "mm"
+  ),
+
+  lineheight = unit(
+    8,
+    "mm"
+  ),
+
+  xlab = paste0(
+    "Adjusted difference in BMI change ",
+    "(percentage points)"
+  )
+) %>%
+  fp_decorate_graph(
+    grid = structure(
+      x_ticks,
+      gp = gpar(
+        col = "grey85",
+        lty = 2
+      )
+    )
+  ) %>%
+  fp_set_zebra_style(
+    "#f7f7f7"
+  )
+
+
+forest_coefficients
+
+
+
+png_height <- max(
+  8,
+  2 + 0.28 * nrow(plot_data)
+)
+
+ragg::agg_png(
+  filename = "eFigure9.png",
+  width = 18,
+  height = png_height,
+  units = "in",
+  res = 300,
+  background = "white"
+)
+
+print(forest_coefficients)
+
+dev.off()
+```
+
+## eFigure10: Forest plot of all model coefficients, secondary: 42 week endpoint
+
+
+```{r echo=FALSE, warning=FALSE, message=FALSE, fig.width=12, fig.height=20}
+library(dplyr)
+library(stringr)
+library(tibble)
+library(forestplot)
+library(grid)
+
+
+
+
+model_output <- results_tbl(
+  "analysis_summary_table_expanded"
+) %>%
+  collect() %>%
+  filter(model == 5)
+
+
+
+# model_output <- model_output %>%
+
+
+# 3. Define reference levels displayed in the figure
+
+reference_labels <- tibble::tribble(
+  ~variable_group,                     ~reference_level,
+  "Intercept",                         "",
+  "Treatment group",                   "Untreated",
+  "Age at cohort entry",               "16 years",
+  "Sex",                               "Female",
+  "Race/ethnicity",                    "Non-Hispanic White",
+  "Site",                              "Site A",
+  "Quarter of cohort entry",           "2022-Q4",
+  "Obesity class",                     "<120% of 95th percentile",
+  "Concurrent risk quintile",          "Q1",
+  "Inpatient utilization",             "0 visits",
+  "Outpatient utilization",            "<=2 visits",
+  "ED utilization",                    "0 visits",
+  "Insurance class",                   "Public",
+  "GI utilization",                    "0 visits",
+  "Nutrition utilization",             "0 visits",
+  "Endocrinology utilization",         "0 visits",
+  "Medical history",                   "No history",
+  "Medications",                       "Not prescribed in year prior",
+  "Other covariates",                  ""
+)
+
+
+
+plot_data <- model_output %>%
+  mutate(
+    original_order = row_number(),
+
+    term_raw = gsub("\\\\", "", term),
+
+
+    variable_group = case_when(
+      term_raw == "(Intercept)" ~
+        "Intercept",
+
+      term_raw == "cohort1" ~
+        "Treatment group",
+
+      grepl("^entry_age", term_raw) ~
+        "Age at cohort entry",
+
+      grepl("^sex_cat", term_raw) ~
+        "Sex",
+
+      grepl("^eth_cat", term_raw) ~
+        "Race/ethnicity",
+
+      grepl("^site", term_raw) ~
+        "Site",
+
+      grepl("^index_year_quarter", term_raw) ~
+        "Quarter of cohort entry",
+
+      grepl("^obesity_class", term_raw) ~
+        "Obesity class",
+
+      grepl(
+        "^unscaled_concurrent_risk_quintile",
+        term_raw
+      ) ~
+        "Concurrent risk quintile",
+
+      grepl("^ip_util", term_raw) ~
+        "Inpatient utilization",
+
+      grepl("^op_util", term_raw) ~
+        "Outpatient utilization",
+
+      grepl("^ed_util", term_raw) ~
+        "ED utilization",
+
+      grepl("^insurance_class", term_raw) ~
+        "Insurance class",
+
+      grepl("^gi_util", term_raw) ~
+        "GI utilization",
+
+      grepl("^nutrition_util", term_raw) ~
+        "Nutrition utilization",
+
+      grepl("^endocrinology_util", term_raw) ~
+        "Endocrinology utilization",
+
+      grepl(
+        paste0(
+          "^(t2d|hypertension|prediabetes|ckd|",
+          "dyslipidemia|nafld|osa|pcos|depression|",
+          "anxiety|eating_disorder)_flag"
+        ),
+        term_raw
+      ) ~
+        "Medical history",
+
+      grepl(
+        paste0(
+          "^(other_obesity_drugs|metformin|",
+          "other_glucose_lowering_agents|",
+          "antihypertensives|",
+          "systemic_corticosteroids)_flag"
+        ),
+        term_raw
+      ) ~
+        "Medications",
+
+      TRUE ~
+        "Other covariates"
+    ),
+
+
+    site_name = if_else(
+      grepl("^site", term_raw),
+      sub("^site", "", term_raw),
+      NA_character_
+    ),
+
+    site_code = mask_site(site_name),
+
+
+    coefficient_label = case_when(
+      term_raw == "(Intercept)" ~
+        "Intercept",
+
+      term_raw == "cohort1" ~
+        "Treated",
+
+      grepl("^entry_age", term_raw) ~
+        paste0(
+          sub("^entry_age", "", term_raw),
+          " years"
+        ),
+
+      grepl("^sex_cat", term_raw) ~
+        sub("^sex_cat", "", term_raw),
+
+      grepl("^eth_cat", term_raw) ~
+        sub("^eth_cat", "", term_raw),
+
+      grepl("^site", term_raw) &
+        !is.na(site_code) ~
+        paste("Site", site_code),
+
+      grepl("^site", term_raw) ~
+        "Site [unmapped]",
+
+      grepl("^index_year_quarter", term_raw) ~
+        sub(
+          "^index_year_quarter",
+          "",
+          term_raw
+        ),
+
+      grepl("^obesity_class", term_raw) ~
+        sub(
+          "^obesity_class",
+          "",
+          term_raw
+        ),
+
+      grepl(
+        "^unscaled_concurrent_risk_quintile",
+        term_raw
+      ) ~
+        sub(
+          "^unscaled_concurrent_risk_quintile",
+          "",
+          term_raw
+        ),
+
+      grepl("^insurance_class", term_raw) ~
+        tools::toTitleCase(
+          sub(
+            "^insurance_class",
+            "",
+            term_raw
+          )
+        ),
+
+      term_raw == "op_util3-5" ~
+        "3 to 5 outpatient visits in year prior",
+
+      term_raw == "op_util6+" ~
+        "6 or more outpatient visits in year prior",
+
+      term_raw == "ip_util1+" ~
+        "1 or more inpatient visits in year prior",
+
+      term_raw == "ed_util1+" ~
+        "1 or more ED visits in year prior",
+
+      term_raw == "gi_util1+" ~
+        "1 or more GI visits in year prior",
+
+      term_raw == "nutrition_util1+" ~
+        "1 or more nutrition visits in year prior",
+
+      term_raw == "endocrinology_util1+" ~
+        "1 or more endocrinology visits in year prior",
+
+      term_raw == "anxiety_flag1" ~
+        "History of anxiety",
+
+      term_raw == "ckd_flag1" ~
+        "History of CKD",
+
+      term_raw == "depression_flag1" ~
+        "History of depression",
+
+      term_raw == "dyslipidemia_flag1" ~
+        "History of dyslipidemia",
+
+      term_raw == "eating_disorder_flag1" ~
+        "History of eating disorder",
+
+      term_raw == "hypertension_flag1" ~
+        "History of hypertension",
+
+      term_raw == "nafld_flag1" ~
+        "History of NAFLD",
+
+      term_raw == "osa_flag1" ~
+        "History of OSA",
+
+      term_raw == "pcos_flag1" ~
+        "History of PCOS",
+
+      term_raw == "t2d_flag1" ~
+        "History of T2D",
+
+      grepl("^prediabetes_flag", term_raw) ~
+        "History of prediabetes",
+
+      term_raw == "antihypertensives_flag1" ~
+        "Antihypertensives prescribed in year prior",
+
+      term_raw == "metformin_flag1" ~
+        "Metformin prescribed in year prior",
+
+      term_raw ==
+        "other_glucose_lowering_agents_flag1" ~
+        paste0(
+          "Other glucose-lowering agents ",
+          "prescribed in year prior"
+        ),
+
+      term_raw == "other_obesity_drugs_flag1" ~
+        "Other obesity drugs prescribed in year prior",
+
+      term_raw ==
+        "systemic_corticosteroids_flag1" ~
+        paste0(
+          "Systemic corticosteroids ",
+          "prescribed in year prior"
+        ),
+
+      TRUE ~
+        term_raw
+    )
+  )
+
+
+
+group_order <- c(
+  "Intercept",
+  "Treatment group",
+  "Age at cohort entry",
+  "Sex",
+  "Race/ethnicity",
+  "Site",
+  "Quarter of cohort entry",
+  "Obesity class",
+  "Concurrent risk quintile",
+  "Inpatient utilization",
+  "Outpatient utilization",
+  "ED utilization",
+  "Insurance class",
+  "GI utilization",
+  "Nutrition utilization",
+  "Endocrinology utilization",
+  "Medical history",
+  "Medications",
+  "Other covariates"
+)
+
+plot_data <- plot_data %>%
+  mutate(
+    variable_group = factor(
+      variable_group,
+      levels = group_order
+    )
+  ) %>%
+  arrange(
+    variable_group,
+    original_order
+  )
+
+
+
+plot_data <- plot_data %>%
+  mutate(
+    variable_group = as.character(variable_group)
+  ) %>%
+  left_join(
+    reference_labels,
+    by = "variable_group"
+  ) %>%
+  group_by(variable_group) %>%
+  mutate(
+    variable_group_display = if_else(
+      row_number() == 1L,
+      variable_group,
+      ""
+    ),
+
+    reference_display = if_else(
+      row_number() == 1L &
+        !is.na(reference_level),
+      reference_level,
+      ""
+    )
+  ) %>%
+  ungroup()
+
+
+
+plot_data <- plot_data %>%
+  mutate(
+    estimate_percent = 100 * estimate,
+    lower_percent = 100 * conf.low,
+    upper_percent = 100 * conf.high,
+
+    estimate_text = sprintf(
+      "%.1f%% (%.1f%%, %.1f%%)",
+      estimate_percent,
+      lower_percent,
+      upper_percent
+    ),
+
+    variable_group_display =
+      as.character(variable_group_display),
+
+    reference_display =
+      as.character(reference_display),
+
+    coefficient_label = stringr::str_wrap(
+      coefficient_label,
+      width = 44
+    )
+  )
+
+
+
+label_matrix <- plot_data %>%
+  select(
+    variable_group_display,
+    reference_display,
+    coefficient_label,
+    estimate_text
+  ) %>%
+  as.matrix()
+
+colnames(label_matrix) <- NULL
+
+header_matrix <- matrix(
+  c(
+    "Variable group",
+    "Reference level",
+    "Coefficient or category",
+    "Adjusted coefficient,\npercentage points (95% CI)"
+  ),
+  nrow = 1
+)
+
+final_label_matrix <- rbind(
+  header_matrix,
+  label_matrix
+)
+
+
+
+final_mean <- c(
+  NA_real_,
+  plot_data$estimate_percent
+)
+
+final_lower <- c(
+  NA_real_,
+  plot_data$lower_percent
+)
+
+final_upper <- c(
+  NA_real_,
+  plot_data$upper_percent
+)
+
+is_summary <- c(
+  TRUE,
+  rep(FALSE, nrow(plot_data))
+)
+
+
+
+effect_range <- range(
+  c(
+    final_lower,
+    final_upper,
+    0
+  ),
+  na.rm = TRUE
+)
+
+x_ticks <- pretty(
+  effect_range,
+  n = 7
+)
+
+attr(x_ticks, "labels") <- paste0(
+  x_ticks,
+  "%"
+)
+
+x_lower <- min(x_ticks)
+x_upper <- max(x_ticks)
+
+
+
+forest_coefficients <- forestplot(
+  labeltext = final_label_matrix,
+
+  mean = final_mean,
+  lower = final_lower,
+  upper = final_upper,
+
+  is.summary = is_summary,
+
+  graph.pos = 4,
+
+  graphwidth = unit(
+    75,
+    "mm"
+  ),
+
+  zero = 0,
+  xlog = FALSE,
+
+  clip = c(
+    x_lower,
+    x_upper
+  ),
+
+  xticks = x_ticks,
+
+  boxsize = 0.12,
+  lwd.ci = 2,
+  ci.vertices = TRUE,
+  ci.vertices.height = 0.12,
+
+  align = c(
+    "l",  # Variable group
+    "l",  # Reference level
+    "l",  # Coefficient/category
+    "c"   # Printed estimate and CI
+  ),
+
+  col = fpColors(
+    box = "black",
+    line = "black",
+    zero = "firebrick"
+  ),
+
+  lwd.zero = 2,
+
+  mar = unit(
+    c(4, 1, 1, 1),
+    "mm"
+  ),
+
+  txt_gp = fpTxtGp(
+    label = gpar(
+      cex = 0.90
+    ),
+    summary = gpar(
+      cex = 0.95,
+      fontface = "bold"
+    ),
+    ticks = gpar(
+      cex = 0.90
+    ),
+    xlab = gpar(
+      cex = 1.00
+    )
+  ),
+
+  colgap = unit(
+    4,
+    "mm"
+  ),
+
+  lineheight = unit(
+    8,
+    "mm"
+  ),
+
+  xlab = paste0(
+    "Adjusted difference in BMI change ",
+    "(percentage points)"
+  )
+) %>%
+  fp_decorate_graph(
+    grid = structure(
+      x_ticks,
+      gp = gpar(
+        col = "grey85",
+        lty = 2
+      )
+    )
+  ) %>%
+  fp_set_zebra_style(
+    "#f7f7f7"
+  )
+
+
+forest_coefficients
+
+
+
+png_height <- max(
+  8,
+  2 + 0.28 * nrow(plot_data)
+)
+
+ragg::agg_png(
+  filename = "eFigure10.png",
+  width = 18,
+  height = png_height,
+  units = "in",
+  res = 300,
+  background = "white"
+)
+
+print(forest_coefficients)
+
+dev.off()
+```
+
+## eFigure11: Forest plot of all model coefficients, secondary: 108 week endpoint
+
+```{r echo=FALSE, warning=FALSE, message=FALSE, fig.width=12, fig.height=20}
+library(dplyr)
+library(stringr)
+library(tibble)
+library(forestplot)
+library(grid)
+
+
+
+
+model_output <- results_tbl(
+  "analysis_summary_table_expanded"
+) %>%
+  collect() %>%
+  filter(model == 6)
+
+
+
+# model_output <- model_output %>%
+
+
+# 3. Define reference levels displayed in the figure
+
+reference_labels <- tibble::tribble(
+  ~variable_group,                     ~reference_level,
+  "Intercept",                         "",
+  "Treatment group",                   "Untreated",
+  "Age at cohort entry",               "16 years",
+  "Sex",                               "Female",
+  "Race/ethnicity",                    "Non-Hispanic White",
+  "Site",                              "Site A",
+  "Quarter of cohort entry",           "2022-Q4",
+  "Obesity class",                     "<120% of 95th percentile",
+  "Concurrent risk quintile",          "Q1",
+  "Inpatient utilization",             "0 visits",
+  "Outpatient utilization",            "<=2 visits",
+  "ED utilization",                    "0 visits",
+  "Insurance class",                   "Public",
+  "GI utilization",                    "0 visits",
+  "Nutrition utilization",             "0 visits",
+  "Endocrinology utilization",         "0 visits",
+  "Medical history",                   "No history",
+  "Medications",                       "Not prescribed in year prior",
+  "Other covariates",                  ""
+)
+
+
+
+plot_data <- model_output %>%
+  mutate(
+    original_order = row_number(),
+
+    term_raw = gsub("\\\\", "", term),
+
+
+    variable_group = case_when(
+      term_raw == "(Intercept)" ~
+        "Intercept",
+
+      term_raw == "cohort1" ~
+        "Treatment group",
+
+      grepl("^entry_age", term_raw) ~
+        "Age at cohort entry",
+
+      grepl("^sex_cat", term_raw) ~
+        "Sex",
+
+      grepl("^eth_cat", term_raw) ~
+        "Race/ethnicity",
+
+      grepl("^site", term_raw) ~
+        "Site",
+
+      grepl("^index_year_quarter", term_raw) ~
+        "Quarter of cohort entry",
+
+      grepl("^obesity_class", term_raw) ~
+        "Obesity class",
+
+      grepl(
+        "^unscaled_concurrent_risk_quintile",
+        term_raw
+      ) ~
+        "Concurrent risk quintile",
+
+      grepl("^ip_util", term_raw) ~
+        "Inpatient utilization",
+
+      grepl("^op_util", term_raw) ~
+        "Outpatient utilization",
+
+      grepl("^ed_util", term_raw) ~
+        "ED utilization",
+
+      grepl("^insurance_class", term_raw) ~
+        "Insurance class",
+
+      grepl("^gi_util", term_raw) ~
+        "GI utilization",
+
+      grepl("^nutrition_util", term_raw) ~
+        "Nutrition utilization",
+
+      grepl("^endocrinology_util", term_raw) ~
+        "Endocrinology utilization",
+
+      grepl(
+        paste0(
+          "^(t2d|hypertension|prediabetes|ckd|",
+          "dyslipidemia|nafld|osa|pcos|depression|",
+          "anxiety|eating_disorder)_flag"
+        ),
+        term_raw
+      ) ~
+        "Medical history",
+
+      grepl(
+        paste0(
+          "^(other_obesity_drugs|metformin|",
+          "other_glucose_lowering_agents|",
+          "antihypertensives|",
+          "systemic_corticosteroids)_flag"
+        ),
+        term_raw
+      ) ~
+        "Medications",
+
+      TRUE ~
+        "Other covariates"
+    ),
+
+
+    site_name = if_else(
+      grepl("^site", term_raw),
+      sub("^site", "", term_raw),
+      NA_character_
+    ),
+
+    site_code = mask_site(site_name),
+
+
+    coefficient_label = case_when(
+      term_raw == "(Intercept)" ~
+        "Intercept",
+
+      term_raw == "cohort1" ~
+        "Treated",
+
+      grepl("^entry_age", term_raw) ~
+        paste0(
+          sub("^entry_age", "", term_raw),
+          " years"
+        ),
+
+      grepl("^sex_cat", term_raw) ~
+        sub("^sex_cat", "", term_raw),
+
+      grepl("^eth_cat", term_raw) ~
+        sub("^eth_cat", "", term_raw),
+
+      grepl("^site", term_raw) &
+        !is.na(site_code) ~
+        paste("Site", site_code),
+
+      grepl("^site", term_raw) ~
+        "Site [unmapped]",
+
+      grepl("^index_year_quarter", term_raw) ~
+        sub(
+          "^index_year_quarter",
+          "",
+          term_raw
+        ),
+
+      grepl("^obesity_class", term_raw) ~
+        sub(
+          "^obesity_class",
+          "",
+          term_raw
+        ),
+
+      grepl(
+        "^unscaled_concurrent_risk_quintile",
+        term_raw
+      ) ~
+        sub(
+          "^unscaled_concurrent_risk_quintile",
+          "",
+          term_raw
+        ),
+
+      grepl("^insurance_class", term_raw) ~
+        tools::toTitleCase(
+          sub(
+            "^insurance_class",
+            "",
+            term_raw
+          )
+        ),
+
+      term_raw == "op_util3-5" ~
+        "3 to 5 outpatient visits in year prior",
+
+      term_raw == "op_util6+" ~
+        "6 or more outpatient visits in year prior",
+
+      term_raw == "ip_util1+" ~
+        "1 or more inpatient visits in year prior",
+
+      term_raw == "ed_util1+" ~
+        "1 or more ED visits in year prior",
+
+      term_raw == "gi_util1+" ~
+        "1 or more GI visits in year prior",
+
+      term_raw == "nutrition_util1+" ~
+        "1 or more nutrition visits in year prior",
+
+      term_raw == "endocrinology_util1+" ~
+        "1 or more endocrinology visits in year prior",
+
+      term_raw == "anxiety_flag1" ~
+        "History of anxiety",
+
+      term_raw == "ckd_flag1" ~
+        "History of CKD",
+
+      term_raw == "depression_flag1" ~
+        "History of depression",
+
+      term_raw == "dyslipidemia_flag1" ~
+        "History of dyslipidemia",
+
+      term_raw == "eating_disorder_flag1" ~
+        "History of eating disorder",
+
+      term_raw == "hypertension_flag1" ~
+        "History of hypertension",
+
+      term_raw == "nafld_flag1" ~
+        "History of NAFLD",
+
+      term_raw == "osa_flag1" ~
+        "History of OSA",
+
+      term_raw == "pcos_flag1" ~
+        "History of PCOS",
+
+      term_raw == "t2d_flag1" ~
+        "History of T2D",
+
+      grepl("^prediabetes_flag", term_raw) ~
+        "History of prediabetes",
+
+      term_raw == "antihypertensives_flag1" ~
+        "Antihypertensives prescribed in year prior",
+
+      term_raw == "metformin_flag1" ~
+        "Metformin prescribed in year prior",
+
+      term_raw ==
+        "other_glucose_lowering_agents_flag1" ~
+        paste0(
+          "Other glucose-lowering agents ",
+          "prescribed in year prior"
+        ),
+
+      term_raw == "other_obesity_drugs_flag1" ~
+        "Other obesity drugs prescribed in year prior",
+
+      term_raw ==
+        "systemic_corticosteroids_flag1" ~
+        paste0(
+          "Systemic corticosteroids ",
+          "prescribed in year prior"
+        ),
+
+      TRUE ~
+        term_raw
+    )
+  )
+
+
+
+group_order <- c(
+  "Intercept",
+  "Treatment group",
+  "Age at cohort entry",
+  "Sex",
+  "Race/ethnicity",
+  "Site",
+  "Quarter of cohort entry",
+  "Obesity class",
+  "Concurrent risk quintile",
+  "Inpatient utilization",
+  "Outpatient utilization",
+  "ED utilization",
+  "Insurance class",
+  "GI utilization",
+  "Nutrition utilization",
+  "Endocrinology utilization",
+  "Medical history",
+  "Medications",
+  "Other covariates"
+)
+
+plot_data <- plot_data %>%
+  mutate(
+    variable_group = factor(
+      variable_group,
+      levels = group_order
+    )
+  ) %>%
+  arrange(
+    variable_group,
+    original_order
+  )
+
+
+
+plot_data <- plot_data %>%
+  mutate(
+    variable_group = as.character(variable_group)
+  ) %>%
+  left_join(
+    reference_labels,
+    by = "variable_group"
+  ) %>%
+  group_by(variable_group) %>%
+  mutate(
+    variable_group_display = if_else(
+      row_number() == 1L,
+      variable_group,
+      ""
+    ),
+
+    reference_display = if_else(
+      row_number() == 1L &
+        !is.na(reference_level),
+      reference_level,
+      ""
+    )
+  ) %>%
+  ungroup()
+
+
+
+plot_data <- plot_data %>%
+  mutate(
+    estimate_percent = 100 * estimate,
+    lower_percent = 100 * conf.low,
+    upper_percent = 100 * conf.high,
+
+    estimate_text = sprintf(
+      "%.1f%% (%.1f%%, %.1f%%)",
+      estimate_percent,
+      lower_percent,
+      upper_percent
+    ),
+
+    variable_group_display =
+      as.character(variable_group_display),
+
+    reference_display =
+      as.character(reference_display),
+
+    coefficient_label = stringr::str_wrap(
+      coefficient_label,
+      width = 44
+    )
+  )
+
+
+
+label_matrix <- plot_data %>%
+  select(
+    variable_group_display,
+    reference_display,
+    coefficient_label,
+    estimate_text
+  ) %>%
+  as.matrix()
+
+colnames(label_matrix) <- NULL
+
+header_matrix <- matrix(
+  c(
+    "Variable group",
+    "Reference level",
+    "Coefficient or category",
+    "Adjusted coefficient,\npercentage points (95% CI)"
+  ),
+  nrow = 1
+)
+
+final_label_matrix <- rbind(
+  header_matrix,
+  label_matrix
+)
+
+
+
+final_mean <- c(
+  NA_real_,
+  plot_data$estimate_percent
+)
+
+final_lower <- c(
+  NA_real_,
+  plot_data$lower_percent
+)
+
+final_upper <- c(
+  NA_real_,
+  plot_data$upper_percent
+)
+
+is_summary <- c(
+  TRUE,
+  rep(FALSE, nrow(plot_data))
+)
+
+
+
+effect_range <- range(
+  c(
+    final_lower,
+    final_upper,
+    0
+  ),
+  na.rm = TRUE
+)
+
+x_ticks <- pretty(
+  effect_range,
+  n = 7
+)
+
+attr(x_ticks, "labels") <- paste0(
+  x_ticks,
+  "%"
+)
+
+x_lower <- min(x_ticks)
+x_upper <- max(x_ticks)
+
+
+
+forest_coefficients <- forestplot(
+  labeltext = final_label_matrix,
+
+  mean = final_mean,
+  lower = final_lower,
+  upper = final_upper,
+
+  is.summary = is_summary,
+
+  graph.pos = 4,
+
+  graphwidth = unit(
+    75,
+    "mm"
+  ),
+
+  zero = 0,
+  xlog = FALSE,
+
+  clip = c(
+    x_lower,
+    x_upper
+  ),
+
+  xticks = x_ticks,
+
+  boxsize = 0.12,
+  lwd.ci = 2,
+  ci.vertices = TRUE,
+  ci.vertices.height = 0.12,
+
+  align = c(
+    "l",  # Variable group
+    "l",  # Reference level
+    "l",  # Coefficient/category
+    "c"   # Printed estimate and CI
+  ),
+
+  col = fpColors(
+    box = "black",
+    line = "black",
+    zero = "firebrick"
+  ),
+
+  lwd.zero = 2,
+
+  mar = unit(
+    c(4, 1, 1, 1),
+    "mm"
+  ),
+
+  txt_gp = fpTxtGp(
+    label = gpar(
+      cex = 0.90
+    ),
+    summary = gpar(
+      cex = 0.95,
+      fontface = "bold"
+    ),
+    ticks = gpar(
+      cex = 0.90
+    ),
+    xlab = gpar(
+      cex = 1.00
+    )
+  ),
+
+  colgap = unit(
+    4,
+    "mm"
+  ),
+
+  lineheight = unit(
+    8,
+    "mm"
+  ),
+
+  xlab = paste0(
+    "Adjusted difference in BMI change ",
+    "(percentage points)"
+  )
+) %>%
+  fp_decorate_graph(
+    grid = structure(
+      x_ticks,
+      gp = gpar(
+        col = "grey85",
+        lty = 2
+      )
+    )
+  ) %>%
+  fp_set_zebra_style(
+    "#f7f7f7"
+  )
+
+
+forest_coefficients
+
+
+
+png_height <- max(
+  8,
+  2 + 0.28 * nrow(plot_data)
+)
+
+ragg::agg_png(
+  filename = "eFigure11.png",
+  width = 18,
+  height = png_height,
+  units = "in",
+  res = 300,
+  background = "white"
+)
+
+print(forest_coefficients)
+
+dev.off()
+```
+
+
+
+# Other stuff
+
+## Proportion of patients in primary analysis cohort with exactly one prescription (ever)
+
+
+```{r echo=FALSE, warning=FALSE, mesage=FALSE}
+num<-results_tbl('cohort_matched_68', results_tag=FALSE) %>% filter(cohort=='1') %>% 
+  inner_join(
+    results_tbl('glp_1_rx') %>% distinct(person_id, drug_exposure_start_date), by='person_id'
+  ) %>% 
+  #filter(date_diff('day', cohort_entry_date, drug_exposure_start_date)>0, date_diff('day', cohort_entry_date, drug_exposure_start_date)<180) %>%
+  group_by(person_id) %>% mutate(n_prescriptions=n()) %>% ungroup %>%
+  filter(n_prescriptions==1) %>% distinct_ct
+
+denom<-results_tbl('cohort_matched_68', results_tag=FALSE) %>% filter(cohort=='1') %>% distinct_ct
+
+num2<-results_tbl('cohort_matched_68', results_tag=FALSE) %>% filter(cohort=='1') %>% 
+  inner_join(
+    results_tbl('glp_1_rx') %>% distinct(person_id, drug_exposure_start_date), by='person_id'
+  ) %>% 
+  #filter(date_diff('day', cohort_entry_date, drug_exposure_start_date)>0, date_diff('day', cohort_entry_date, drug_exposure_start_date)<180) %>%
+  group_by(person_id) %>% mutate(n_prescriptions=n()) %>% ungroup %>%
+  filter(n_prescriptions==2) %>% distinct_ct
+
+
+num3<-results_tbl('cohort_matched_68', results_tag=FALSE) %>% filter(cohort=='1') %>% 
+  inner_join(
+    results_tbl('glp_1_rx') %>% distinct(person_id, drug_exposure_start_date), by='person_id'
+  ) %>% 
+  #filter(date_diff('day', cohort_entry_date, drug_exposure_start_date)>0, date_diff('day', cohort_entry_date, drug_exposure_start_date)<180) %>%
+  group_by(person_id) %>% mutate(n_prescriptions=n()) %>% ungroup %>%
+  filter(n_prescriptions>=3) %>% distinct_ct
+
+```
+
+We found `r num` out of `r denom` treated patients (`r round(100*num/denom, 1)`%) with exactly one prescription in the primary analysis cohort, `r num2` (`r round(100*num2/denom, 1)`%) with exactly two prescriptions, and `r num3` (`r round(100*num3/denom, 1)`%) with 3 or more (ever).
+
+## Proportion of patients in primary analysis cohort with exactly one prescription (in first 6 months)
+
+```{r echo=FALSE, warning=FALSE, mesage=FALSE}
+num<-results_tbl('cohort_matched_68', results_tag=FALSE) %>% filter(cohort=='1') %>% 
+  inner_join(
+    results_tbl('glp_1_rx') %>% distinct(person_id, drug_exposure_start_date), by='person_id'
+  ) %>% 
+  filter(date_diff('day', cohort_entry_date, drug_exposure_start_date)>=0, date_diff('day', cohort_entry_date, drug_exposure_start_date)<180) %>%
+  group_by(person_id) %>% mutate(n_prescriptions=n()) %>% ungroup %>%
+  filter(n_prescriptions==1) %>% distinct_ct
+
+denom<-results_tbl('cohort_matched_68', results_tag=FALSE) %>% filter(cohort=='1') %>% distinct_ct
+
+num2<-results_tbl('cohort_matched_68', results_tag=FALSE) %>% filter(cohort=='1') %>% 
+  inner_join(
+    results_tbl('glp_1_rx') %>% distinct(person_id, drug_exposure_start_date), by='person_id'
+  ) %>% 
+  filter(date_diff('day', cohort_entry_date, drug_exposure_start_date)>=0, date_diff('day', cohort_entry_date, drug_exposure_start_date)<180) %>%
+  group_by(person_id) %>% mutate(n_prescriptions=n()) %>% ungroup %>%
+  filter(n_prescriptions==2) %>% distinct_ct
+
+
+num3<-results_tbl('cohort_matched_68', results_tag=FALSE) %>% filter(cohort=='1') %>% 
+  inner_join(
+    results_tbl('glp_1_rx') %>% distinct(person_id, drug_exposure_start_date), by='person_id'
+  ) %>% 
+  filter(date_diff('day', cohort_entry_date, drug_exposure_start_date)>=0, date_diff('day', cohort_entry_date, drug_exposure_start_date)<180) %>%
+  group_by(person_id) %>% mutate(n_prescriptions=n()) %>% ungroup %>%
+  filter(n_prescriptions>=3) %>% distinct_ct
+
+```
+
+We found `r num` out of `r denom` treated patients (`r round(100*num/denom, 1)`%) with exactly one prescription in the primary analysis cohort, `r num2` (`r round(100*num2/denom, 1)`%) with exactly two prescriptions, and `r num3` (`r round(100*num3/denom, 1)`%) with 3 or more (in the first six months).
+

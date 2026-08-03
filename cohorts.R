@@ -1986,44 +1986,56 @@ get_all_variables<-function(cohort_start, tag, acgs_all,
 
 
 
-get_binary_results <- function(model) {
+get_binary_results <- function(
+    model,
+    rd_conf_level = 0.95,
+    descriptive_conf_level = 0.95
+) {
   
+  # Descriptive adjusted risks
   risks <- avg_predictions(
     model,
     variables = "cohort",
-    conf_level = 0.95
+    conf_level = descriptive_conf_level
   )
   
+  # Treatment effect used in multiplicity adjustment
   rd <- avg_comparisons(
     model,
     variables = "cohort",
     comparison = "difference",
-    conf_level = 0.95
+    conf_level = rd_conf_level
   )
   
+  # Supportive effect measure
   rr <- avg_comparisons(
     model,
     variables = "cohort",
     comparison = "ratio",
-    conf_level = 0.95
+    conf_level = descriptive_conf_level
   )
   
   tibble(
     prop_cohort_0 = risks$estimate[risks$cohort == 0],
-    prop0_lcl     = risks$conf.low[risks$cohort == 0],
-    prop0_ucl     = risks$conf.high[risks$cohort == 0],
+    prop0_lcl = risks$conf.low[risks$cohort == 0],
+    prop0_ucl = risks$conf.high[risks$cohort == 0],
     
     prop_cohort_1 = risks$estimate[risks$cohort == 1],
-    prop1_lcl     = risks$conf.low[risks$cohort == 1],
-    prop1_ucl     = risks$conf.high[risks$cohort == 1],
+    prop1_lcl = risks$conf.low[risks$cohort == 1],
+    prop1_ucl = risks$conf.high[risks$cohort == 1],
     
     risk_difference = rd$estimate,
-    rd_lcl          = rd$conf.low,
-    rd_ucl          = rd$conf.high,
+    rd_std.error = rd$std.error,
+    rd_statistic = rd$statistic,
+    rd_p.value = rd$p.value,
+    rd_lcl = rd$conf.low,
+    rd_ucl = rd$conf.high,
     
     risk_ratio = rr$estimate,
-    rr_lcl     = rr$conf.low,
-    rr_ucl     = rr$conf.high
+    rr_std.error = rr$std.error,
+    rr_p.value = rr$p.value,
+    rr_lcl = rr$conf.low,
+    rr_ucl = rr$conf.high
   )
 }
 
@@ -2045,4 +2057,494 @@ get_marginal_results <- function(model){
     cohort1_lcl = preds$conf.low[preds$cohort == 1],
     cohort1_ucl = preds$conf.high[preds$cohort == 1]
   )
+}
+
+
+
+
+prepare_model_data <- function(
+    data,
+    age_reference = "16",
+    race_reference = "Non-Hispanic White",
+    quarter_reference = "2022-Q4",
+    insurance_reference = "Public",
+    obesity_reference = "<120% of 95th",
+    site_reference = "Nationwide",
+    outpatient_reference = "<=2",
+    risk_reference = "Q1",
+    sex_reference = "Female",
+    cohort_reference = "0",
+    filter_nonzero_weights = TRUE,
+    strict_references = TRUE
+) {
+  
+  #----------------------------------------------------------
+  # 1. Required packages
+  #----------------------------------------------------------
+  
+  if (!requireNamespace("dplyr", quietly = TRUE)) {
+    stop("The dplyr package is required.")
+  }
+  
+  if (!requireNamespace("tibble", quietly = TRUE)) {
+    stop("The tibble package is required.")
+  }
+  
+  
+  #----------------------------------------------------------
+  # 2. Collect remote tables; preserve local data frames
+  #----------------------------------------------------------
+  
+  if (inherits(data, c("tbl_sql", "tbl_lazy"))) {
+    data <- dplyr::collect(data)
+  } else {
+    data <- tibble::as_tibble(data)
+  }
+  
+  
+  #----------------------------------------------------------
+  # 3. Optionally exclude observations with zero weights
+  #----------------------------------------------------------
+  
+  if (
+    filter_nonzero_weights &&
+    "weights" %in% names(data)
+  ) {
+    data <- data %>%
+      dplyr::filter(
+        !is.na(.data$weights),
+        .data$weights != 0
+      )
+  }
+  
+  
+  #----------------------------------------------------------
+  # 4. Internal helper: set an explicit reference category
+  #----------------------------------------------------------
+  
+  set_reference <- function(
+    x,
+    reference,
+    variable_name,
+    preferred_order = NULL,
+    strict = TRUE
+  ) {
+    
+    # Preserve missing values while standardizing to character
+    x_character <- as.character(x)
+    
+    observed_levels <- unique(
+      x_character[!is.na(x_character)]
+    )
+    
+    if (!reference %in% observed_levels) {
+      
+      message_text <- paste0(
+        "Reference level '",
+        reference,
+        "' was not observed for variable '",
+        variable_name,
+        "'. Observed values are: ",
+        paste(sort(observed_levels), collapse = ", "),
+        "."
+      )
+      
+      if (strict) {
+        stop(message_text, call. = FALSE)
+      } else {
+        warning(
+          paste0(
+            message_text,
+            " The first observed level will be used instead."
+          ),
+          call. = FALSE
+        )
+        
+        reference <- sort(observed_levels)[1]
+      }
+    }
+    
+    # Use a specified logical order if supplied
+    if (!is.null(preferred_order)) {
+      
+      remaining_levels <- setdiff(
+        observed_levels,
+        preferred_order
+      )
+      
+      level_order <- c(
+        reference,
+        setdiff(preferred_order, reference),
+        sort(remaining_levels)
+      )
+      
+      # Retain only levels actually observed
+      level_order <- level_order[
+        level_order %in% observed_levels
+      ]
+      
+    } else {
+      
+      level_order <- c(
+        reference,
+        sort(setdiff(observed_levels, reference))
+      )
+    }
+    
+    factor(
+      x_character,
+      levels = unique(level_order)
+    )
+  }
+  
+  
+  #----------------------------------------------------------
+  # 5. Standardize race/ethnicity labels
+  #----------------------------------------------------------
+  
+  if ("eth_cat" %in% names(data)) {
+    
+    data <- data %>%
+      dplyr::mutate(
+        eth_cat = dplyr::case_when(
+          as.character(.data$eth_cat) == "Asian/PI" ~
+            "Non-Hispanic Asian/PI",
+          
+          as.character(.data$eth_cat) == "Black/AA" ~
+            "Non-Hispanic Black/AA",
+          
+          as.character(.data$eth_cat) == "White" ~
+            "Non-Hispanic White",
+          
+          # These labels remain unchanged
+          TRUE ~ as.character(.data$eth_cat)
+        )
+      )
+  }
+  
+  
+  #----------------------------------------------------------
+  # 6. Standardize capitalization of selected variables
+  #----------------------------------------------------------
+  
+  if ("insurance_class" %in% names(data)) {
+    data <- data %>%
+      dplyr::mutate(
+        insurance_class = dplyr::recode(
+          tolower(as.character(.data$insurance_class)),
+          "public" = "Public",
+          "private" = "Private",
+          "other/unknown" = "Other/unknown",
+          .default = as.character(.data$insurance_class)
+        )
+      )
+  }
+  
+  if ("site" %in% names(data)) {
+    data <- data %>%
+      dplyr::mutate(
+        site = dplyr::recode(
+          tolower(as.character(.data$site)),
+          "cchmc" = "CCHMC",
+          "chop" = "CHOP",
+          "colorado" = "Colorado",
+          "lurie" = "Lurie",
+          "national" = "National",
+          "nationwide" = "Nationwide",
+          "nemours" = "Nemours",
+          "seattle" = "Seattle",
+          "stanford" = "Stanford",
+          "texas" = "Texas",
+          .default = as.character(.data$site)
+        )
+      )
+  }
+  
+  
+  #----------------------------------------------------------
+  # 7. Set references for main categorical variables
+  #----------------------------------------------------------
+  
+  if ("cohort" %in% names(data)) {
+    data$cohort <- set_reference(
+      x = data$cohort,
+      reference = cohort_reference,
+      variable_name = "cohort",
+      preferred_order = c("0", "1"),
+      strict = strict_references
+    )
+  }
+  
+  if ("entry_age" %in% names(data)) {
+    data$entry_age <- set_reference(
+      x = data$entry_age,
+      reference = age_reference,
+      variable_name = "entry_age",
+      preferred_order = as.character(12:20),
+      strict = strict_references
+    )
+  }
+  
+  if ("sex_cat" %in% names(data)) {
+    data$sex_cat <- set_reference(
+      x = data$sex_cat,
+      reference = sex_reference,
+      variable_name = "sex_cat",
+      strict = strict_references
+    )
+  }
+  
+  if ("eth_cat" %in% names(data)) {
+    data$eth_cat <- set_reference(
+      x = data$eth_cat,
+      reference = race_reference,
+      variable_name = "eth_cat",
+      preferred_order = c(
+        "Non-Hispanic White",
+        "Non-Hispanic Black/AA",
+        "Non-Hispanic Asian/PI",
+        "Hispanic",
+        "Multiple",
+        "Other/Unknown"
+      ),
+      strict = strict_references
+    )
+  }
+  
+  if ("index_year_quarter" %in% names(data)) {
+    data$index_year_quarter <- set_reference(
+      x = data$index_year_quarter,
+      reference = quarter_reference,
+      variable_name = "index_year_quarter",
+      preferred_order = c(
+        "2022-Q4",
+        "2023-Q1",
+        "2023-Q2",
+        "2023-Q3",
+        "2023-Q4",
+        "2024-Q1",
+        "2024-Q2",
+        "2024-Q3",
+        "2024-Q4",
+        "2025-Q1"
+      ),
+      strict = strict_references
+    )
+  }
+  
+  if ("insurance_class" %in% names(data)) {
+    data$insurance_class <- set_reference(
+      x = data$insurance_class,
+      reference = insurance_reference,
+      variable_name = "insurance_class",
+      preferred_order = c(
+        "Public",
+        "Private",
+        "Other/unknown"
+      ),
+      strict = strict_references
+    )
+  }
+  
+  if ("obesity_class" %in% names(data)) {
+    data$obesity_class <- set_reference(
+      x = data$obesity_class,
+      reference = obesity_reference,
+      variable_name = "obesity_class",
+      preferred_order = c(
+        "<120% of 95th",
+        "<140% of 95th",
+        "<160% of 95th",
+        ">=160% of 95th"
+      ),
+      strict = strict_references
+    )
+  }
+  
+  if ("site" %in% names(data)) {
+    data$site <- set_reference(
+      x = data$site,
+      reference = site_reference,
+      variable_name = "site",
+      preferred_order = c(
+        "Nationwide",
+        "CCHMC",
+        "CHOP",
+        "Colorado",
+        "Lurie",
+        "National",
+        "Nemours",
+        "Seattle",
+        "Stanford",
+        "Texas"
+      ),
+      strict = strict_references
+    )
+  }
+  
+  if ("op_util" %in% names(data)) {
+    data$op_util <- set_reference(
+      x = data$op_util,
+      reference = outpatient_reference,
+      variable_name = "op_util",
+      preferred_order = c(
+        "<=2",
+        "3-5",
+        "6+"
+      ),
+      strict = strict_references
+    )
+  }
+  
+  if (
+    "unscaled_concurrent_risk_quintile" %in%
+    names(data)
+  ) {
+    data$unscaled_concurrent_risk_quintile <-
+      set_reference(
+        x = data$unscaled_concurrent_risk_quintile,
+        reference = risk_reference,
+        variable_name =
+          "unscaled_concurrent_risk_quintile",
+        preferred_order = c(
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4",
+          "Q5"
+        ),
+        strict = strict_references
+      )
+  }
+  
+  
+  #----------------------------------------------------------
+  # 8. Set 0 as reference for binary indicator variables
+  #
+  # any_of-style behavior is implemented by intersecting the
+  # desired list with columns actually present in the data.
+  # Thus, the function does not require T2D or any other
+  # particular indicator to be present.
+  #----------------------------------------------------------
+  
+  binary_indicator_variables <- c(
+    "t2d_flag",
+    "hypertension_flag",
+    "prediabetes_flag",
+    "ckd_flag",
+    "dyslipidemia_flag",
+    "nafld_flag",
+    "osa_flag",
+    "pcos_flag",
+    "depression_flag",
+    "anxiety_flag",
+    "eating_disorder_flag",
+    "other_obesity_drugs_flag",
+    "metformin_flag",
+    "other_glucose_lowering_agents_flag",
+    "antihypertensives_flag",
+    "systemic_corticosteroids_flag"
+  )
+  
+  present_binary_variables <- intersect(
+    binary_indicator_variables,
+    names(data)
+  )
+  
+  for (variable_name in present_binary_variables) {
+    
+    observed_values <- unique(
+      as.character(
+        data[[variable_name]][
+          !is.na(data[[variable_name]])
+        ]
+      )
+    )
+    
+    # Permit common database representations of binary values
+    if (all(observed_values %in% c("0", "1"))) {
+      
+      data[[variable_name]] <- factor(
+        as.character(data[[variable_name]]),
+        levels = c("0", "1")
+      )
+      
+    } else {
+      
+      warning(
+        paste0(
+          "Variable '",
+          variable_name,
+          "' was not converted to a 0/1 factor because ",
+          "its observed values were: ",
+          paste(sort(observed_values), collapse = ", "),
+          "."
+        ),
+        call. = FALSE
+      )
+    }
+  }
+  
+  
+  #----------------------------------------------------------
+  # 9. Set references for utilization variables
+  #
+  # These are handled separately because their exposed level
+  # may be coded as 1, 1+, or another categorical label.
+  #----------------------------------------------------------
+  
+  utilization_variables <- c(
+    "ip_util",
+    "ed_util",
+    "gi_util",
+    "nutrition_util",
+    "endocrinology_util"
+  )
+  
+  present_utilization_variables <- intersect(
+    utilization_variables,
+    names(data)
+  )
+  
+  for (variable_name in present_utilization_variables) {
+    
+    observed_values <- unique(
+      as.character(
+        data[[variable_name]][
+          !is.na(data[[variable_name]])
+        ]
+      )
+    )
+    
+    if ("0" %in% observed_values) {
+      
+      data[[variable_name]] <- set_reference(
+        x = data[[variable_name]],
+        reference = "0",
+        variable_name = variable_name,
+        strict = strict_references
+      )
+      
+    } else {
+      
+      warning(
+        paste0(
+          "Variable '",
+          variable_name,
+          "' has no observed level coded as '0'. ",
+          "It was left unchanged. Observed values were: ",
+          paste(sort(observed_values), collapse = ", "),
+          "."
+        ),
+        call. = FALSE
+      )
+    }
+  }
+  
+  
+  #----------------------------------------------------------
+  # 10. Return prepared modeling data
+  #----------------------------------------------------------
+  
+  data
 }

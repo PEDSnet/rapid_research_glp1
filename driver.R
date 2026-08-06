@@ -990,7 +990,7 @@ lm_formula_max<-as.formula('bmi_diff~cohort+entry_age+sex_cat+eth_cat+
                          ip_util+op_util+ed_util+t2d_flag+insurance_class+gi_util+nutrition_util+
                              endocrinology_util+hypertension_flag+prediabetes_flag+ckd_flag+dyslipidemia_flag+
                              nafld_flag+osa_flag+pcos_flag+depression_flag+anxiety_flag+
-                             eating_disorder_flag+other_obesity_drugs_flag+
+                             eating_disorder_flag+other_obesity_drugs_flag+insulin_flag+
                              metformin_flag+other_glucose_lowering_agents_flag+antihypertensives_flag+systemic_corticosteroids_flag')
 make_logm_formula<-function(perc){
   as.formula(paste0('bmi_', perc, '_flag~cohort+entry_age+sex_cat+eth_cat+
@@ -998,16 +998,16 @@ make_logm_formula<-function(perc){
                          ip_util+op_util+ed_util+t2d_flag+insurance_class+gi_util+nutrition_util+
                              endocrinology_util+hypertension_flag+prediabetes_flag+ckd_flag+dyslipidemia_flag+
                              nafld_flag+osa_flag+pcos_flag+depression_flag+anxiety_flag+
-                             eating_disorder_flag+other_obesity_drugs_flag+
+                             eating_disorder_flag+other_obesity_drugs_flag+insulin_flag+
                              metformin_flag+other_glucose_lowering_agents_flag+antihypertensives_flag+systemic_corticosteroids_flag'))
 }
 lm_formula_non_t2d<-as.formula('bmi_diff~cohort+entry_age+sex_cat+eth_cat+
                          site+index_year_quarter+obesity_class+unscaled_concurrent_risk_quintile+
                          ip_util+op_util+ed_util+insurance_class+gi_util+nutrition_util+
-                             endocrinology_util+hypertension_flag+ckd_flag+dyslipidemia_flag+
+                             endocrinology_util+hypertension_flag+prediabetes_flag+ckd_flag+dyslipidemia_flag+
                              nafld_flag+osa_flag+pcos_flag+depression_flag+anxiety_flag+
                              eating_disorder_flag+other_obesity_drugs_flag+
-                             metformin_flag+other_glucose_lowering_agents_flag+antihypertensives_flag+systemic_corticosteroids_flag')
+                             insulin_flag+metformin_flag+other_glucose_lowering_agents_flag+antihypertensives_flag+systemic_corticosteroids_flag')
 ### cohort 68
 cohort_68=results_tbl("cohort_matched_68") %>% collect %>% mutate(prediabetes_flag=as.integer(prediabetes_flag)) %>% prepare_model_data()
 lm_68<-cohort_68 %>% filter(weights!=0) %>% mutate(bmi_ep68wk_w12wk=as.numeric(bmi_ep68wk_w12wk), baseline_bmi=as.numeric(baseline_bmi)) %>%  mutate(bmi_diff=(bmi_ep68wk_w12wk-baseline_bmi)/baseline_bmi) %>% lm(formula=lm_formula_max)
@@ -1405,7 +1405,7 @@ match_formula_max=as.formula('cohort~entry_age+sex_cat+eth_cat+
                              endocrinology_util+hypertension_flag+prediabetes_flag+ckd_flag+dyslipidemia_flag+
                              nafld_flag+osa_flag+pcos_flag+depression_flag+anxiety_flag+
                              eating_disorder_flag+other_obesity_drugs_flag+
-                             metformin_flag+other_glucose_lowering_agents_flag+antihypertensives_flag+systemic_corticosteroids_flag')
+                             insulin_flag+metformin_flag+other_glucose_lowering_agents_flag+antihypertensives_flag+systemic_corticosteroids_flag')
 cohort_pre_match_68<-results_tbl('cohort_drug_history_68') %>% collect %>% 
   mutate(index_year=as.factor(index_year)) %>% 
   mutate(cohort=case_when(
@@ -1438,6 +1438,7 @@ cohort_pre_match_68<-results_tbl('cohort_drug_history_68') %>% collect %>%
   mutate(eating_disorder_flag=as.factor(eating_disorder_flag)) %>%   
   mutate(other_obesity_drugs_flag=as.factor(other_obesity_drugs_flag)) %>%   
   mutate(metformin_flag=as.factor(metformin_flag)) %>%   
+  mutate(insulin_flag=as.factor(insulin_flag)) %>%   
   mutate(other_glucose_lowering_agents_flag=as.factor(other_glucose_lowering_agents_flag)) %>%   
   mutate(antihypertensives_flag=as.factor(antihypertensives_flag)) %>%   
   mutate(systemic_corticosteroids_flag=as.factor(systemic_corticosteroids_flag))   
@@ -1457,7 +1458,7 @@ lm_formula_max<-as.formula('bmi_diff~cohort+entry_age+sex_cat+eth_cat+
                              endocrinology_util+hypertension_flag+prediabetes_flag+ckd_flag+dyslipidemia_flag+
                              nafld_flag+osa_flag+pcos_flag+depression_flag+anxiety_flag+
                              eating_disorder_flag+other_obesity_drugs_flag+
-                             metformin_flag+other_glucose_lowering_agents_flag+antihypertensives_flag+systemic_corticosteroids_flag')
+                             insulin_flag+metformin_flag+other_glucose_lowering_agents_flag+antihypertensives_flag+systemic_corticosteroids_flag')
 cohort_max=results_tbl("cohort_matched_max") %>% collect %>% 
   mutate(prediabetes_flag=as.integer(prediabetes_flag)) %>% prepare_model_data()
 lm_max<-cohort_matched_max %>% filter(weights!=0) %>% mutate(bmi_ep68wk_w12wk=as.numeric(bmi_ep68wk_w12wk), baseline_bmi=as.numeric(baseline_bmi)) %>%  mutate(bmi_diff=(bmi_ep68wk_w12wk-baseline_bmi)/baseline_bmi) %>% 

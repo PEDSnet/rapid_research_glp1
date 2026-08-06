@@ -2441,6 +2441,7 @@ prepare_model_data <- function(
     "eating_disorder_flag",
     "other_obesity_drugs_flag",
     "metformin_flag",
+    "insulin_flag",
     "other_glucose_lowering_agents_flag",
     "antihypertensives_flag",
     "systemic_corticosteroids_flag"

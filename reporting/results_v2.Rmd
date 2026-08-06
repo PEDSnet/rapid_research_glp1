@@ -408,3 +408,24 @@ results_tbl('analysis_summary_table_expanded_logistic') %>% collect %>%
     )) %>%
       prettify_kable()
 ```
+
+
+
+# Other stuff
+
+## Proportion of patients in primary analysis cohort with exactly one prescription
+
+
+```{r echo=FALSE, warning=FALSE, mesage=FALSE}
+num<-results_tbl('cohort_matched_68', results_tag=FALSE) %>% filter(cohort=='treated') %>% 
+  inner_join(
+    results_tbl('glp_1_rx') %>% distinct(person_id, drug_exposure_start_date), by='person_id'
+  ) %>% filter(date_diff('day', cohort_entry_date, drug_exposure_start_date)>0, date_diff('day', cohort_entry_date, drug_exposure_start_date)<180) %>%
+  group_by(person_id) %>% mutate(n_prescriptions=n()) %>% ungroup %>%
+  filter(n_prescriptions==1) %>% distinct_ct
+
+denom<-results_tbl('cohort_matched_68', results_tag=FALSE) %>% filter(cohort=='treated') %>% distinct_ct
+
+```
+
+We found `r num` out of `r denom` treated patients (`r round(100*num/denom, 1)`%) with exactly one prescription in the primary analysis cohort

@@ -1,5 +1,5 @@
 ---
-title: "Rapid Research Workgroup GLP-1 RA study: tables and figures v1 (7/30/2026)"
+title: "Rapid Research Workgroup GLP-1 RA study: tables and figures v1 (8/5/2026)"
 output:
   html_document:
     df_print: paged
@@ -145,7 +145,7 @@ var_label_list <- list(
   prediabetes_flag="History of prediabetes",
   hypertension_flag="History of hypertension",
   dyslipidemia_flag="History of dyslipidemia",
-  nafld_flag="History of NAFLD",
+  nafld_flag="History of MASLD",
   osa_flag="History of obstructive sleep apnea",
   ckd_flag="History of chronic kidney disease",
   pcos_flag="History of PCOS",
@@ -674,7 +674,7 @@ var_label_list <- list(
   prediabetes_flag="History of prediabetes",
   hypertension_flag="History of hypertension",
   dyslipidemia_flag="History of dyslipidemia",
-  nafld_flag="History of NAFLD",
+  nafld_flag="History of MASLD",
   osa_flag="History of obstructive sleep apnea",
   ckd_flag="History of chronic kidney disease",
   pcos_flag="History of PCOS",
@@ -740,7 +740,7 @@ var_label_list <- list(
   prediabetes_flag="History of prediabetes",
   hypertension_flag="History of hypertension",
   dyslipidemia_flag="History of dyslipidemia",
-  nafld_flag="History of NAFLD",
+  nafld_flag="History of MASLD",
   osa_flag="History of obstructive sleep apnea",
   ckd_flag="History of chronic kidney disease",
   pcos_flag="History of PCOS",
@@ -806,7 +806,7 @@ var_label_list <- list(
   prediabetes_flag="History of prediabetes",
   hypertension_flag="History of hypertension",
   dyslipidemia_flag="History of dyslipidemia",
-  nafld_flag="History of NAFLD",
+  nafld_flag="History of MASLD",
   osa_flag="History of obstructive sleep apnea",
   ckd_flag="History of chronic kidney disease",
   pcos_flag="History of PCOS",
@@ -872,7 +872,7 @@ var_label_list <- list(
   prediabetes_flag="History of prediabetes",
   hypertension_flag="History of hypertension",
   dyslipidemia_flag="History of dyslipidemia",
-  nafld_flag="History of NAFLD",
+  nafld_flag="History of MASLD",
   osa_flag="History of obstructive sleep apnea",
   ckd_flag="History of chronic kidney disease",
   pcos_flag="History of PCOS",
@@ -938,7 +938,7 @@ var_label_list <- list(
   prediabetes_flag="History of prediabetes",
   hypertension_flag="History of hypertension",
   dyslipidemia_flag="History of dyslipidemia",
-  nafld_flag="History of NAFLD",
+  nafld_flag="History of MASLD",
   osa_flag="History of obstructive sleep apnea",
   ckd_flag="History of chronic kidney disease",
   pcos_flag="History of PCOS",
@@ -1004,7 +1004,7 @@ var_label_list <- list(
   prediabetes_flag="History of prediabetes",
   hypertension_flag="History of hypertension",
   dyslipidemia_flag="History of dyslipidemia",
-  nafld_flag="History of NAFLD",
+  nafld_flag="History of MASLD",
   osa_flag="History of obstructive sleep apnea",
   ckd_flag="History of chronic kidney disease",
   pcos_flag="History of PCOS",
@@ -1543,7 +1543,7 @@ plot_data <- model_output %>%
 
       grepl(
         paste0(
-          "^(other_obesity_drugs|metformin|",
+          "^(other_obesity_drugs|metformin|insulin|",
           "other_glucose_lowering_agents|",
           "antihypertensives|",
           "systemic_corticosteroids)_flag"
@@ -1665,7 +1665,7 @@ plot_data <- model_output %>%
         "History of hypertension",
 
       term_raw == "nafld_flag1" ~
-        "History of NAFLD",
+        "History of MASLD",
 
       term_raw == "osa_flag1" ~
         "History of OSA",
@@ -1684,6 +1684,9 @@ plot_data <- model_output %>%
 
       term_raw == "metformin_flag1" ~
         "Metformin prescribed in year prior",
+      
+      term_raw == "insulin_flag" ~
+        "Insulin prescribed in year prior",
 
       term_raw ==
         "other_glucose_lowering_agents_flag1" ~
@@ -2154,7 +2157,7 @@ plot_data <- model_output %>%
 
       grepl(
         paste0(
-          "^(other_obesity_drugs|metformin|",
+          "^(other_obesity_drugs|metformin|insulin|",
           "other_glucose_lowering_agents|",
           "antihypertensives|",
           "systemic_corticosteroids)_flag"
@@ -2291,7 +2294,7 @@ plot_data <- model_output %>%
         "History of hypertension",
 
       term_raw == "nafld_flag1" ~
-        "History of NAFLD",
+        "History of MASLD",
 
       term_raw == "osa_flag1" ~
         "History of OSA",
@@ -2311,6 +2314,9 @@ plot_data <- model_output %>%
 
       term_raw == "metformin_flag1" ~
         "Metformin prescribed in year prior",
+      
+      term_raw == "insulin_flag" ~
+        "Insulin prescribed in year prior",
 
       term_raw ==
         "other_glucose_lowering_agents_flag1" ~
@@ -2874,7 +2880,7 @@ plot_data <- model_output %>%
 
       grepl(
         paste0(
-          "^(other_obesity_drugs|metformin|",
+          "^(other_obesity_drugs|metformin|insulin|",
           "other_glucose_lowering_agents|",
           "antihypertensives|",
           "systemic_corticosteroids)_flag"
@@ -3011,7 +3017,7 @@ plot_data <- model_output %>%
         "History of hypertension",
 
       term_raw == "nafld_flag1" ~
-        "History of NAFLD",
+        "History of MASLD",
 
       term_raw == "osa_flag1" ~
         "History of OSA",
@@ -3031,6 +3037,9 @@ plot_data <- model_output %>%
 
       term_raw == "metformin_flag1" ~
         "Metformin prescribed in year prior",
+      
+      term_raw == "insulin_flag" ~
+        "Insulin prescribed in year prior",
 
       term_raw ==
         "other_glucose_lowering_agents_flag1" ~
@@ -3595,7 +3604,7 @@ plot_data <- model_output %>%
 
       grepl(
         paste0(
-          "^(other_obesity_drugs|metformin|",
+          "^(other_obesity_drugs|metformin|insulin|",
           "other_glucose_lowering_agents|",
           "antihypertensives|",
           "systemic_corticosteroids)_flag"
@@ -3732,7 +3741,7 @@ plot_data <- model_output %>%
         "History of hypertension",
 
       term_raw == "nafld_flag1" ~
-        "History of NAFLD",
+        "History of MASLD",
 
       term_raw == "osa_flag1" ~
         "History of OSA",
@@ -3752,6 +3761,9 @@ plot_data <- model_output %>%
 
       term_raw == "metformin_flag1" ~
         "Metformin prescribed in year prior",
+      
+      term_raw == "insulin_flag" ~
+        "Insulin prescribed in year prior",
 
       term_raw ==
         "other_glucose_lowering_agents_flag1" ~
@@ -4315,7 +4327,7 @@ plot_data <- model_output %>%
 
       grepl(
         paste0(
-          "^(other_obesity_drugs|metformin|",
+          "^(other_obesity_drugs|metformin|insulin|",
           "other_glucose_lowering_agents|",
           "antihypertensives|",
           "systemic_corticosteroids)_flag"
@@ -4452,7 +4464,7 @@ plot_data <- model_output %>%
         "History of hypertension",
 
       term_raw == "nafld_flag1" ~
-        "History of NAFLD",
+        "History of MASLD",
 
       term_raw == "osa_flag1" ~
         "History of OSA",
@@ -4472,6 +4484,9 @@ plot_data <- model_output %>%
 
       term_raw == "metformin_flag1" ~
         "Metformin prescribed in year prior",
+      
+      term_raw == "insulin_flag" ~
+        "Insulin prescribed in year prior",
 
       term_raw ==
         "other_glucose_lowering_agents_flag1" ~
@@ -4985,7 +5000,7 @@ plot_data <- model_output %>%
 
       grepl(
         paste0(
-          "^(hypertension|ckd|",
+          "^(hypertension|prediabetes|ckd|",
           "dyslipidemia|nafld|osa|pcos|depression|",
           "anxiety|eating_disorder)_flag"
         ),
@@ -4995,7 +5010,7 @@ plot_data <- model_output %>%
 
       grepl(
         paste0(
-          "^(other_obesity_drugs|metformin|",
+          "^(other_obesity_drugs|metformin|insulin|",
           "other_glucose_lowering_agents|",
           "antihypertensives|",
           "systemic_corticosteroids)_flag"
@@ -5101,6 +5116,9 @@ plot_data <- model_output %>%
       term_raw == "anxiety_flag1" ~
         "History of anxiety",
 
+      grepl("^prediabetes_flag", term_raw) ~
+        "History of prediabetes",
+
       term_raw == "ckd_flag1" ~
         "History of CKD",
 
@@ -5117,7 +5135,7 @@ plot_data <- model_output %>%
         "History of hypertension",
 
       term_raw == "nafld_flag1" ~
-        "History of NAFLD",
+        "History of MASLD",
 
       term_raw == "osa_flag1" ~
         "History of OSA",
@@ -5132,6 +5150,9 @@ plot_data <- model_output %>%
 
       term_raw == "metformin_flag1" ~
         "Metformin prescribed in year prior",
+      
+      term_raw == "insulin_flag" ~
+        "Insulin prescribed in year prior",
 
       term_raw ==
         "other_glucose_lowering_agents_flag1" ~
@@ -5562,7 +5583,7 @@ plot_data <- model_output %>%
 
       grepl(
         paste0(
-          "^(other_obesity_drugs|metformin|",
+          "^(other_obesity_drugs|metformin|insulin|",
           "other_glucose_lowering_agents|",
           "antihypertensives|",
           "systemic_corticosteroids)_flag"
@@ -5684,7 +5705,7 @@ plot_data <- model_output %>%
         "History of hypertension",
 
       term_raw == "nafld_flag1" ~
-        "History of NAFLD",
+        "History of MASLD",
 
       term_raw == "osa_flag1" ~
         "History of OSA",
@@ -5703,6 +5724,9 @@ plot_data <- model_output %>%
 
       term_raw == "metformin_flag1" ~
         "Metformin prescribed in year prior",
+      
+      term_raw == "insulin_flag" ~
+        "Insulin prescribed in year prior",
 
       term_raw ==
         "other_glucose_lowering_agents_flag1" ~
@@ -6135,7 +6159,7 @@ plot_data <- model_output %>%
 
       grepl(
         paste0(
-          "^(other_obesity_drugs|metformin|",
+          "^(other_obesity_drugs|metformin|insulin|",
           "other_glucose_lowering_agents|",
           "antihypertensives|",
           "systemic_corticosteroids)_flag"
@@ -6257,7 +6281,7 @@ plot_data <- model_output %>%
         "History of hypertension",
 
       term_raw == "nafld_flag1" ~
-        "History of NAFLD",
+        "History of MASLD",
 
       term_raw == "osa_flag1" ~
         "History of OSA",
@@ -6276,6 +6300,9 @@ plot_data <- model_output %>%
 
       term_raw == "metformin_flag1" ~
         "Metformin prescribed in year prior",
+      
+      term_raw == "insulin_flag" ~
+        "Insulin prescribed in year prior",
 
       term_raw ==
         "other_glucose_lowering_agents_flag1" ~
@@ -6706,7 +6733,7 @@ plot_data <- model_output %>%
 
       grepl(
         paste0(
-          "^(other_obesity_drugs|metformin|",
+          "^(other_obesity_drugs|metformin|insulin|",
           "other_glucose_lowering_agents|",
           "antihypertensives|",
           "systemic_corticosteroids)_flag"
@@ -6828,7 +6855,7 @@ plot_data <- model_output %>%
         "History of hypertension",
 
       term_raw == "nafld_flag1" ~
-        "History of NAFLD",
+        "History of MASLD",
 
       term_raw == "osa_flag1" ~
         "History of OSA",
@@ -6847,6 +6874,9 @@ plot_data <- model_output %>%
 
       term_raw == "metformin_flag1" ~
         "Metformin prescribed in year prior",
+      
+      term_raw == "insulin_flag" ~
+        "Insulin prescribed in year prior",
 
       term_raw ==
         "other_glucose_lowering_agents_flag1" ~
@@ -7276,7 +7306,7 @@ plot_data <- model_output %>%
 
       grepl(
         paste0(
-          "^(other_obesity_drugs|metformin|",
+          "^(other_obesity_drugs|metformin|insulin|",
           "other_glucose_lowering_agents|",
           "antihypertensives|",
           "systemic_corticosteroids)_flag"
@@ -7398,7 +7428,7 @@ plot_data <- model_output %>%
         "History of hypertension",
 
       term_raw == "nafld_flag1" ~
-        "History of NAFLD",
+        "History of MASLD",
 
       term_raw == "osa_flag1" ~
         "History of OSA",
@@ -7417,6 +7447,9 @@ plot_data <- model_output %>%
 
       term_raw == "metformin_flag1" ~
         "Metformin prescribed in year prior",
+      
+      term_raw == "insulin_flag" ~
+        "Insulin prescribed in year prior",
 
       term_raw ==
         "other_glucose_lowering_agents_flag1" ~

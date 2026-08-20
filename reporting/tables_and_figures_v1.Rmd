@@ -1,5 +1,5 @@
 ---
-title: "Rapid Research Workgroup GLP-1 RA study: tables and figures v1 (8/5/2026)"
+title: "Rapid Research Workgroup GLP-1 RA study: tables and figures v2 (8/20/2026)"
 output:
   html_document:
     df_print: paged
@@ -99,6 +99,20 @@ mask_site<-function(site){
   )
 }
 
+
+flip_estimate_ci <- function(data, est, low, high) {
+
+  est_vals <- data[[est]]
+  low_vals <- data[[low]]
+  high_vals <- data[[high]]
+
+  data[[est]]  <- -est_vals
+  data[[low]]  <- pmin(-low_vals, -high_vals)
+  data[[high]] <- pmax(-low_vals, -high_vals)
+
+  data
+}
+
 ```
 
 # Main tables and figures
@@ -170,7 +184,7 @@ print(tableone_input, nonnormal = c("index_year", 'baseline_bmi', 'baseline_bmi_
   prettify_kable()
 ```
 
-## Figure 1: Percent change in BMI from baseline
+## Figure 1: Percent reduction in BMI from baseline
 
 ```{r echo=FALSE, warning=FALSE, message=FALSE, fig.width=14, fig.height=6}
 
@@ -202,7 +216,9 @@ library(grid)
 
 plot_data <- results_tbl("analysis_summary_table") %>%
   collect() %>%
-
+flip_estimate_ci("estimate", "conf.low", "conf.high") %>%
+flip_estimate_ci("mean_cohort_0", "ci_low_cohort_0", "ci_high_cohort_0") %>%
+flip_estimate_ci("mean_cohort_1", "ci_low_cohort_1", "ci_high_cohort_1") %>% 
   # Filter before formatting the displayed values
   filter(matching_results == "Successfully balanced") %>%
 
@@ -264,10 +280,10 @@ colnames(label_matrix) <- NULL
 header_matrix <- matrix(
   c(
     "\nCohort and outcome",
-    "\nAdjusted untreated-minus-\ntreated difference in \nBMI change (%) \n(95% CI)",
+    "\nAdjusted untreated-minus-\ntreated difference in \nBMI reduction (%) \n(95% CI)",
     "\nN treated",
-    "\nAdjusted mean BMI \nchange, untreated (%)\n(95% CI)",
-    "\nAdjusted mean BMI \nchange, \ntreated (%)\n(95% CI)"
+    "\nAdjusted mean BMI \nreduction, untreated (%)\n(95% CI)",
+    "\nAdjusted mean BMI \nreduction, \ntreated (%)\n(95% CI)"
   ),
   nrow = 1
 )
@@ -354,7 +370,7 @@ forest_figure <- forestplot(
   colgap = unit(5, "mm"),
   lineheight = unit(8, "mm"),
 
-  xlab = "Treatment effect (%)"
+  xlab = "Difference in BMI reduction (%)"
 ) %>%
   fp_decorate_graph(
     grid = structure(
@@ -1033,6 +1049,9 @@ print(tableone_input, nonnormal = c("index_year", 'baseline_bmi', 'baseline_bmi_
 
 ```{r echo=FALSE, warning=FALSE, message=FALSE}
 results_tbl("summary_table_treatment_sens") %>% collect %>%
+  flip_estimate_ci("estimate", "conf.low", "conf.high") %>%
+flip_estimate_ci("mean_cohort_0", "ci_low_cohort_0", "ci_high_cohort_0") %>%
+flip_estimate_ci("mean_cohort_1", "ci_low_cohort_1", "ci_high_cohort_1") %>% 
   mutate(
     treatment_effect_text = if_else(
       is.na(estimate),
@@ -1052,9 +1071,9 @@ results_tbl("summary_table_treatment_sens") %>% collect %>%
       cest(mean_cohort_1, ci_low_cohort_1, ci_high_cohort_1)
     )) %>%
   select(cohort, treatment_effect_text, adjusted_mean_untreated_text, adjusted_mean_treated_text) %>% 
-  rename("Model and cohort"=cohort, "Untreated minus treated difference in BMI change (%) (95% CI)"=treatment_effect_text,
-         "Mean BMI change, untreated (%) (95% CI)"=adjusted_mean_untreated_text,
-         "Mean BMI change, treated (%) (95% CI)"=adjusted_mean_treated_text
+  rename("Model and cohort"=cohort, "Untreated minus treated difference in BMI reduction (%) (95% CI)"=treatment_effect_text,
+         "Mean BMI reduction, untreated (%) (95% CI)"=adjusted_mean_untreated_text,
+         "Mean BMI reduction, treated (%) (95% CI)"=adjusted_mean_treated_text
          ) %>%
   prettify_kable()
 
@@ -1438,6 +1457,9 @@ model_output <- results_tbl(
   "analysis_summary_table_expanded"
 ) %>%
   collect() %>%
+  flip_estimate_ci("estimate", "conf.low", "conf.high") %>%
+#flip_estimate_ci("mean_cohort_0", "ci_low_cohort_0", "ci_high_cohort_0") %>%
+#flip_estimate_ci("mean_cohort_1", "ci_low_cohort_1", "ci_high_cohort_1") %>% 
   filter(model == 1)
 
 
@@ -1954,7 +1976,7 @@ forest_coefficients <- forestplot(
   ),
 
   xlab = paste0(
-    "Adjusted difference in BMI change ",
+    "Adjusted difference in BMI reduction ",
     "(percentage points)"
   )
 ) %>%
@@ -4905,6 +4927,7 @@ model_output <- results_tbl(
   "analysis_summary_table_expanded"
 ) %>%
   collect() %>%
+    flip_estimate_ci("estimate", "conf.low", "conf.high") %>%
   filter(model == 2)
 
 
@@ -5420,7 +5443,7 @@ forest_coefficients <- forestplot(
   ),
 
   xlab = paste0(
-    "Adjusted difference in BMI change ",
+    "Adjusted difference in BMI reduction ",
     "(percentage points)"
   )
 ) %>%
@@ -5478,6 +5501,7 @@ model_output <- results_tbl(
   "analysis_summary_table_expanded"
 ) %>%
   collect() %>%
+    flip_estimate_ci("estimate", "conf.low", "conf.high") %>%
   filter(model == 3)
 
 
@@ -5994,7 +6018,7 @@ forest_coefficients <- forestplot(
   ),
 
   xlab = paste0(
-    "Adjusted difference in BMI change ",
+    "Adjusted difference in BMI reduction ",
     "(percentage points)"
   )
 ) %>%
@@ -6054,6 +6078,7 @@ model_output <- results_tbl(
   "analysis_summary_table_expanded"
 ) %>%
   collect() %>%
+    flip_estimate_ci("estimate", "conf.low", "conf.high") %>%
   filter(model == 4)
 
 
@@ -6570,7 +6595,7 @@ forest_coefficients <- forestplot(
   ),
 
   xlab = paste0(
-    "Adjusted difference in BMI change ",
+    "Adjusted difference in BMI reduction ",
     "(percentage points)"
   )
 ) %>%
@@ -6628,6 +6653,7 @@ model_output <- results_tbl(
   "analysis_summary_table_expanded"
 ) %>%
   collect() %>%
+    flip_estimate_ci("estimate", "conf.low", "conf.high") %>%
   filter(model == 5)
 
 
@@ -7144,7 +7170,7 @@ forest_coefficients <- forestplot(
   ),
 
   xlab = paste0(
-    "Adjusted difference in BMI change ",
+    "Adjusted difference in BMI reduction ",
     "(percentage points)"
   )
 ) %>%
@@ -7201,6 +7227,7 @@ model_output <- results_tbl(
   "analysis_summary_table_expanded"
 ) %>%
   collect() %>%
+    flip_estimate_ci("estimate", "conf.low", "conf.high") %>%
   filter(model == 6)
 
 
@@ -7717,7 +7744,7 @@ forest_coefficients <- forestplot(
   ),
 
   xlab = paste0(
-    "Adjusted difference in BMI change ",
+    "Adjusted difference in BMI reduction ",
     "(percentage points)"
   )
 ) %>%
@@ -7830,4 +7857,68 @@ num3<-results_tbl('cohort_matched_68', results_tag=FALSE) %>% filter(cohort=='1'
 ```
 
 We found `r num` out of `r denom` treated patients (`r round(100*num/denom, 1)`%) with exactly one prescription in the primary analysis cohort, `r num2` (`r round(100*num2/denom, 1)`%) with exactly two prescriptions, and `r num3` (`r round(100*num3/denom, 1)`%) with 3 or more (in the first six months).
+
+
+## Proportion with at least N prescriptions
+
+```{r echo=FALSE, warning=FALSE, message=FALSE}
+
+library(dplyr)
+library(ggplot2)
+library(purrr)
+library(scales)
+
+rx_counts <- results_tbl("cohort_68", results_tag = FALSE) %>%
+  filter(cohort == "treated") %>%
+  inner_join(
+    results_tbl("glp_1_rx") %>%
+      distinct(person_id, drug_exposure_start_date),
+    by = "person_id"
+  ) %>%
+  filter(
+    date_diff(
+      "day",
+      cohort_entry_date,
+      drug_exposure_start_date
+    ) >= 0,
+    date_diff(
+      "day",
+      cohort_entry_date,
+      drug_exposure_start_date
+    ) < 180
+  ) %>%
+  group_by(person_id) %>%
+  summarize(
+    n_prescriptions = n(),
+    .groups = "drop"
+  ) %>%
+  collect()
+
+plot_data <- tibble(n = 1:10) %>%
+  mutate(
+    proportion = map_dbl(
+      n,
+      ~ mean(rx_counts$n_prescriptions >= .x)
+    )
+  )
+
+ggplot(plot_data, aes(x = n, y = proportion)) +
+  geom_step(direction = "hv", linewidth = 1) +
+  geom_point(size = 2) +
+  scale_x_continuous(
+    breaks = 1:10,
+    labels = paste0(1:10, "+")
+  ) +
+  scale_y_continuous(
+    labels = label_percent(accuracy = 1),
+    limits = c(0, 1)
+  ) +
+  labs(
+    title = "Patients with at least N GLP-1 prescriptions",
+    subtitle = "Prescriptions within 180 days of cohort entry",
+    x = "Number of prescriptions",
+    y = "Proportion of patients"
+  ) +
+  theme_minimal()
+```
 

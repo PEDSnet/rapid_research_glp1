@@ -1,3 +1,6 @@
+require(marginaleffects)
+require(MatchIt)
+require(broom)
 ### GLOBAL SETTINGS ###
 STUDY_START_DATE=as.Date("2022-12-01")
 AGE_MIN=12
@@ -133,14 +136,29 @@ bmi_perc_val_tbl<-cdm_tbl('measurement_anthro') %>%
   inner_join(cdm_tbl("measurement_anthro") %>% filter(measurement_concept_id==3038553L) %>% select(bmi_measurement_id=measurement_id, bmi=value_as_number), by='bmi_measurement_id') 
 #mutate(bmi_date=case_when(is.na(bmi_date)~bmi_alt_date, TRUE~bmi_date)) %>% 
 #select(-bmi_alt_date)
+#bmi_val_no_perc_tbl<-cdm_tbl("measurement_anthro") %>% filter(measurement_concept_id==3038553L) %>% 
+#  anti_join(bmi_perc_val_tbl, by=c('measurement_id'='bmi_measurement_id')) %>%
+#  select(person_id, bmi_date=measurement_date, bmi=value_as_number, bmi_measurement_id=measurement_id) %>%
+#  mutate(bmi_z_measurement_id=NA, bmi_z=NA, bmi_percentile=NA)
+
+bmi_perc_val_tbl %>% select(all_of(bmi_cols)) %>% output_tbl('bmi_perc_val_rev')
 bmi_val_no_perc_tbl<-cdm_tbl("measurement_anthro") %>% filter(measurement_concept_id==3038553L) %>% 
   anti_join(bmi_perc_val_tbl, by=c('measurement_id'='bmi_measurement_id')) %>%
   select(person_id, bmi_date=measurement_date, bmi=value_as_number, bmi_measurement_id=measurement_id) %>%
-  mutate(bmi_z_measurement_id=NA, bmi_z=NA, bmi_percentile=NA)
+  mutate(bmi_z_measurement_id=sql("CAST(NULL AS BIGINT)"),
+         bmi_z=sql("CAST(NULL AS DOUBLE)"),
+         bmi_percentile=sql("CAST(NULL AS DOUBLE)")) %>%
+  select(all_of(bmi_cols))
+bmi_val_no_perc_tbl %>% output_tbl('bmi_val_no_perc_rev')
+bmi_tbl<-results_tbl('bmi_perc_val_rev') %>% dplyr::union_all(results_tbl('bmi_val_no_perc_rev'))
 
 
-bmi_tbl<-bmi_perc_val_tbl %>%
-  dplyr::union_all(bmi_val_no_perc_tbl) 
+#bmi_tbl<-bmi_perc_val_tbl %>%
+#  dplyr::union_all(bmi_val_no_perc_tbl) 
+
+
+
+
 
 ####### BMI check ########
 #bmi_values<-cdm_tbl("measurement_anthro") %>% 
@@ -925,6 +943,52 @@ png('./results/matching_final_mult.png', height=1200, width=1800, units='px')
 plot(s.out_final_mult)
 dev.off()
 
+
+################################# persistence subgroups (exploratory; E1) ####
+## treated: >=3 (or >=6) distinct prescription dates in the first year, i.e.,
+## >=2 (or >=5) after the index date on days 1-364; comparators: all untreated.
+## All counted prescriptions precede the outcome window (earliest day 392).
+## Run once (RERUN_MATCHING_PERSIST=TRUE), then set to FALSE; tables are frozen.
+RERUN_MATCHING_PERSIST=FALSE
+persist_specs<-list(
+  list(tag='rx3_1y', min_after=2L, max_day=364L, label='3+ prescriptions in first year'),
+  list(tag='rx6_1y', min_after=5L, max_day=364L, label='6+ prescriptions in first year')
+)
+if (RERUN_MATCHING_PERSIST) {
+  for (sp in persist_specs) {
+    get_persistent_ids(min_after=sp$min_after, max_day=sp$max_day) %>%
+      output_tbl(paste0('treated_', sp$tag, '_ids'))
+    (results_tbl('cohort_drug_history_68', results_tag=FALSE) %>%
+        inner_join(results_tbl(paste0('treated_', sp$tag, '_ids')), by='person_id')) %>%
+      dplyr::union(results_tbl('cohort_drug_history_68', results_tag=FALSE) %>% filter(cohort=='untreated')) %>%
+      output_tbl(paste0('cohort_drug_history_', sp$tag))
+    cohort_pre_match_p<-results_tbl(paste0('cohort_drug_history_', sp$tag)) %>% collect %>%
+      prep_pre_match() %>%
+      arrange(person_id)
+    set.seed(20261214)
+    m.out_p<-matchit(data=cohort_pre_match_p, formula=match_formula_final, method="nearest", exact='t2d_flag', verbose=TRUE, ratio=1)
+    s.out_p<-summary(m.out_p)
+    cohort_matched_p<-cohort_pre_match_p
+    cohort_matched_p$weights=m.out_p$weights
+    cohort_matched_p<-cohort_matched_p %>% filter(weights>0)
+    cohort_matched_p %>% mutate(batch=row_number()%%10) %>% output_tbl(paste0('cohort_matched_', sp$tag), chunk.fields='batch')
+    png(paste0('./results/matching_final_', sp$tag, '.png'), height=1200, width=1800, units='px')
+    plot(s.out_p)
+    dev.off()
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
 ################################# dispensations ########################
 ## just subset from full 68 week cohort
 dispense_type_ids<-c(581373L, 38000175L, 38000180L)
@@ -1367,15 +1431,337 @@ analysis_summary_table_logistic <- logistic_treatment %>%
 
 
 
+
+## E-values for the primary estimates (R2.5)
+require(EValue)
+# primary continuous outcome: convert to standardized mean difference using the SD of the
+# outcome in the matched cohort (total SD, the more conservative choice vs residual SD)
+primary_tidy<-broom::tidy(lm_68) %>% filter(term=='cohort1')
+sd_bmi_diff<-sd(model.frame(lm_68)$bmi_diff)
+ev_primary<-evalues.OLS(est=primary_tidy$estimate, se=primary_tidy$std.error, sd=sd_bmi_diff)
+# >=5% BMI reduction: risk ratio from g-computation (95% CI); common outcome, so use RR, not OR
+rr5<-logistic_treatment %>% filter(outcome=='5%')
+ev_rr5<-evalues.RR(est=rr5$risk_ratio, lo=rr5$rr_lcl, hi=rr5$rr_ucl)
+evalue_rows<-function(ev, label){
+  tibble(outcome=label,
+         rr_point=ev['RR', 'point'], rr_lower=ev['RR', 'lower'], rr_upper=ev['RR', 'upper'],
+         evalue_point=ev['E-values', 'point'],
+         # E-value for the CI limit closest to the null (the other limit is NA)
+         evalue_ci=coalesce(ev['E-values', 'lower'], ev['E-values', 'upper']))
+}
+bind_rows(
+  evalue_rows(ev_primary, 'Primary: % BMI change at 68 weeks (approximate RR from standardized difference)'),
+  evalue_rows(ev_rr5, '>=5% BMI reduction at 68 weeks (risk ratio)')
+) %>%
+  mutate(sd_bmi_diff=sd_bmi_diff) %>%
+  output_tbl('analysis_evalues')
+
+
+
+
+
 ## investigate specialty visits in year following, primary cohort only
 cohort_post_util<-get_specialty_util_post(results_tbl('cohort_matched_68'))
 cohort_post_util %>% output_tbl("cohort_matched_68_post_util")
 
 
+## prescribing patterns, primary cohort, treated only (E1/R2.1)
+## outcome period = index date through 68 weeks (476 days)
+RX_WINDOW_DAYS=476L
+treated_68<-results_tbl('cohort_matched_68') %>% filter(cohort=="1") %>%
+  select(person_id, cohort_entry_date, drug_type, t2d_flag)
+rx_dates_68<-treated_68 %>%
+  inner_join(results_tbl('glp_1_rx') %>% distinct(person_id, drug_exposure_start_date), by='person_id') %>%
+  filter(drug_exposure_start_date>=cohort_entry_date,
+         date_diff('day', cohort_entry_date, drug_exposure_start_date)<=RX_WINDOW_DAYS) %>%
+  distinct(person_id, drug_type, drug_exposure_start_date)
+rx_dates_68 %>%
+  group_by(person_id, drug_type) %>%
+  summarize(n_rx_dates=n(),
+            first_rx_date=min(drug_exposure_start_date),
+            last_rx_date=max(drug_exposure_start_date), .groups='drop') %>%
+  mutate(days_first_to_last=date_diff('day', first_rx_date, last_rx_date)) %>%
+  output_tbl('rx_patterns_68')
+## concepts recorded at the index prescription (for 'Other analyses'), by T2D status
+treated_68 %>%
+  inner_join(results_tbl('glp_1_rx') %>% select(person_id, drug_exposure_start_date, drug_concept_id),
+             by=c('person_id', 'cohort_entry_date'='drug_exposure_start_date')) %>%
+  distinct(person_id, drug_type, t2d_flag, drug_concept_id) %>%
+  inner_join(vocabulary_tbl('concept') %>% select(concept_id, concept_name, concept_code, vocabulary_id, concept_class_id),
+             by=c('drug_concept_id'='concept_id')) %>%
+  group_by(drug_type, t2d_flag, drug_concept_id, concept_name, concept_code, vocabulary_id, concept_class_id) %>%
+  summarize(n_persons=n_distinct(person_id), .groups='drop') %>%
+  output_tbl('index_rx_concepts_68')
+
+## specialty of provider at index (R1.2), primary matched cohort
+## source priority: (1) index_provider_id (prescriber for treated; visit provider for untreated)
+##                  (2) provider on the index visit
+##                  (3) provider on the visit of the baseline BMI measurement
+## a source with a missing/uninformative specialty falls through to the next one
+NO_INFO_SPECIALTY<-c(0L, 44814650L, 44814653L)  # no matching concept / No information / Unknown
+prov_spec<-cdm_tbl('provider') %>% select(provider_id, specialty_concept_id, specialty_concept_name)
+index_vis_prov<-cdm_tbl('visit_occurrence') %>%
+  select(index_visit_occurrence_id=visit_occurrence_id, index_visit_provider_id=provider_id)
+bmi_vis_prov<-cdm_tbl('measurement_anthro') %>%
+  select(baseline_bmi_measurement_id=measurement_id, bmi_visit_occurrence_id=visit_occurrence_id) %>%
+  inner_join(cdm_tbl('visit_occurrence') %>% select(bmi_visit_occurrence_id=visit_occurrence_id, bmi_visit_provider_id=provider_id),
+             by='bmi_visit_occurrence_id') %>%
+  select(baseline_bmi_measurement_id, bmi_visit_provider_id)
+results_tbl('cohort_matched_68') %>%
+  select(person_id, cohort, drug_type, index_provider_id, index_visit_occurrence_id, baseline_bmi_measurement_id) %>%
+  left_join(index_vis_prov, by='index_visit_occurrence_id') %>%
+  left_join(bmi_vis_prov, by='baseline_bmi_measurement_id') %>%
+  left_join(prov_spec %>% rename(index_provider_id=provider_id, spec_id_1=specialty_concept_id, spec_name_1=specialty_concept_name),
+            by='index_provider_id') %>%
+  left_join(prov_spec %>% rename(index_visit_provider_id=provider_id, spec_id_2=specialty_concept_id, spec_name_2=specialty_concept_name),
+            by='index_visit_provider_id') %>%
+  left_join(prov_spec %>% rename(bmi_visit_provider_id=provider_id, spec_id_3=specialty_concept_id, spec_name_3=specialty_concept_name),
+            by='bmi_visit_provider_id') %>%
+  mutate(ok_1=!is.na(spec_id_1) & !(spec_id_1 %in% !!NO_INFO_SPECIALTY),
+         ok_2=!is.na(spec_id_2) & !(spec_id_2 %in% !!NO_INFO_SPECIALTY),
+         ok_3=!is.na(spec_id_3) & !(spec_id_3 %in% !!NO_INFO_SPECIALTY)) %>%
+  mutate(specialty_source=case_when(ok_1~'Index provider',
+                                    ok_2~'Index visit provider',
+                                    ok_3~'Baseline BMI visit provider',
+                                    TRUE~'None available'),
+         specialty_concept_id=case_when(ok_1~spec_id_1, ok_2~spec_id_2, ok_3~spec_id_3),
+         specialty_concept_name=case_when(ok_1~spec_name_1, ok_2~spec_name_2, ok_3~spec_name_3,
+                                          TRUE~'No specialty available')) %>%
+  select(person_id, cohort, drug_type, specialty_source, specialty_concept_id, specialty_concept_name) %>%
+  output_tbl('index_specialty_68')
+
+
+
+
+
+## provider specialty group at index (R1.2; coauthor categories)
+## crosswalk is keyed on specialty_concept_name ('No specialty available' has no
+## concept ID); concept IDs are attached from the data and saved with the crosswalk
+spec_grp_levels<-c('General Pediatrics / Adolescent Medicine', 'Endocrinology',
+                   'Other relevant specialties', 'Other specialties', 'Unknown / Unclassifiable')
+spec_xwalk_names<-read.csv('./specs/specialty_index_crosswalk.csv', stringsAsFactors=FALSE) %>%
+  mutate(specialty_concept_name=trimws(specialty_concept_name))
+stopifnot(all(spec_xwalk_names$specialty_group %in% spec_grp_levels),
+          !any(duplicated(spec_xwalk_names$specialty_concept_name)))
+spec_obs<-results_tbl('index_specialty_68') %>%
+  distinct(specialty_concept_id, specialty_concept_name) %>% collect %>%
+  mutate(specialty_concept_name=trimws(specialty_concept_name))
+spec_unmapped<-spec_obs %>% anti_join(spec_xwalk_names, by='specialty_concept_name')
+if (nrow(spec_unmapped)>0) {
+  print(spec_unmapped)
+  stop('Specialties in index_specialty_68 not in the crosswalk: add them to ./specs/specialty_index_crosswalk.csv')
+}
+# listed in the crosswalk but not observed (informational; e.g., spelling differences)
+print(spec_xwalk_names %>% anti_join(spec_obs, by='specialty_concept_name'))
+spec_xwalk<-spec_obs %>% inner_join(spec_xwalk_names, by='specialty_concept_name')
+stopifnot(nrow(spec_xwalk)==nrow(spec_obs))
+spec_xwalk %>% output_tbl('specialty_index_crosswalk')
+write.csv(spec_xwalk, './specs/specialty_index_crosswalk_with_ids.csv', row.names=FALSE)
+
+
+results_tbl('index_specialty_68') %>%
+  mutate(specialty_concept_name=trimws(specialty_concept_name)) %>%
+  inner_join(results_tbl('specialty_index_crosswalk') %>% distinct(specialty_concept_name, specialty_group),
+             by='specialty_concept_name') %>%
+  output_tbl('index_specialty_group_68')
+stopifnot(results_tbl('index_specialty_group_68') %>% distinct_ct ==
+            results_tbl('index_specialty_68') %>% distinct_ct,
+          (results_tbl('index_specialty_group_68') %>% summarize(n=n()) %>% collect %>% pull(n)) ==
+            results_tbl('index_specialty_68') %>% distinct_ct)
+
+
+
+
+## diabetes characteristics, primary matched cohort (R2.2)
+HBA1C_LOOKBACK_WEEKS=52L
+results_tbl('cohort_matched_68') %>%
+  select(person_id, cohort, drug_type, cohort_entry_date, t2d_flag, prediabetes_flag,
+         metformin_flag, insulin_flag, other_glucose_lowering_agents_flag) %>%
+  get_baseline_hba1c(lookback_weeks=HBA1C_LOOKBACK_WEEKS) %>%
+  get_first_t2d_dx_date() %>%
+  output_tbl('baseline_diabetes_68')
+
 
 
 
 ### sensitivity analyses
+
+######################################################################################
+############################ Revision: new cohorts (C1, C2) ##########################
+######################################################################################
+
+## C1.1 eligible cohort regardless of 68-week outcome BMI availability (R2.4)
+## T15 and U15 are the eligible treated/untreated cohorts; observed_68 = has outcome BMI
+observed_68_ids<-results_tbl('treated_final_68') %>% distinct(person_id) %>%
+  dplyr::union(results_tbl('untreated_final_68') %>% distinct(person_id)) %>%
+  mutate(observed_68=1L)
+treated_elig<-results_tbl('treated_w_no_syndromic_obesity') %>%
+  rename(baseline_bmi_z_measurement_id=bmi_z_measurement_id, baseline_bmi_date=bmi_date, baseline_bmi_z=bmi_z,
+         baseline_bmi_measurement_id=bmi_measurement_id, baseline_bmi_percentile=bmi_percentile, baseline_bmi=bmi,
+         baseline_p95=p95, baseline_p85=p85) %>%
+  mutate(cohort='treated')
+untreated_elig<-results_tbl('untreated_w_no_syndromic_obesity') %>%
+  mutate(cohort='untreated')
+treated_elig %>%
+  dplyr::union_all(untreated_elig) %>%
+  left_join(observed_68_ids, by='person_id') %>%
+  mutate(observed_68=coalesce(observed_68, 0L)) %>%
+  output_tbl('cohort_elig')
+
+## C1.2 ACG input for the eligible cohort (same definition as cohort_acg_input_68)
+results_tbl('cohort_elig') %>%
+  mutate(index_start_date=date_add('day', -365L, cohort_entry_date),
+         index_end_date=cohort_entry_date) %>%
+  select(person_id, index_start_date, index_end_date) %>%
+  output_tbl('cohort_acg_input_elig')
+
+
+
+VALIDATE_BUILD_COMPARATOR=FALSE
+if (VALIDATE_BUILD_COMPARATOR) {
+  val_start<-valid_date_and_sex %>% select(person_id, birth_date, site) %>%
+    anti_join(results_tbl('glp_1_rx'), by='person_id')
+  val<-build_comparator(start_tbl=val_start, prefix='val_untreated', bmi_tbl=bmi_tbl, max_step=6L)
+  orig<-results_tbl('unmatched_cohort_attrition') %>% collect %>%
+    mutate(step=stringr::str_extract(cohort, "(?<=\\().*?(?=\\))")) %>%
+    filter(step %in% paste0('U', 1:6)) %>%
+    select(step, persons_original=persons)
+  print(val$counts %>% left_join(orig, by='step') %>%
+          mutate(match=as.numeric(persons)==as.numeric(persons_original)))
+}
+
+
+## C2.1 later-treated pool (R2.3): persons with a sema/lira/tirz Rx whose first Rx date
+## bounds their candidate comparator visits (visits strictly before first Rx only)
+results_tbl('glp_1_rx') %>%
+  group_by(person_id) %>%
+  summarize(first_rx_date=min(drug_exposure_start_date), .groups='drop') %>%
+  output_tbl('later_treated_first_rx')
+lt_start<-valid_date_and_sex %>% select(person_id, birth_date, site) %>%
+  inner_join(results_tbl('later_treated_first_rx') %>% select(person_id, max_visit_date=first_rx_date),
+             by='person_id')
+
+## C2.2 apply U2-U15 to the later-treated pool
+lt<-build_comparator(start_tbl=lt_start, prefix='later_treated', bmi_tbl=bmi_tbl,
+                     restrict_to_max_visit_date=TRUE)
+lt$counts %>% output_tbl('later_treated_attrition')
+
+## C2.3 ACG input for the later-treated comparator cohort
+## kept separate from cohort_acg_input_elig: the same person can be in both with
+## different index dates (control visit before first Rx vs first Rx)
+results_tbl(lt$final_tbl_name) %>%
+  mutate(index_start_date=date_add('day', -365L, cohort_entry_date),
+         index_end_date=cohort_entry_date) %>%
+  select(person_id, index_start_date, index_end_date) %>%
+  output_tbl('cohort_acg_input_later_treated')
+
+## C1.3 covariates for the eligible cohort (R2.4)
+acgs_elig<-results_tbl('acg_output_cohort_acg_input_elig', results_tag=FALSE) %>%
+  mutate(patient_id = as.integer(sql("split_part(patient_id, '_', 1)")))
+get_all_variables(cohort_start=results_tbl('cohort_elig', results_tag=FALSE),
+                  tag='_elig',
+                  acgs_all=acgs_elig)
+# -> cohort_drug_history_elig (keeps cohort and observed_68)
+
+## C2.4 covariates for the later-treated comparator cohort (R2.3)
+acgs_later_treated<-results_tbl('acg_output_cohort_acg_input_later_treated', results_tag=FALSE) %>%
+  mutate(patient_id = as.integer(sql("split_part(patient_id, '_', 1)")))
+get_all_variables(cohort_start=results_tbl('later_treated_w_no_syndromic_obesity', results_tag=FALSE) %>%
+                    mutate(cohort='later_treated'),
+                  tag='_later_treated',
+                  acgs_all=acgs_later_treated)
+# -> cohort_drug_history_later_treated
+
+WINDOW_END_DAYS=560L   # 68 weeks + 12-week window
+site_data_end<-cdm_tbl('visit_occurrence') %>%
+  filter(visit_concept_id %in% c(9201L, 9202L, 9203L, 581399L)) %>%
+  group_by(site) %>%
+  summarize(site_data_end=max(visit_start_date, na.rm=TRUE), .groups='drop') %>%
+  compute_new()
+results_tbl('cohort_elig') %>%
+  select(person_id, cohort, site, cohort_entry_date, observed_68) %>%
+  inner_join(site_data_end, by='site') %>%
+  mutate(window_end_date=date_add('day', WINDOW_END_DAYS, cohort_entry_date),
+         window_closed=as.integer(window_end_date<=site_data_end)) %>%
+  select(person_id, cohort, site, cohort_entry_date, window_end_date, site_data_end, observed_68, window_closed) %>%
+  output_tbl('elig_window_68')
+
+
+## C2.5 later-treated comparators: timing of first Rx, pre-Rx visits, outcome availability
+lt_final<-results_tbl('later_treated_w_no_syndromic_obesity') %>%
+  select(person_id, cohort_entry_date) %>% #, birth_date) %>%
+  inner_join(results_tbl('later_treated_first_rx'), by='person_id')
+# OP physician visits between study start and first Rx (U2-level visits, before age filter)
+lt_pre_rx_visits<-lt_final %>%
+  inner_join(cdm_tbl('visit_occurrence') %>% filter(visit_concept_id %in% c(9202L)) %>%
+               select(person_id, visit_start_date), by='person_id') %>%
+  filter(visit_start_date>STUDY_START_DATE, visit_start_date<first_rx_date) %>%
+  group_by(person_id) %>%
+  summarize(n_pre_rx_op_visit_dates=n_distinct(visit_start_date), .groups='drop')
+# 68-week outcome BMI availability (same definition as U16)
+lt_obs_68<-get_followup_bmi(cohort=results_tbl('later_treated_w_no_syndromic_obesity'),
+                            bmi_tbl=bmi_tbl %>% filter(bmi>=8, bmi<=100),
+                            endpoint_weeks=68, window_weeks=12) %>%
+  distinct(person_id) %>% mutate(observed_68=1L)
+lt_final %>%
+  mutate(days_to_first_rx=date_diff('day', cohort_entry_date, first_rx_date)) %>%
+  left_join(lt_pre_rx_visits, by='person_id') %>%
+  left_join(lt_obs_68, by='person_id') %>%
+  left_join(results_tbl('treated_w_no_syndromic_obesity') %>% distinct(person_id) %>% mutate(in_treated_t15=1L), by='person_id') %>%
+  left_join(results_tbl('cohort_matched_68') %>% filter(cohort=="1") %>% distinct(person_id) %>% mutate(in_matched_treated=1L), by='person_id') %>%
+  mutate(observed_68=coalesce(observed_68, 0L),
+         in_treated_t15=coalesce(in_treated_t15, 0L),
+         in_matched_treated=coalesce(in_matched_treated, 0L),
+         rx_within_68wk=as.integer(days_to_first_rx<=476L)) %>%
+  select(person_id, cohort_entry_date, first_rx_date, days_to_first_rx, rx_within_68wk,
+         n_pre_rx_op_visit_dates, observed_68, in_treated_t15, in_matched_treated) %>%
+  output_tbl('later_treated_desc')
+
+
+## C2.6 BMI trajectory after the sampled visit (R2.3)
+TRAJ_MIN_DAYS=91L
+TRAJ_MAX_DAYS=365L
+traj_cols<-c('person_id', 'site', 'age_years', 'sex_cat', 'cohort_entry_date',
+             'baseline_bmi', 'baseline_bmi_date', 'baseline_p95', 'first_rx_date', 'traj_group')
+results_tbl('later_treated_w_no_syndromic_obesity') %>%
+  inner_join(results_tbl('later_treated_first_rx'), by='person_id') %>%
+  mutate(traj_group='Later-treated') %>%
+  select(all_of(traj_cols)) %>%
+  output_tbl('traj_base_later_treated')
+results_tbl('untreated_w_no_syndromic_obesity') %>%
+  mutate(first_rx_date=sql("CAST(NULL AS DATE)"),
+         traj_group='Current comparator') %>%
+  select(all_of(traj_cols)) %>%
+  output_tbl('traj_base_current')
+traj_base<-results_tbl('traj_base_later_treated') %>%
+  dplyr::union_all(results_tbl('traj_base_current'))
+traj_fu<-traj_base %>%
+  select(person_id, traj_group, cohort_entry_date, first_rx_date) %>%
+  inner_join(bmi_tbl %>% filter(bmi>=8, bmi<=100) %>% select(person_id, fu_bmi_date=bmi_date, fu_bmi=bmi),
+             by='person_id') %>%
+  filter(fu_bmi_date>=date_add('day', TRAJ_MIN_DAYS, cohort_entry_date),
+         fu_bmi_date<=date_add('day', TRAJ_MAX_DAYS, cohort_entry_date)) %>%
+  # later-treated: only BMIs strictly before the first prescription
+  filter(is.na(first_rx_date) | fu_bmi_date<first_rx_date) %>%
+  group_by(person_id, traj_group) %>%
+  slice_max(fu_bmi_date, n=1, with_ties=FALSE) %>%
+  ungroup() %>%
+  select(person_id, traj_group, fu_bmi_date, fu_bmi)
+traj_base %>%
+  left_join(traj_fu, by=c('person_id', 'traj_group')) %>%
+  mutate(has_fu_bmi=as.integer(!is.na(fu_bmi)),
+         days_from_baseline_bmi=date_diff('day', baseline_bmi_date, fu_bmi_date)) %>%
+  output_tbl('bmi_trajectory_68')
+
+
+
+
+
+
+
+
+
+
 # matched but unadjusted
 cohort_68=results_tbl("cohort_matched_68") %>% collect %>% 
   mutate(prediabetes_flag=as.integer(prediabetes_flag)) %>% prepare_model_data()
@@ -1442,16 +1828,48 @@ cohort_pre_match_68<-results_tbl('cohort_drug_history_68') %>% collect %>%
   mutate(other_glucose_lowering_agents_flag=as.factor(other_glucose_lowering_agents_flag)) %>%   
   mutate(antihypertensives_flag=as.factor(antihypertensives_flag)) %>%   
   mutate(systemic_corticosteroids_flag=as.factor(systemic_corticosteroids_flag))   
-require(MatchIt)
-m.out_max<-matchit(data=cohort_pre_match_68, formula=match_formula_max, method="nearest", exact='t2d_flag', verbose=TRUE, ratio=1)
-s.out_max<-summary(m.out_max)
-cohort_matched_max<-cohort_pre_match_68
-cohort_matched_max$weights=m.out_max$weights
-cohort_matched_max<-cohort_matched_max %>% filter(weights>0)
-cohort_matched_max %>% mutate(batch=row_number()%%5) %>% output_tbl("cohort_matched_max", chunk.fields='batch')
-png('./results/matching_max.png', height=1200, width=1800, units='px')
-plot(s.out_max)
-dev.off()
+## set to TRUE only to deliberately regenerate the maximal-covariate matched cohort
+RERUN_MATCHING_MAX=FALSE
+if (RERUN_MATCHING_MAX) {
+  require(MatchIt)
+  m.out_max<-matchit(data=cohort_pre_match_68, formula=match_formula_max, method="nearest", exact='t2d_flag', verbose=TRUE, ratio=1)
+  s.out_max<-summary(m.out_max)
+  cohort_matched_max<-cohort_pre_match_68
+  cohort_matched_max$weights=m.out_max$weights
+  cohort_matched_max<-cohort_matched_max %>% filter(weights>0)
+  cohort_matched_max %>% mutate(batch=row_number()%%5) %>% output_tbl("cohort_matched_max", chunk.fields='batch')
+  png('./results/matching_max.png', height=1200, width=1800, units='px')
+  plot(s.out_max)
+  dev.off()
+}
+
+## propensity scores for overlap diagnostics (R2.5); no rematching
+## MatchIt's default distance is a logistic-regression PS fit on the full formula
+## (exact matching on t2d_flag only restricts which pairs are allowed), so refitting
+## the same glm on the same pre-match data reproduces the PS used for matching.
+ps_glm_primary<-glm(match_formula_final, data=cohort_pre_match_68, family=binomial())
+ps_glm_max<-glm(match_formula_max, data=cohort_pre_match_68, family=binomial())
+matched_ids_primary<-results_tbl('cohort_matched_68') %>% distinct(person_id) %>% collect %>% mutate(matched_primary=1L)
+matched_ids_max<-results_tbl('cohort_matched_max') %>% distinct(person_id) %>% collect %>% mutate(matched_max=1L)
+cohort_pre_match_68 %>%
+  select(person_id, cohort, t2d_flag) %>%
+  mutate(ps_primary=as.numeric(fitted(ps_glm_primary)),
+         ps_max=as.numeric(fitted(ps_glm_max))) %>%
+  left_join(matched_ids_primary, by='person_id') %>%
+  left_join(matched_ids_max, by='person_id') %>%
+  mutate(matched_primary=coalesce(matched_primary, 0L),
+         matched_max=coalesce(matched_max, 0L),
+         cohort=as.character(cohort), t2d_flag=as.character(t2d_flag)) %>%
+  mutate(batch=row_number()%%100) %>%
+  output_tbl('ps_distance_68', chunk.fields='batch')
+
+
+
+
+
+
+
+
 lm_formula_max<-as.formula('bmi_diff~cohort+entry_age+sex_cat+eth_cat+
                          site+index_year_quarter+obesity_class+unscaled_concurrent_risk_quintile+
                          ip_util+op_util+ed_util+t2d_flag+insurance_class+gi_util+nutrition_util+
@@ -1461,14 +1879,179 @@ lm_formula_max<-as.formula('bmi_diff~cohort+entry_age+sex_cat+eth_cat+
                              insulin_flag+metformin_flag+other_glucose_lowering_agents_flag+antihypertensives_flag+systemic_corticosteroids_flag')
 cohort_max=results_tbl("cohort_matched_max") %>% collect %>% 
   mutate(prediabetes_flag=as.integer(prediabetes_flag)) %>% prepare_model_data()
-lm_max<-cohort_matched_max %>% filter(weights!=0) %>% mutate(bmi_ep68wk_w12wk=as.numeric(bmi_ep68wk_w12wk), baseline_bmi=as.numeric(baseline_bmi)) %>%  mutate(bmi_diff=(bmi_ep68wk_w12wk-baseline_bmi)/baseline_bmi) %>% 
+lm_max<-cohort_max %>% filter(weights!=0) %>% mutate(bmi_ep68wk_w12wk=as.numeric(bmi_ep68wk_w12wk), baseline_bmi=as.numeric(baseline_bmi)) %>%  mutate(bmi_diff=(bmi_ep68wk_w12wk-baseline_bmi)/baseline_bmi) %>% 
   lm(formula=lm_formula_max)
 
-sensitivity_models<-list(lm_unadjusted, lm_unmatched_unadjusted, lm_max)
-model_cohort_df_sens<-data.frame(model=seq(1, 3, 1),
-                            cohort=c('Matched cohort, unadjusted', 
-                                     'Unmatched and unadjusted', 
-                                     'Matched on maximal set of covariates'))
+
+# additionally adjusted for baseline HbA1c category (incl. not measured)
+hba1c_68<-results_tbl('baseline_diabetes_68') %>% select(person_id, baseline_hba1c) %>% collect %>%
+  mutate(baseline_hba1c=as.numeric(baseline_hba1c),
+         hba1c_cat=factor(case_when(is.na(baseline_hba1c)~"Not measured",
+                                    baseline_hba1c<5.7~"<5.7%",
+                                    baseline_hba1c<6.5~"5.7-6.4%",
+                                    baseline_hba1c<8~"6.5-7.9%",
+                                    TRUE~">=8%"),
+                          levels=c("<5.7%", "5.7-6.4%", "6.5-7.9%", ">=8%", "Not measured"))) %>%
+  select(person_id, hba1c_cat)
+lm_formula_hba1c<-update(lm_formula_max, . ~ . + hba1c_cat)
+lm_hba1c<-cohort_68 %>% filter(weights!=0) %>%
+  inner_join(hba1c_68, by='person_id') %>%
+  mutate(bmi_ep68wk_w12wk=as.numeric(bmi_ep68wk_w12wk), baseline_bmi=as.numeric(baseline_bmi)) %>%
+  mutate(bmi_diff=(bmi_ep68wk_w12wk-baseline_bmi)/baseline_bmi) %>%
+  lm(formula=lm_formula_hba1c)
+
+
+# additionally adjusted for continuous baseline BMI (natural spline, 3 df), keeping obesity class
+lm_formula_bmi_cont<-update(lm_formula_max, . ~ . + splines::ns(baseline_bmi, df=3))
+cohort_68_bmi_cont<-cohort_68 %>% filter(weights!=0) %>%
+  mutate(bmi_ep68wk_w12wk=as.numeric(bmi_ep68wk_w12wk), baseline_bmi=as.numeric(baseline_bmi)) %>%
+  mutate(bmi_diff=(bmi_ep68wk_w12wk-baseline_bmi)/baseline_bmi) %>%
+  as.data.frame()
+lm_bmi_cont<-lm(formula=lm_formula_bmi_cont, data=cohort_68_bmi_cont)
+
+
+
+## treatment x T2D interaction (R2.2), primary matched cohort; exploratory, 95% CI
+lm_formula_int<-update(lm_formula_max, . ~ . + cohort:t2d_flag)
+lm_formula_int_hba1c<-update(lm_formula_hba1c, . ~ . + cohort:t2d_flag)
+cohort_68_int<-cohort_68 %>% filter(weights!=0) %>%
+  inner_join(hba1c_68, by='person_id') %>%
+  mutate(bmi_ep68wk_w12wk=as.numeric(bmi_ep68wk_w12wk), baseline_bmi=as.numeric(baseline_bmi)) %>%
+  mutate(bmi_diff=(bmi_ep68wk_w12wk-baseline_bmi)/baseline_bmi)
+lm_int<-lm(formula=lm_formula_int, data=cohort_68_int)
+lm_int_hba1c<-lm(formula=lm_formula_int_hba1c, data=cohort_68_int)
+get_interaction_results<-function(model, model_label){
+  # stratum-specific treatment effects (g-computation within T2D strata)
+  strata<-avg_comparisons(model, variables='cohort', by='t2d_flag', conf_level=0.95) %>%
+    as.data.frame() %>%
+    transmute(model=model_label,
+              row_type=paste0('Effect: ', if_else(as.character(t2d_flag)=='1', 'T2D', 'No T2D')),
+              estimate, std.error, conf.low, conf.high, p.value)
+  # difference between strata = interaction coefficient (linear model)
+  int_term<-broom::tidy(model, conf.int=TRUE, conf.level=0.95) %>%
+    filter(term=='cohort1:t2d_flag1') %>%
+    transmute(model=model_label,
+              row_type='Difference (T2D minus no T2D)',
+              estimate, std.error, conf.low, conf.high, p.value)
+  n_by_stratum<-model.frame(model) %>% count(t2d_flag, cohort) %>% nrow()
+  stopifnot(n_by_stratum==4L)
+  bind_rows(strata, int_term)
+}
+interaction_t2d<-bind_rows(
+  get_interaction_results(lm_int, 'Primary covariate set'),
+  get_interaction_results(lm_int_hba1c, 'Primary covariate set + HbA1c category')
+) %>%
+  mutate(confidence_level=0.95)
+interaction_t2d %>% output_tbl('analysis_interaction_t2d')
+
+## persistence subgroups (E1): exploratory, 95% CI; refits primary and 3+/6-month
+## cohorts at 95% so all rows are comparable (published 3+/6-month CI is Bonferroni)
+match_vars<-c('entry_age', 'sex_cat', 'eth_cat', 'site', 'index_year_quarter', 'obesity_class',
+              'unscaled_concurrent_risk_quintile', 'ip_util', 'op_util', 'ed_util', 't2d_flag')
+model_vars<-setdiff(all.vars(lm_formula_max), c('bmi_diff', 'cohort'))
+per_level_smd<-function(dat, var){
+  lv<-sort(unique(as.character(dat[[var]])))
+  purrr::map_dfr(lv, function(l){
+    x<-as.integer(as.character(dat[[var]])==l)
+    p1<-mean(x[dat$cohort=='1']); p0<-mean(x[dat$cohort=='0'])
+    tibble(variable=var, level=l, p_treated=p1, p_untreated=p0,
+           smd=ifelse(p1 %in% c(0,1), NA, (p1-p0)/sqrt(p1*(1-p1))))
+  })
+}
+get_smd<-function(dat, vars){
+  purrr::map_dfr(vars, function(v){
+    if (is.numeric(dat[[v]])) {
+      m1<-mean(dat[[v]][dat$cohort=='1'], na.rm=TRUE); m0<-mean(dat[[v]][dat$cohort=='0'], na.rm=TRUE)
+      tibble(covariate=v, smd=abs((m1-m0)/sd(dat[[v]][dat$cohort=='1'], na.rm=TRUE)))
+    } else {
+      per_level_smd(dat, v) %>% filter(!is.na(smd)) %>%
+        transmute(covariate=paste0(variable, ': ', level), smd=abs(smd))
+    }
+  })
+}
+persist_cohorts<-list(
+  list(tag='68',     label='Primary: all prescribed'),
+  list(tag='mult',   label='3+ prescriptions in first 6 months'),
+  list(tag='rx3_1y', label='3+ prescriptions in first year'),
+  list(tag='rx6_1y', label='6+ prescriptions in first year')
+)
+persist_out<-purrr::imap(persist_cohorts, function(pc, i){
+  dat<-results_tbl(paste0('cohort_matched_', pc$tag)) %>% collect %>%
+    mutate(prediabetes_flag=as.integer(prediabetes_flag)) %>% prepare_model_data() %>%
+    filter(weights!=0) %>%
+    mutate(bmi_ep68wk_w12wk=as.numeric(bmi_ep68wk_w12wk), baseline_bmi=as.numeric(baseline_bmi)) %>%
+    mutate(bmi_diff=(bmi_ep68wk_w12wk-baseline_bmi)/baseline_bmi) %>%
+    as.data.frame()
+  m<-lm(formula=lm_formula_max, data=dat)
+  cmp<-avg_comparisons(m, variables='cohort', conf_level=0.95)
+  pred<-avg_predictions(m, variables='cohort', conf_level=0.95)
+  smd_match<-get_smd(dat, match_vars)
+  smd_all<-get_smd(dat, model_vars)
+  list(
+    row=tibble(model=i, cohort_tag=pc$tag, cohort=pc$label,
+               n_treated=sum(dat$cohort=='1'), n_untreated=sum(dat$cohort=='0'),
+               estimate=cmp$estimate, std.error=cmp$std.error, conf.low=cmp$conf.low,
+               conf.high=cmp$conf.high, p.value=cmp$p.value, confidence_level=0.95,
+               mean_cohort_0=pred$estimate[pred$cohort==0], mean_cohort_1=pred$estimate[pred$cohort==1],
+               max_smd_matching=max(smd_match$smd, na.rm=TRUE),
+               imbalanced_matching=paste(smd_match$covariate[smd_match$smd>0.1], collapse='; '),
+               n_imbalanced_all=sum(smd_all$smd>0.1, na.rm=TRUE),
+               n_covariates_all=nrow(smd_all)),
+    smd=bind_rows(smd_match %>% mutate(set='matching'), smd_all %>% mutate(set='outcome model')) %>%
+      mutate(cohort_tag=pc$tag)
+  )
+})
+purrr::map_dfr(persist_out, 'row') %>% output_tbl('analysis_persistence')
+purrr::map_dfr(persist_out, 'smd') %>% output_tbl('analysis_persistence_smd')
+
+
+## treatment x provider specialty group at index (R1.2); exploratory, 95% CI
+## reference group: General Pediatrics / Adolescent Medicine
+spec_68<-results_tbl('index_specialty_group_68') %>% select(person_id, specialty_group) %>% collect %>%
+  mutate(specialty_group=factor(specialty_group, levels=spec_grp_levels))
+cohort_68_spec<-cohort_68 %>% filter(weights!=0) %>%
+  inner_join(spec_68, by='person_id') %>%
+  mutate(bmi_ep68wk_w12wk=as.numeric(bmi_ep68wk_w12wk), baseline_bmi=as.numeric(baseline_bmi)) %>%
+  mutate(bmi_diff=(bmi_ep68wk_w12wk-baseline_bmi)/baseline_bmi) %>%
+  as.data.frame()
+stopifnot(nrow(cohort_68_spec)==nrow(cohort_68 %>% filter(weights!=0)))
+lm_formula_spec_add<-update(lm_formula_max, . ~ . + specialty_group)
+lm_formula_spec_int<-update(lm_formula_max, . ~ . + specialty_group + cohort:specialty_group)
+lm_spec_add<-lm(formula=lm_formula_spec_add, data=cohort_68_spec)
+lm_spec_int<-lm(formula=lm_formula_spec_int, data=cohort_68_spec)
+spec_cells<-cohort_68_spec %>%
+  count(specialty_group, cohort) %>%
+  pivot_wider(names_from=cohort, values_from=n, values_fill=0L, names_prefix='n_') %>%
+  rename(n_untreated=n_0, n_treated=n_1) %>%
+  mutate(small_cell_flag=as.integer(n_treated<5 | n_untreated<5),
+         estimable=as.integer(n_treated>0 & n_untreated>0))
+spec_strata<-avg_comparisons(lm_spec_int, variables='cohort', by='specialty_group', conf_level=0.95) %>%
+  as.data.frame() %>%
+  transmute(specialty_group=as.character(specialty_group), estimate, std.error, conf.low, conf.high, p.value)
+spec_global<-anova(lm_spec_add, lm_spec_int)
+interaction_spec<-spec_cells %>%
+  mutate(specialty_group=as.character(specialty_group)) %>%
+  left_join(spec_strata, by='specialty_group') %>%
+  # a stratum with no treated or no untreated patients has no stratum-specific effect
+  mutate(across(c(estimate, std.error, conf.low, conf.high, p.value), ~if_else(estimable==1L, .x, NA_real_))) %>%
+  mutate(row_type='Effect within specialty group') %>%
+  bind_rows(tibble(specialty_group='All', row_type='Global interaction test (F)',
+                   p.value=spec_global$`Pr(>F)`[2], statistic=spec_global$F[2],
+                   df=spec_global$Df[2])) %>%
+  mutate(confidence_level=0.95)
+interaction_spec %>% output_tbl('analysis_interaction_specialty')
+
+
+
+
+
+sensitivity_models<-list(lm_unadjusted, lm_unmatched_unadjusted, lm_max, lm_hba1c, lm_bmi_cont)
+model_cohort_df_sens<-data.frame(model=seq(1, 5, 1),
+                                 cohort=c('Matched cohort, unadjusted', 
+                                          'Unmatched and unadjusted', 
+                                          'Matched on maximal set of covariates',
+                                          'Additionally adjusted for baseline HbA1c category (incl. not measured)',
+                                          'Additionally adjusted for continuous baseline BMI (natural spline, 3 df)'))
 
 summary_table_treatment_sens <- purrr::imap_dfr(
   sensitivity_models,
@@ -1506,7 +2089,7 @@ summary_table_treatment_sens <- purrr::imap_dfr(
   ) %>% filter(term=='cohort1')
 
 summary_table_sens<-summary_table_treatment_sens
-require(marginaleffects)
+
 get_marginal<-function(model, cohort_level, coef){
   avg_predictions(
     model,
@@ -1522,4 +2105,107 @@ summary_table_sens$mean_cohort_1<-sapply(sensitivity_models, get_marginal, cohor
 summary_table_sens$CI_low_cohort_1<-sapply(sensitivity_models, get_marginal, cohort_level=1, coef='conf.low')
 summary_table_sens$CI_high_cohort_1<-sapply(sensitivity_models, get_marginal, cohort_level=1, coef='conf.high')
 
+
+
+## IPCW for missing 68-week outcome BMI (R2.4); sensitivity, 95% CI, HC3 SEs
+## missingness model: P(outcome BMI observed | arm, baseline covariates), fit separately
+## by arm (= full treatment interaction), on the eligible cohort (T15 + U15)
+elig_window<-results_tbl('elig_window_68') %>% select(person_id, window_closed) %>% collect %>%
+  mutate(window_closed=as.integer(window_closed))
+elig_68<-results_tbl('cohort_drug_history_elig') %>% collect %>%
+  inner_join(elig_window, by='person_id') %>%
+  mutate(prediabetes_flag=as.integer(prediabetes_flag),
+         cohort=case_when(cohort=='treated'~"1", TRUE~"0"),
+         observed_68=as.integer(observed_68)) %>%
+  prepare_model_data()
+miss_formula<-update(lm_formula_max, observed_68 ~ . - cohort)
+# drop covariates that are constant within an arm (glm cannot estimate them)
+drop_constant_terms<-function(formula, data){
+  rhs<-attr(terms(formula), 'term.labels')
+  keep<-rhs[sapply(rhs, function(v) length(unique(stats::na.omit(data[[v]])))>1)]
+  reformulate(keep, response=all.vars(formula)[1])
+}
+## missingness model fit only on patients whose outcome window had closed
+## (patients indexed too recently could not have been observed: administrative
+## censoring, not informative missingness). Predictions are made for ALL patients
+## in the arm so that every matched observed patient receives a weight.
+fit_ipcw_arm<-function(data_arm){
+  fit_data<-data_arm %>% filter(window_closed==1L)
+  f<-drop_constant_terms(miss_formula, fit_data)
+  m<-glm(f, data=fit_data, family=binomial())
+  # weights are only needed for patients with an observed outcome BMI
+  # index quarters not represented among window-closed patients are mapped to the
+  # latest represented quarter (format 'YYYY-QN' sorts correctly as text)
+  seen_q<-sort(unique(as.character(fit_data$index_year_quarter)))
+  data_arm %>%
+    filter(observed_68==1L) %>%
+    mutate(quarter_clamped=as.integer(!as.character(index_year_quarter) %in% seen_q),
+           index_year_quarter=if_else(quarter_clamped==1L, max(seen_q), as.character(index_year_quarter))) %>%
+    mutate(p_obs=as.numeric(predict(m, newdata=., type='response')),
+           p_obs_marginal=mean(fit_data$observed_68))
+}
+ipcw_all<-bind_rows(
+  fit_ipcw_arm(elig_68 %>% filter(cohort=="1")),
+  fit_ipcw_arm(elig_68 %>% filter(cohort=="0"))
+) %>%
+  mutate(sw=p_obs_marginal/p_obs)
+# truncate at the 1st/99th percentiles among observed patients (pooled across arms)
+sw_bounds<-quantile(ipcw_all$sw[ipcw_all$observed_68==1L], c(0.01, 0.99), na.rm=TRUE)
+ipcw_all<-ipcw_all %>%
+  mutate(sw_trunc=pmin(pmax(sw, sw_bounds[[1]]), sw_bounds[[2]]))
+ipcw_all %>%
+  select(person_id, cohort, observed_68, p_obs, p_obs_marginal, sw, sw_trunc) %>%
+  mutate(cohort=as.character(cohort)) %>%
+  mutate(batch=row_number()%%100) %>%
+  output_tbl('ipcw_weights_68', chunk.fields='batch')
+# weighted outcome model on the primary matched cohort
+cohort_68_ipcw<-cohort_68 %>% filter(weights!=0) %>%
+  inner_join(ipcw_all %>% filter(observed_68==1L) %>% select(person_id, ipcw=sw_trunc), by='person_id') %>%
+  mutate(bmi_ep68wk_w12wk=as.numeric(bmi_ep68wk_w12wk), baseline_bmi=as.numeric(baseline_bmi)) %>%
+  mutate(bmi_diff=(bmi_ep68wk_w12wk-baseline_bmi)/baseline_bmi) %>%
+  as.data.frame()
+stopifnot(nrow(cohort_68_ipcw)==nrow(cohort_68 %>% filter(weights!=0)))   # every matched patient has a weight
+lm_ipcw<-lm(formula=lm_formula_max, data=cohort_68_ipcw, weights=ipcw)
+# g-computation averaged (unweighted) over the matched cohort; HC3 robust SEs
+ipcw_cmp<-avg_comparisons(lm_ipcw, variables='cohort', vcov='HC3', conf_level=0.95)
+ipcw_pred<-avg_predictions(lm_ipcw, variables='cohort', vcov='HC3', conf_level=0.95)
+ipcw_row<-tibble(
+  model=6L, term='cohort1',
+  estimate=ipcw_cmp$estimate, std.error=ipcw_cmp$std.error, statistic=ipcw_cmp$statistic,
+  p.value=ipcw_cmp$p.value, conf.low=ipcw_cmp$conf.low, conf.high=ipcw_cmp$conf.high,
+  confidence_level=0.95, multiplicity_adjusted=0L,
+  cohort='Inverse probability of censoring weighted for missing 68-week BMI (baseline covariates; robust SEs)',
+  mean_cohort_0=ipcw_pred$estimate[ipcw_pred$cohort==0],
+  CI_low_cohort_0=ipcw_pred$conf.low[ipcw_pred$cohort==0],
+  CI_high_cohort_0=ipcw_pred$conf.high[ipcw_pred$cohort==0],
+  mean_cohort_1=ipcw_pred$estimate[ipcw_pred$cohort==1],
+  CI_low_cohort_1=ipcw_pred$conf.low[ipcw_pred$cohort==1],
+  CI_high_cohort_1=ipcw_pred$conf.high[ipcw_pred$cohort==1]
+)
+summary_table_sens<-bind_rows(summary_table_sens, ipcw_row)
+
+
+
+## additionally adjusted for provider specialty group at index (E2); 95% CI
+spec_tidy<-broom::tidy(lm_spec_add, conf.int=TRUE, conf.level=0.95) %>% filter(term=='cohort1')
+spec_row<-spec_tidy %>%
+  transmute(model=7L, term, estimate, std.error, statistic, p.value, conf.low, conf.high,
+            confidence_level=0.95, multiplicity_adjusted=0L,
+            cohort='Additionally adjusted for provider specialty group at index',
+            mean_cohort_0=get_marginal(lm_spec_add, cohort_level=0, coef='estimate'),
+            ci_low_cohort_0=get_marginal(lm_spec_add, cohort_level=0, coef='conf.low'),
+            ci_high_cohort_0=get_marginal(lm_spec_add, cohort_level=0, coef='conf.high'),
+            mean_cohort_1=get_marginal(lm_spec_add, cohort_level=1, coef='estimate'),
+            ci_low_cohort_1=get_marginal(lm_spec_add, cohort_level=1, coef='conf.low'),
+            ci_high_cohort_1=get_marginal(lm_spec_add, cohort_level=1, coef='conf.high'))
+summary_table_sens<-summary_table_sens %>% filter(model!=7L) %>% bind_rows(spec_row)
+
+
 summary_table_sens %>% output_tbl('summary_table_treatment_sens')
+
+
+
+
+
+
+

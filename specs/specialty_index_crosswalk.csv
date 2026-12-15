@@ -1,0 +1,101 @@
+specialty_concept_name,specialty_group,mapping_source
+General Pediatrics,General Pediatrics / Adolescent Medicine,coauthors
+Pediatric Medicine,General Pediatrics / Adolescent Medicine,coauthors
+Adolescent Medicine,General Pediatrics / Adolescent Medicine,coauthors
+Pediatric Endocrinology,Endocrinology,coauthors
+"Endocrinology, Diabetes and Metabolism",Endocrinology,coauthors
+Endocrinology,Endocrinology,coauthors
+Pediatric Gastroenterology,Other relevant specialties,coauthors
+Gastroenterology,Other relevant specialties,coauthors
+Cardiology,Other relevant specialties,coauthors
+Pediatric Cardiology,Other relevant specialties,coauthors
+Nutritionist,Other relevant specialties,coauthors
+Registered Dietitian or Nutrition Professional,Other relevant specialties,coauthors
+Registered Dietitian,Other relevant specialties,coauthors
+Pediatric Surgery,Other specialties,coauthors
+Pediatric Nephrology,Other specialties,coauthors
+Pediatric Hematology-Oncology,Other specialties,coauthors
+Pediatric Otolaryngology,Other specialties,coauthors
+Dermatology,Other specialties,coauthors
+Developmental-Behavioral Pediatrics,Other specialties,coauthors
+Orthopaedic Sports Medicine,Other specialties,coauthors
+Pediatric Emergency Medicine,Other specialties,coauthors
+Pediatric Dentistry,Other specialties,coauthors
+Sports Medicine,Other specialties,coauthors
+Neurology with Special Qualification in Child Neurology,Other specialties,coauthors
+Physical Medicine and Rehabilitation,Other specialties,coauthors
+Radiology Clinic/Center,Other specialties,coauthors
+Neurosurgery,Other specialties,coauthors
+Pain Management,Other specialties,coauthors
+Emergency Medicine,Other specialties,coauthors
+Hematology/Oncology,Other specialties,coauthors
+Pediatric Neurodevelopmental Disabilities Physician,Other specialties,coauthors
+No specialty available,Unknown / Unclassifiable,coauthors
+Nurse Practitioner,Unknown / Unclassifiable,coauthors
+Pediatric Clinical Nurse Specialist,Unknown / Unclassifiable,coauthors
+Physician Assistant,Unknown / Unclassifiable,coauthors
+Social Worker,Unknown / Unclassifiable,coauthors
+Psychologist,Unknown / Unclassifiable,coauthors
+Other (unspecified),Unknown / Unclassifiable,coauthors
+Family Practice,General Pediatrics / Adolescent Medicine,proposed_low_frequency
+Pediatric Adolescent Medicine Physician,General Pediatrics / Adolescent Medicine,proposed_low_frequency
+Pediatric Transplant Hepatology,Other relevant specialties,proposed_low_frequency
+Orthopedic Surgery,Other specialties,proposed_low_frequency
+Neurology,Other specialties,proposed_low_frequency
+Pediatric Pulmonology,Other specialties,proposed_low_frequency
+Otolaryngology,Other specialties,proposed_low_frequency
+Pediatric Anesthesiology,Other specialties,proposed_low_frequency
+Allergy / Immunology,Other specialties,proposed_low_frequency
+Obstetrics / Gynecology,Other specialties,proposed_low_frequency
+Child and Adolescent Psychiatry,Other specialties,proposed_low_frequency
+Psychiatry,Other specialties,proposed_low_frequency
+Ophthalmology,Other specialties,proposed_low_frequency
+Pediatric Rheumatology,Other specialties,proposed_low_frequency
+Medical Oncology,Other specialties,proposed_low_frequency
+Pediatric Dermatology,Other specialties,proposed_low_frequency
+Plastic And Reconstructive Surgery,Other specialties,proposed_low_frequency
+Pediatric Urology,Other specialties,proposed_low_frequency
+Rheumatology,Other specialties,proposed_low_frequency
+General Surgery,Other specialties,proposed_low_frequency
+Pulmonary Disease,Other specialties,proposed_low_frequency
+Urology,Other specialties,proposed_low_frequency
+Clinical Genetics (MD),Other specialties,proposed_low_frequency
+Gynecology Physician,Other specialties,proposed_low_frequency
+Sleep Medicine,Other specialties,proposed_low_frequency
+Critical care (intensivist),Other specialties,proposed_low_frequency
+Pediatric Radiology,Other specialties,proposed_low_frequency
+Diagnostic Ultrasound Physician,Other specialties,proposed_low_frequency
+Orthodontics and Dentofacial Orthopedics Dentistry,Other specialties,proposed_low_frequency
+Pediatric Infectious Diseases,Other specialties,proposed_low_frequency
+Pediatric Orthopaedic Surgery Physician,Other specialties,proposed_low_frequency
+Pediatric Rehabilitation Medicine,Other specialties,proposed_low_frequency
+Magnetic Resonance Imaging (MRI) Internal Medicine Physician,Other specialties,proposed_low_frequency
+Neonatal-Perinatal Medicine,Other specialties,proposed_low_frequency
+Colorectal Surgery,Other specialties,proposed_low_frequency
+Radiology,Other specialties,proposed_low_frequency
+Clinical Neurophysiology,Other specialties,proposed_low_frequency
+Dentist,Other specialties,proposed_low_frequency
+Infectious Disease,Other specialties,proposed_low_frequency
+Medical Genetics and Genomics,Other specialties,proposed_low_frequency
+Nephrology,Other specialties,proposed_low_frequency
+Neurotology,Other specialties,proposed_low_frequency
+Pathology,Other specialties,proposed_low_frequency
+Pathology - Pediatric,Other specialties,proposed_low_frequency
+Pediatric Sleep Medicine Physician,Other specialties,proposed_low_frequency
+Thoracic and Cardiac Surgery,Other specialties,proposed_low_frequency
+Unknown Physician Specialty,Unknown / Unclassifiable,proposed_low_frequency
+Clinical Medical Laboratory,Unknown / Unclassifiable,proposed_low_frequency
+Optometrist,Unknown / Unclassifiable,proposed_low_frequency
+Physical Therapist,Unknown / Unclassifiable,proposed_low_frequency
+Student in an Organized Health Care Education/Training Progr,Unknown / Unclassifiable,proposed_low_frequency
+Occupational Therapy,Unknown / Unclassifiable,proposed_low_frequency
+Occupational Therapist,Unknown / Unclassifiable,proposed_low_frequency
+Registered Nurse,Unknown / Unclassifiable,proposed_low_frequency
+Audiologist,Unknown / Unclassifiable,proposed_low_frequency
+Audiology,Unknown / Unclassifiable,proposed_low_frequency
+Clinical Child & Adolescent Psychologist,Unknown / Unclassifiable,proposed_low_frequency
+Clinical Social Worker,Unknown / Unclassifiable,proposed_low_frequency
+Hematology / Oncology,Other specialties,proposed_low_frequency
+Student in an Organized Health Care Education/Training Program,Unknown / Unclassifiable,proposed_low_frequency
+Other,Unknown / Unclassifiable,proposed_low_frequency
+Physical Medicine And Rehabilitation,Other specialties,proposed_low_frequency

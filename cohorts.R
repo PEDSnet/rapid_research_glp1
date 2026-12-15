@@ -2549,3 +2549,230 @@ prepare_model_data <- function(
   
   data
 }
+
+
+
+
+#' Baseline HbA1c closest to (on or before) cohort entry, within lookback_weeks.
+#' Uses get_hba1c() (same codeset/unit handling as T2D classification) plus a
+#' plausibility filter. Left join: patients without a value get NA.
+get_baseline_hba1c<-function(cohort, lookback_weeks=52L){
+  hba1c_vals<-cohort %>% distinct(person_id) %>%
+    get_hba1c() %>%
+    filter(value_as_number>2, value_as_number<25) %>%
+    select(person_id, measurement_date, value_as_number)
+  with_hba1c<-cohort %>% select(person_id, cohort_entry_date) %>%
+    get_baseline_lab(lab_tbl=hba1c_vals, lab_name='hba1c', baseline_weeks=lookback_weeks) %>%
+    select(person_id, baseline_hba1c)
+  cohort %>%
+    left_join(with_hba1c, by='person_id')
+}
+#' Earliest coded T2D diagnosis (ICD source or SNOMED) on or before cohort entry,
+#' same codeset as get_diabetes_history_rev. NA if no T2D code (e.g., T2D assigned
+#' by classify_diabetes from HbA1c + metformin).
+get_first_t2d_dx_date<-function(cohort, diabetes_codeset=load_codeset('diabetes_codeset_final')){
+  t2d_codes<-diabetes_codeset %>% filter(type=='t2d') %>% select(concept_id)
+  co<-cdm_tbl('condition_occurrence') %>%
+    select(person_id, condition_concept_id, condition_source_concept_id, condition_start_date)
+  t2d_icd<-cohort %>% select(person_id, cohort_entry_date) %>%
+    inner_join(co, by='person_id') %>%
+    inner_join(t2d_codes, by=c('condition_source_concept_id'='concept_id')) %>%
+    filter(condition_start_date<=cohort_entry_date) %>%
+    distinct(person_id, condition_start_date) %>% compute_new()
+  t2d_snomed<-cohort %>% select(person_id, cohort_entry_date) %>%
+    inner_join(co, by='person_id') %>%
+    inner_join(t2d_codes, by=c('condition_concept_id'='concept_id')) %>%
+    filter(condition_start_date<=cohort_entry_date) %>%
+    distinct(person_id, condition_start_date) %>% compute_new()
+  first_dx<-t2d_icd %>% dplyr::union(t2d_snomed) %>%
+    group_by(person_id) %>%
+    summarize(first_t2d_dx_date=min(condition_start_date), .groups='drop')
+  cohort %>%
+    left_join(first_dx, by='person_id') %>%
+    mutate(t2d_duration_days=date_diff('day', first_t2d_dx_date, cohort_entry_date))
+}
+
+
+
+
+#' Comparator construction (steps U2-U15 of the untreated attrition), parameterized.
+#' start_tbl: person_id, birth_date, site (+ max_visit_date if restrict_to_max_visit_date=TRUE)
+#' prefix:    prefix for all output tables (e.g., 'later_treated')
+#' max_step:  stop after this U-step (e.g., 6L for validation runs)
+#' Returns list(counts=tibble(step, persons), final_tbl_name=...)
+build_comparator<-function(start_tbl, prefix, bmi_tbl,
+                           restrict_to_max_visit_date=FALSE,
+                           max_step=15L,
+                           study_start_date=STUDY_START_DATE,
+                           age_min=AGE_MIN, age_max=AGE_MAX){
+  counts<-tibble(step=character(), persons=numeric())
+  log_step<-function(step, tbl){
+    counts<<-bind_rows(counts, tibble(step=step, persons=as.numeric(tbl %>% distinct_ct)))
+  }
+  tname<-function(x) paste0(prefix, '_', x)
+  # U1: starting pool
+  log_step('U1', start_tbl)
+  # U2: OP visit after study start (and, optionally, strictly before max_visit_date)
+  vis_date_res<-start_tbl %>%
+    inner_join(cdm_tbl('visit_occurrence') %>% filter(visit_concept_id %in% c(9202L)), by='person_id') %>%
+    filter(visit_start_date>!!study_start_date)
+  if (restrict_to_max_visit_date) {
+    vis_date_res<-vis_date_res %>% filter(visit_start_date<max_visit_date)
+  }
+  log_step('U2', vis_date_res)
+  # U3: age >=12 and <21 at qualifying OP visit
+  vis_age_res<-vis_date_res %>%
+    mutate(age_mos=date_diff('month', birth_date, visit_start_date),
+           age_years=date_diff('year', birth_date, visit_start_date)) %>%
+    filter(age_years>=!!age_min, age_years<!!age_max)
+  log_step('U3', vis_age_res)
+  # U4: OP visit in 12 months strictly prior to qualifying visit
+  op_visits<-cdm_tbl('visit_occurrence') %>%
+    filter(visit_concept_id %in% c(9202L)) %>%
+    select(person_id, second_visit_start_date=visit_start_date)
+  w_op_vis_prior<-vis_age_res %>% rename(site=site.x) %>%
+    inner_join(op_visits, by='person_id') %>%
+    filter(second_visit_start_date<visit_start_date, second_visit_start_date>date_add('month', -12L, visit_start_date)) %>%
+    distinct(person_id, visit_occurrence_id, visit_start_date, site, age_mos, age_years, provider_id)
+  log_step('U4', w_op_vis_prior)
+  # U5: BMI in 90 days prior to or on qualifying visit
+  vis_w_bmi_prior<-w_op_vis_prior %>%
+    inner_join(bmi_tbl, by='person_id') %>%
+    filter(bmi_date<=visit_start_date, bmi_date>date_add('day', -90L, visit_start_date)) %>%
+    filter(bmi>=8, bmi<=100) %>%
+    group_by(person_id, visit_occurrence_id) %>%
+    slice_max(bmi_date) %>%
+    ungroup
+  log_step('U5', vis_w_bmi_prior)
+  # U6: BMI >=95th percentile; random qualifying visit = cohort entry
+  vis_w_bmi_prior %>%
+    mutate(effective_age_mos=case_when(age_mos>241~241, TRUE~age_mos)) %>%
+    inner_join(cdm_tbl('person') %>% select(person_id, gender_concept_id), by=c('person_id')) %>%
+    mutate(sex_cat = case_when(gender_concept_id == 8507L ~ 'Male',
+                               gender_concept_id == 8532L ~ 'Female')) %>%
+    select(-gender_concept_id) %>%
+    inner_join(results_tbl('bmi_cdc_full_crosswalk'), by=c('sex_cat', 'effective_age_mos'='age_mos')) %>%
+    filter(bmi>=p95) %>%
+    group_by(person_id) %>%
+    slice_sample(n=1) %>%
+    rename(cohort_entry_date=visit_start_date, index_visit_occurrence_id=visit_occurrence_id,
+           index_provider_id=provider_id) %>%
+    rename(baseline_bmi_z_measurement_id=bmi_z_measurement_id, baseline_bmi_date=bmi_date, baseline_bmi_z=bmi_z,
+           baseline_bmi_measurement_id=bmi_measurement_id, baseline_bmi_percentile=bmi_percentile, baseline_bmi=bmi,
+           baseline_p95=p95, baseline_p85=p85) %>%
+    mutate(drug_type=as.character(NA)) %>%
+    output_tbl(tname('w_qual_bmi'))
+  log_step('U6', results_tbl(tname('w_qual_bmi')))
+  if (max_step<=6L) return(list(counts=counts, final_tbl_name=tname('w_qual_bmi')))
+  # U7: no GLP-1 (any, incl. dulaglutide/exenatide/lixisenatide) in 365 days prior
+  glp1_prior_exclude<-results_tbl(tname('w_qual_bmi')) %>%
+    inner_join(results_tbl('glp_1_rx_all_expanded'), by='person_id') %>%
+    filter(drug_exposure_start_date<cohort_entry_date, drug_exposure_start_date>date_add('day', -365L, cohort_entry_date)) %>%
+    distinct(person_id)
+  results_tbl(tname('w_qual_bmi')) %>%
+    anti_join(glp1_prior_exclude, by='person_id') %>%
+    output_tbl(tname('w_no_glp1_prior'))
+  log_step('U7', results_tbl(tname('w_no_glp1_prior')))
+  # U8: no other obesity pharmacotherapy in 90 days prior
+  other_obesity_drugs_prior<-results_tbl(tname('w_no_glp1_prior')) %>%
+    inner_join(cdm_tbl('drug_exposure'), by='person_id') %>%
+    inner_join(load_codeset('obesity_drug_codes'), by=c('drug_concept_id'='concept_id')) %>%
+    filter(drug_exposure_start_date<=cohort_entry_date, drug_exposure_start_date>date_add('day', -90L, cohort_entry_date)) %>%
+    distinct(person_id)
+  results_tbl(tname('w_no_glp1_prior')) %>%
+    anti_join(other_obesity_drugs_prior, by='person_id') %>%
+    output_tbl(tname('w_no_obesity_rx_prior'))
+  log_step('U8', results_tbl(tname('w_no_obesity_rx_prior')))
+  # U9: no prior bariatric surgery
+  bariatric_exclude<-load_codeset('bariatric_procedures_annotated') %>% filter(exclude_from_treated=='yes')
+  make_proc_history_flag(
+    cohort=results_tbl(tname('w_no_obesity_rx_prior')),
+    codeset=bariatric_exclude,
+    flag_colname='bariatric_surgery_flag',
+    days_before=10000L
+  ) %>%
+    filter(bariatric_surgery_flag==0) %>%
+    select(-bariatric_surgery_flag) %>%
+    output_tbl(tname('w_no_bariatric_px_prior'))
+  log_step('U9', results_tbl(tname('w_no_bariatric_px_prior')))
+  # U10: no T1D
+  results_tbl(tname('w_no_bariatric_px_prior')) %>%
+    get_diabetes_history_rev() %>%
+    get_prediabetes_history_rev() %>%
+    classify_diabetes(metformin_codeset=results_tbl('metformin_codeset_temp')) %>%
+    filter(t1d_flag==0) %>% select(-t1d_flag, -diabetes_unsure_flag) %>%
+    output_tbl(tname('w_no_t1d'))
+  log_step('U10', results_tbl(tname('w_no_t1d')))
+  # U11-U15: comorbidity exclusions (same codesets and order as the driver)
+  excl<-list(
+    list(step='U11', codeset='dx_pancreatitis',                 flag='pancreatitis_flag',                 out='w_no_pancreatitis'),
+    list(step='U12', codeset='dx_mtc_men2',                     flag='mtc_men2_flag',                     out='w_no_mtcmen2'),
+    list(step='U13', codeset='dx_hypothalamic_causes',          flag='hypothalamic_causes_flag',          out='w_no_hypothalamic_causes'),
+    list(step='U14', codeset='dx_uncontrolled_thyroid_disease', flag='uncontrolled_thyroid_disease_flag', out='w_no_uncontrolled_thyroid_disease'),
+    list(step='U15', codeset='dx_syndromic_obesity',            flag='syndromic_obesity_flag',            out='w_no_syndromic_obesity')
+  )
+  prev<-tname('w_no_t1d')
+  for (e in excl) {
+    results_tbl(prev) %>%
+      make_dx_history_flag(cohort=., codeset=load_codeset(e$codeset), flag_colname=e$flag, days_before=10000L) %>%
+      filter(!!sym(e$flag)==0) %>% select(-all_of(e$flag)) %>%
+      output_tbl(tname(e$out))
+    log_step(e$step, results_tbl(tname(e$out)))
+    prev<-tname(e$out)
+  }
+  list(counts=counts, final_tbl_name=prev)
+}
+
+
+
+#' Treated patients in cohort_68 with >= min_after distinct GLP-1 (sema/lira/tirz)
+#' prescription dates strictly after index and on or before day max_day.
+#' get_persistent_ids(2L, 179L) reproduces treated_mult_ids.
+get_persistent_ids<-function(min_after, max_day){
+  results_tbl('cohort_68', results_tag=FALSE) %>% filter(cohort=='treated') %>%
+    inner_join(results_tbl('glp_1_rx') %>% distinct(person_id, drug_exposure_start_date), by='person_id') %>%
+    filter(date_diff('day', cohort_entry_date, drug_exposure_start_date)>0,
+           date_diff('day', cohort_entry_date, drug_exposure_start_date)<=max_day) %>%
+    group_by(person_id) %>% summarize(n_after=n(), .groups='drop') %>%
+    filter(n_after>=min_after) %>%
+    distinct(person_id)
+}
+
+#' Factor conversions applied before matching (identical to the
+#' cohort_pre_match_mult block in the driver).
+prep_pre_match<-function(data){
+  data %>%
+    mutate(index_year=as.factor(index_year)) %>%
+    mutate(cohort=case_when(cohort=='treated'~1L, TRUE~0L)) %>%
+    mutate(cohort=as.factor(cohort)) %>%
+    mutate(obesity_class=as.factor(obesity_class)) %>%
+    mutate(sex_cat=as.factor(sex_cat)) %>%
+    mutate(eth_cat=as.factor(eth_cat)) %>%
+    mutate(site=as.factor(site)) %>%
+    mutate(op_util=as.factor(op_util), ip_util=as.factor(ip_util), ed_util=as.factor(ed_util)) %>%
+    mutate(t2d_flag=as.factor(t2d_flag)) %>%
+    mutate(unscaled_concurrent_risk_quintile=as.factor(unscaled_concurrent_risk_quintile)) %>%
+    mutate(entry_age=as.factor(entry_age)) %>%
+    mutate(insurance_class=as.factor(insurance_class)) %>%
+    mutate(index_year_quarter=as.factor(index_year_quarter)) %>%
+    mutate(gi_util=as.factor(gi_util)) %>%
+    mutate(nutrition_util=as.factor(nutrition_util)) %>%
+    mutate(endocrinology_util=as.factor(endocrinology_util)) %>%
+    mutate(hypertension_flag=as.factor(hypertension_flag)) %>%
+    mutate(prediabetes_flag=as.factor(prediabetes_flag)) %>%
+    mutate(dyslipidemia_flag=as.factor(dyslipidemia_flag)) %>%
+    mutate(nafld_flag=as.factor(nafld_flag)) %>%
+    mutate(osa_flag=as.factor(osa_flag)) %>%
+    mutate(pcos_flag=as.factor(pcos_flag)) %>%
+    mutate(depression_flag=as.factor(depression_flag)) %>%
+    mutate(anxiety_flag=as.factor(anxiety_flag)) %>%
+    mutate(eating_disorder_flag=as.factor(eating_disorder_flag)) %>%
+    mutate(other_obesity_drugs_flag=as.factor(other_obesity_drugs_flag)) %>%
+    mutate(metformin_flag=as.factor(metformin_flag)) %>%
+    mutate(other_glucose_lowering_agents_flag=as.factor(other_glucose_lowering_agents_flag)) %>%
+    mutate(antihypertensives_flag=as.factor(antihypertensives_flag)) %>%
+    mutate(systemic_corticosteroids_flag=as.factor(systemic_corticosteroids_flag))
+}
+
+
+

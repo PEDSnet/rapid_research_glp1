@@ -1127,6 +1127,14 @@ cohort_104=results_tbl("cohort_matched_104")%>% collect %>% mutate(prediabetes_f
 lm_104<-cohort_104 %>% filter(weights!=0) %>% mutate(bmi_ep104wk_w12wk=as.numeric(bmi_ep104wk_w12wk), baseline_bmi=as.numeric(baseline_bmi)) %>%  mutate(bmi_diff=(bmi_ep104wk_w12wk-baseline_bmi)/baseline_bmi) %>% lm(formula=lm_formula_max)
 
 
+## persistence subgroups (exploratory; displayed in Figure 1)
+cohort_rx3_1y=results_tbl("cohort_matched_rx3_1y")%>% collect %>% mutate(prediabetes_flag=as.integer(prediabetes_flag)) %>% prepare_model_data()
+lm_rx3_1y<-cohort_rx3_1y %>% filter(weights!=0) %>% mutate(bmi_ep68wk_w12wk=as.numeric(bmi_ep68wk_w12wk), baseline_bmi=as.numeric(baseline_bmi)) %>%  mutate(bmi_diff=(bmi_ep68wk_w12wk-baseline_bmi)/baseline_bmi) %>% lm(formula=lm_formula_max)
+cohort_rx6_1y=results_tbl("cohort_matched_rx6_1y")%>% collect %>% mutate(prediabetes_flag=as.integer(prediabetes_flag)) %>% prepare_model_data()
+lm_rx6_1y<-cohort_rx6_1y %>% filter(weights!=0) %>% mutate(bmi_ep68wk_w12wk=as.numeric(bmi_ep68wk_w12wk), baseline_bmi=as.numeric(baseline_bmi)) %>%  mutate(bmi_diff=(bmi_ep68wk_w12wk-baseline_bmi)/baseline_bmi) %>% lm(formula=lm_formula_max)
+
+
+
 
 
 
@@ -1134,25 +1142,49 @@ lm_104<-cohort_104 %>% filter(weights!=0) %>% mutate(bmi_ep104wk_w12wk=as.numeri
 #emmeans(lm_68, specs="cohort")
 #marginal standardization of model-predicted outcomes
  
-
 alpha <- 0.05
-n_tests <- 9L
 
-bonf_conf_level <- 1 - alpha / n_tests
-
+## Figure 1 models. Model numbers 1-3 and 5-6 are unchanged so eFigures 2, 7, 8,
+## 10, 11 still point at the same models; model 4 (was 3+ in 6 months) is now
+## 3+ in first year (eFigure 9) and model 7 is 6+ in first year (eFigure 9b).
 models=list(lm_68,
             lm.out_non_t2d,
             lm_semaglutide,
-            lm_mult,
+            lm_rx3_1y,
             lm_42,
-            lm_104)
-model_cohort_df<-data.frame(model=seq(1, 6, 1),
+            lm_104,
+            lm_rx6_1y)
+model_cohort_df<-data.frame(model=seq(1, 7, 1),
                             cohort=c('Primary: 68 week endpoint', 
                                      'Subcohort of primary: Non-T2D', 
                                      'Subcohort of primary: First prescribed semaglutide',
-                                     'Subcohort of primary: 3 prescriptions in first 6 months', 
+                                     'Exploratory: 3+ prescriptions in first year', 
                                      'With follow-up BMI around secondary endpoint--42 weeks', 
-                                     'With follow-up BMI around secondary endpoint--104 weeks'))
+                                     'With follow-up BMI around secondary endpoint--104 weeks',
+                                     'Exploratory: 6+ prescriptions in first year'),
+                            figure_group=c('Primary',
+                                           'Subgroup analyses',
+                                           'Subgroup analyses',
+                                           'Exploratory',
+                                           'Secondary endpoints',
+                                           'Secondary endpoints',
+                                           'Exploratory'))
+
+## Bonferroni family = every non-primary CI in Figures 1-2 (same rule as the
+## original plan): 6 linear (Figure 1) + 4 risk differences (Figure 2) = 10.
+## Per-comparison level 1 - 0.05/10 gives 95% family-wise coverage; the report
+## labels these as "adjusted for multiple testing" rather than by level.
+n_logistic_tests <- 4L
+n_tests <- (length(models) - 1L) + n_logistic_tests
+bonf_conf_level <- 1 - alpha / n_tests
+
+
+
+
+
+
+
+
 
 summary_table_treatment <- purrr::imap_dfr(
   models,
@@ -1252,6 +1284,14 @@ logistic_treatment <- purrr::imap_dfr(
 
 ########################################################################
 
+persist_bal<-results_tbl('analysis_persistence') %>% collect %>%
+  mutate(max_smd_matching=as.numeric(max_smd_matching))
+bal_text<-function(tag){
+  r<-persist_bal %>% filter(cohort_tag==tag)
+  stopifnot(nrow(r)==1)
+  if (r$max_smd_matching<0.1) 'Successfully balanced' else
+    paste0('Not fully balanced: max SMD ', sprintf('%.3f', r$max_smd_matching), ' (', r$imbalanced_matching, ')')
+}
 cohorts<-c('Primary: 68 week endpoint', 
            'Subcohort of primary: Non-T2D', 
            'Subcohort of primary: T2D', 
@@ -1259,7 +1299,8 @@ cohorts<-c('Primary: 68 week endpoint',
            'Subcohort of primary: First prescribed liraglutide',
            'Subcohort of primary: First prescribed liraglutide and non-T2D', 
            'Subcohort of primary: First prescribed tirzepatide', 
-           'Subcohort of primary: 3 prescriptions in first 6 months', 
+           'Exploratory: 3+ prescriptions in first year', 
+           'Exploratory: 6+ prescriptions in first year', 
            'Subcohort of primary: Dispensed (Mainly CHOP, National, and Nemours)', 
            'With follow-up BMI around secondary endpoint--42 weeks', 
            'With follow-up BMI around secondary endpoint--104 weeks')
@@ -1271,7 +1312,8 @@ n_treated<-c(results_tbl('cohort_matched_68') %>% filter(cohort=="1") %>%  disti
              results_tbl('cohort_matched_liraglutide') %>% filter(cohort=="1")%>% distinct_ct,
              results_tbl('cohort_matched_liraglutide_non_t2d') %>% filter(cohort=="1")%>% distinct_ct,
              results_tbl('cohort_matched_tirzepatide')%>% filter(cohort=="1") %>% distinct_ct,
-             results_tbl('cohort_matched_mult') %>% filter(cohort=="1")%>% distinct_ct,
+             results_tbl('cohort_matched_rx3_1y') %>% filter(cohort=="1")%>% distinct_ct,
+             results_tbl('cohort_matched_rx6_1y') %>% filter(cohort=="1")%>% distinct_ct,
              results_tbl('cohort_matched_disp') %>% filter(cohort=="1")%>% distinct_ct,
              results_tbl('cohort_matched_42') %>% filter(cohort=="1")%>% distinct_ct,
              results_tbl('cohort_matched_104') %>% filter(cohort=="1")%>% distinct_ct)
@@ -1282,10 +1324,13 @@ matching_results<-c('Successfully balanced',
                     'No: SMDs>0.1 for age, site, time period of cohort entry, and prior outpatient utilization', 
                     'No: SMDs>0.1 for sex, time period of cohort entry, and unscaled concurrent risk percentile',
                     'No: SMDs>0.1 for age, site, time period of cohort entry, obesity class, unscaled concurrent risk, and outpatient utilization',
-                    'Successfully balanced',
+                    bal_text('rx3_1y'),
+                    bal_text('rx6_1y'),
                     'No: SMDs>0.1 for age, time period of cohort entry, obesity class, prior ED utilization, and unscaled concurrent risk',
                     'Successfully balanced',
                     'Successfully balanced')
+
+
 matching_df<-as.data.frame(cbind(cohorts, n_treated, matching_results))
   
 linear_tests_for_adjustment <- summary_table_final %>%
@@ -1358,13 +1403,12 @@ summary_table_expanded <- purrr::imap_dfr(
       conf.low,
       conf.high
     )
-) %>% inner_join(model_cohort_df, by='model') %>%
+) %>% inner_join(model_cohort_df %>% select(model, cohort), by='model') %>%
   filter(term!='cohort1') %>%
   dplyr::union(
     summary_table_final %>% mutate(p.value=p.value.reported) %>% 
       select(model, term, estimate, std.error, statistic, p.value, conf.low, conf.high, cohort)
   ) %>% arrange(model, term)
-
 summary_table_expanded %>% 
   mutate(p.value=as.numeric(round(p.value, 8))) %>% 
   output_tbl('analysis_summary_table_expanded')
@@ -2007,39 +2051,39 @@ purrr::map_dfr(persist_out, 'smd') %>% output_tbl('analysis_persistence_smd')
 
 ## treatment x provider specialty group at index (R1.2); exploratory, 95% CI
 ## reference group: General Pediatrics / Adolescent Medicine
-spec_68<-results_tbl('index_specialty_group_68') %>% select(person_id, specialty_group) %>% collect %>%
-  mutate(specialty_group=factor(specialty_group, levels=spec_grp_levels))
-cohort_68_spec<-cohort_68 %>% filter(weights!=0) %>%
-  inner_join(spec_68, by='person_id') %>%
-  mutate(bmi_ep68wk_w12wk=as.numeric(bmi_ep68wk_w12wk), baseline_bmi=as.numeric(baseline_bmi)) %>%
-  mutate(bmi_diff=(bmi_ep68wk_w12wk-baseline_bmi)/baseline_bmi) %>%
-  as.data.frame()
-stopifnot(nrow(cohort_68_spec)==nrow(cohort_68 %>% filter(weights!=0)))
-lm_formula_spec_add<-update(lm_formula_max, . ~ . + specialty_group)
-lm_formula_spec_int<-update(lm_formula_max, . ~ . + specialty_group + cohort:specialty_group)
-lm_spec_add<-lm(formula=lm_formula_spec_add, data=cohort_68_spec)
-lm_spec_int<-lm(formula=lm_formula_spec_int, data=cohort_68_spec)
-spec_cells<-cohort_68_spec %>%
-  count(specialty_group, cohort) %>%
-  pivot_wider(names_from=cohort, values_from=n, values_fill=0L, names_prefix='n_') %>%
-  rename(n_untreated=n_0, n_treated=n_1) %>%
-  mutate(small_cell_flag=as.integer(n_treated<5 | n_untreated<5),
-         estimable=as.integer(n_treated>0 & n_untreated>0))
-spec_strata<-avg_comparisons(lm_spec_int, variables='cohort', by='specialty_group', conf_level=0.95) %>%
-  as.data.frame() %>%
-  transmute(specialty_group=as.character(specialty_group), estimate, std.error, conf.low, conf.high, p.value)
-spec_global<-anova(lm_spec_add, lm_spec_int)
-interaction_spec<-spec_cells %>%
-  mutate(specialty_group=as.character(specialty_group)) %>%
-  left_join(spec_strata, by='specialty_group') %>%
-  # a stratum with no treated or no untreated patients has no stratum-specific effect
-  mutate(across(c(estimate, std.error, conf.low, conf.high, p.value), ~if_else(estimable==1L, .x, NA_real_))) %>%
-  mutate(row_type='Effect within specialty group') %>%
-  bind_rows(tibble(specialty_group='All', row_type='Global interaction test (F)',
-                   p.value=spec_global$`Pr(>F)`[2], statistic=spec_global$F[2],
-                   df=spec_global$Df[2])) %>%
-  mutate(confidence_level=0.95)
-interaction_spec %>% output_tbl('analysis_interaction_specialty')
+#spec_68<-results_tbl('index_specialty_group_68') %>% select(person_id, specialty_group) %>% collect %>%
+#  mutate(specialty_group=factor(specialty_group, levels=spec_grp_levels))
+#cohort_68_spec<-cohort_68 %>% filter(weights!=0) %>%
+#  inner_join(spec_68, by='person_id') %>%
+#  mutate(bmi_ep68wk_w12wk=as.numeric(bmi_ep68wk_w12wk), baseline_bmi=as.numeric(baseline_bmi)) %>%
+#  mutate(bmi_diff=(bmi_ep68wk_w12wk-baseline_bmi)/baseline_bmi) %>%
+#  as.data.frame()
+#stopifnot(nrow(cohort_68_spec)==nrow(cohort_68 %>% filter(weights!=0)))
+#lm_formula_spec_add<-update(lm_formula_max, . ~ . + specialty_group)
+#lm_formula_spec_int<-update(lm_formula_max, . ~ . + specialty_group + cohort:specialty_group)
+#lm_spec_add<-lm(formula=lm_formula_spec_add, data=cohort_68_spec)
+#lm_spec_int<-lm(formula=lm_formula_spec_int, data=cohort_68_spec)
+#spec_cells<-cohort_68_spec %>%
+#  count(specialty_group, cohort) %>%
+#  pivot_wider(names_from=cohort, values_from=n, values_fill=0L, names_prefix='n_') %>%
+#  rename(n_untreated=n_0, n_treated=n_1) %>%
+#  mutate(small_cell_flag=as.integer(n_treated<5 | n_untreated<5),
+#         estimable=as.integer(n_treated>0 & n_untreated>0))
+#spec_strata<-avg_comparisons(lm_spec_int, variables='cohort', by='specialty_group', conf_level=0.95) %>%
+#  as.data.frame() %>%
+#  transmute(specialty_group=as.character(specialty_group), estimate, std.error, conf.low, conf.high, p.value)
+#spec_global<-anova(lm_spec_add, lm_spec_int)
+#interaction_spec<-spec_cells %>%
+#  mutate(specialty_group=as.character(specialty_group)) %>%
+#  left_join(spec_strata, by='specialty_group') %>%
+#  # a stratum with no treated or no untreated patients has no stratum-specific effect
+#  mutate(across(c(estimate, std.error, conf.low, conf.high, p.value), ~if_else(estimable==1L, .x, NA_real_))) %>%
+#  mutate(row_type='Effect within specialty group') %>%
+#  bind_rows(tibble(specialty_group='All', row_type='Global interaction test (F)',
+#                   p.value=spec_global$`Pr(>F)`[2], statistic=spec_global$F[2],
+#                   df=spec_global$Df[2])) %>%
+#  mutate(confidence_level=0.95)
+#interaction_spec %>% output_tbl('analysis_interaction_specialty')
 
 
 
@@ -2184,21 +2228,24 @@ ipcw_row<-tibble(
 )
 summary_table_sens<-bind_rows(summary_table_sens, ipcw_row)
 
-
+#sens_tmp<-results_tbl('summary_table_treatment_sens') %>% collect %>%
+#  filter(as.integer(model)!=7L)
+#stopifnot(nrow(sens_tmp)==6L)
+#sens_tmp %>% output_tbl('summary_table_treatment_sens')
 
 ## additionally adjusted for provider specialty group at index (E2); 95% CI
-spec_tidy<-broom::tidy(lm_spec_add, conf.int=TRUE, conf.level=0.95) %>% filter(term=='cohort1')
-spec_row<-spec_tidy %>%
-  transmute(model=7L, term, estimate, std.error, statistic, p.value, conf.low, conf.high,
-            confidence_level=0.95, multiplicity_adjusted=0L,
-            cohort='Additionally adjusted for provider specialty group at index',
-            mean_cohort_0=get_marginal(lm_spec_add, cohort_level=0, coef='estimate'),
-            ci_low_cohort_0=get_marginal(lm_spec_add, cohort_level=0, coef='conf.low'),
-            ci_high_cohort_0=get_marginal(lm_spec_add, cohort_level=0, coef='conf.high'),
-            mean_cohort_1=get_marginal(lm_spec_add, cohort_level=1, coef='estimate'),
-            ci_low_cohort_1=get_marginal(lm_spec_add, cohort_level=1, coef='conf.low'),
-            ci_high_cohort_1=get_marginal(lm_spec_add, cohort_level=1, coef='conf.high'))
-summary_table_sens<-summary_table_sens %>% filter(model!=7L) %>% bind_rows(spec_row)
+#spec_tidy<-broom::tidy(lm_spec_add, conf.int=TRUE, conf.level=0.95) %>% filter(term=='cohort1')
+#spec_row<-spec_tidy %>%
+#  transmute(model=7L, term, estimate, std.error, statistic, p.value, conf.low, conf.high,
+#            confidence_level=0.95, multiplicity_adjusted=0L,
+#            cohort='Additionally adjusted for provider specialty group at index',
+#            mean_cohort_0=get_marginal(lm_spec_add, cohort_level=0, coef='estimate'),
+#            ci_low_cohort_0=get_marginal(lm_spec_add, cohort_level=0, coef='conf.low'),
+#            ci_high_cohort_0=get_marginal(lm_spec_add, cohort_level=0, coef='conf.high'),
+#            mean_cohort_1=get_marginal(lm_spec_add, cohort_level=1, coef='estimate'),
+#            ci_low_cohort_1=get_marginal(lm_spec_add, cohort_level=1, coef='conf.low'),
+#            ci_high_cohort_1=get_marginal(lm_spec_add, cohort_level=1, coef='conf.high'))
+#summary_table_sens<-summary_table_sens %>% filter(model!=7L) %>% bind_rows(spec_row)
 
 
 summary_table_sens %>% output_tbl('summary_table_treatment_sens')
